@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { GoogleSignIn } from "./google-button";
+
+export const metadata: Metadata = { title: "Entrar" };
+
+export default function Entrar() {
+  return (
+    <div className="mx-auto w-full max-w-md space-y-6 py-12">
+      <div className="space-y-2">
+        <h1 className="text-3xl font-bold">Entrar</h1>
+        <p className="text-muted-foreground">Use a conta Google com o e-mail aprovado. No primeiro acesso, você vai informar seu código.</p>
+      </div>
+      <Suspense>
+        <GoogleSignIn />
+      </Suspense>
+      <p className="text-sm text-muted-foreground">
+        Ainda não tem acesso?{" "}
+        <Link href="/solicitar-acesso" className="text-watchlist underline-offset-4 hover:underline">Solicite aqui</Link>.
+      </p>
+    </div>
+  );
+}

@@ -1,0 +1,592 @@
+// CineLog — schema derivado do PRD §19.
+// Invariantes que o Prisma não expressa (índices parciais) estão na migration SQL inicial.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────── Better Auth (PRD §19.1) ─────────────
+
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  role          String   @default("USER") // USER | ADMIN — nunca definido pelo cliente (input: false)
+  lastSeenAt    DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions          Session[]
+  accounts          Account[]
+  pushSubscriptions PushSubscription[]
+  media             UserMedia[]
+  episodeWatches    EpisodeWatch[]
+  platforms         UserPlatform[]
+  preference        UserPreference?
+  genrePreferences  UserGenrePreference[]
+  notInterested     UserNotInterested[]
+  notificationPrefs NotificationPreference[]
+  topLists          TopList[]
+  clubMemberships   ClubMember[]
+  shareLinks        ShareLink[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ───────────── Acesso (PRD §5, §19.2) ─────────────
+
+enum AccessRequestStatus {
+  PENDING
+  APPROVED
+  ACTIVATED
+  EXPIRED
+  REJECTED
+  REVOKED
+}
+
+/// Uma linha por e-mail: garante "no máximo uma solicitação pendente ou grant ativo" (PRD §5.7) no banco.
+model AccessRequest {
+  id              String              @id @default(cuid())
+  emailNormalized String              @unique
+  emailOriginal   String
+  status          AccessRequestStatus @default(PENDING)
+  requestedAt     DateTime            @default(now())
+  approvedAt      DateTime?
+  rejectedAt      DateTime?
+  activatedAt     DateTime?
+  firstLoginAt    DateTime?
+  revokedAt       DateTime?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  codes             AccessCode[]
+  pushSubscriptions PushSubscription[]
+  deliveries        NotificationDelivery[]
+
+  @@index([status, requestedAt])
+}
+
+/// Somente um código vigente por solicitação (índice parcial na migration).
+model AccessCode {
+  id               String        @id @default(cuid())
+  accessRequestId  String
+  accessRequest    AccessRequest @relation(fields: [accessRequestId], references: [id], onDelete: Cascade)
+  codeHash         String
+  createdAt        DateTime      @default(now())
+  expiresAt        DateTime
+  consumedAt       DateTime?
+  invalidatedAt    DateTime?
+  createdByAdminId String
+
+  @@index([accessRequestId])
+}
+
+// ───────────── Push e notificações (PRD §19.3) ─────────────
+
+enum NotificationCategory {
+  ACCESS
+  NEW_EPISODE
+  CLUB_VOTING
+  CLUB_RESULT
+  CLUB_PICK
+  RECOMMENDATION
+}
+
+enum DeliveryChannel {
+  PUSH
+  EMAIL
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+  NOT_AVAILABLE
+}
+
+model PushSubscription {
+  id                        String         @id @default(cuid())
+  userId                    String?
+  user                      User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessRequestId           String?
+  accessRequest             AccessRequest? @relation(fields: [accessRequestId], references: [id], onDelete: SetNull)
+  endpoint                  String         @unique
+  p256dh                    String
+  auth                      String
+  consentCodeInNotification Boolean        @default(false)
+  userAgent                 String?
+  createdAt                 DateTime       @default(now())
+  lastUsedAt                DateTime?
+  revokedAt                 DateTime?
+
+  @@index([userId])
+  @@index([accessRequestId])
+}
+
+model NotificationPreference {
+  userId       String
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category     NotificationCategory
+  pushEnabled  Boolean              @default(true)
+  emailEnabled Boolean              @default(false)
+
+  @@id([userId, category])
+}
+
+model NotificationDelivery {
+  id                String               @id @default(cuid())
+  userId            String?
+  accessRequestId   String?
+  accessRequest     AccessRequest?       @relation(fields: [accessRequestId], references: [id], onDelete: Cascade)
+  channel           DeliveryChannel
+  category          NotificationCategory
+  status            DeliveryStatus       @default(PENDING)
+  /// Chave idempotente: impede envio duplicado em retries/execuções repetidas do cron.
+  idempotencyKey    String               @unique
+  providerMessageId String?
+  errorCode         String?
+  createdAt         DateTime             @default(now())
+  sentAt            DateTime?
+
+  @@index([accessRequestId])
+  @@index([userId])
+}
+
+// ───────────── Catálogo (PRD §19.4) ─────────────
+
+enum MediaType {
+  MOVIE
+  TV
+}
+
+model Media {
+  id                String    @id @default(cuid())
+  tmdbId            Int
+  mediaType         MediaType
+  title             String
+  originalTitle     String?
+  overview          String?
+  releaseDate       String?
+  posterPath        String?
+  backdropPath      String?
+  genres            Json      @default("[]") // [{id, name}]
+  runtime           Int?
+  seriesStatus      String?
+  voteAverage       Float?
+  voteCount         Int?
+  metadataFetchedAt DateTime  @default(now())
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  seasons       Season[]
+  episodes      Episode[]
+  userMedia     UserMedia[]
+  notInterested UserNotInterested[]
+  topListItems  TopListItem[]
+  suggestions   ClubSuggestion[]
+
+  @@unique([mediaType, tmdbId])
+}
+
+model Season {
+  id            String    @id @default(cuid())
+  seriesMediaId String
+  series        Media     @relation(fields: [seriesMediaId], references: [id], onDelete: Cascade)
+  tmdbId        Int?
+  seasonNumber  Int
+  name          String?
+  airDate       String?
+  episodes      Episode[]
+
+  @@unique([seriesMediaId, seasonNumber])
+}
+
+model Episode {
+  id            String         @id @default(cuid())
+  seriesMediaId String
+  series        Media          @relation(fields: [seriesMediaId], references: [id], onDelete: Cascade)
+  seasonId      String
+  season        Season         @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  tmdbId        Int?           @unique
+  seasonNumber  Int
+  episodeNumber Int
+  name          String?
+  overview      String?
+  airDate       String?
+  stillPath     String?
+  voteAverage   Float?
+  voteCount     Int?
+  watches       EpisodeWatch[]
+
+  @@unique([seriesMediaId, seasonNumber, episodeNumber])
+}
+
+model StreamingProvider {
+  id             String         @id @default(cuid())
+  tmdbProviderId Int
+  name           String
+  logoPath       String?
+  region         String
+  active         Boolean        @default(true)
+  users          UserPlatform[]
+
+  @@unique([tmdbProviderId, region])
+}
+
+// ───────────── Biblioteca (PRD §8, §19.5) ─────────────
+
+enum UserMediaStatus {
+  WATCHED // filme
+  WANT_TO_WATCH
+  WATCHING // série
+  PAUSED
+  COMPLETED
+  DROPPED
+}
+
+model UserMedia {
+  id              String          @id @default(cuid())
+  userId          String
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mediaId         String
+  media           Media           @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  status          UserMediaStatus
+  watchedAt       DateTime?
+  startedAt       DateTime?
+  completedAt     DateTime?
+  /// 0..10 meios-pontos (0 = 0,0 · 10 = 5,0); null = sem avaliação. Séries: sempre null (garantido no library service).
+  ratingHalfSteps Int?
+  review          String?
+  addedToListAt   DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@unique([userId, mediaId])
+  @@index([userId, status])
+}
+
+model EpisodeWatch {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  episodeId       String
+  episode         Episode  @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  watchedAt       DateTime @default(now())
+  ratingHalfSteps Int?
+  review          String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([userId, episodeId])
+}
+
+// ───────────── Preferências (PRD §11, §19.6) ─────────────
+
+enum AvailabilityMode {
+  OWN_PLATFORMS_ONLY
+  ALLOW_OTHER_PLATFORMS
+}
+
+enum GenrePreferenceType {
+  INCLUDE
+  EXCLUDE
+}
+
+model UserPlatform {
+  userId              String
+  user                User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  streamingProviderId String
+  streamingProvider   StreamingProvider @relation(fields: [streamingProviderId], references: [id], onDelete: Cascade)
+
+  @@id([userId, streamingProviderId])
+}
+
+model UserPreference {
+  userId             String           @id
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  region             String           @default("BR")
+  locale             String           @default("pt-BR")
+  timezone           String           @default("America/Sao_Paulo")
+  availabilityMode   AvailabilityMode @default(ALLOW_OTHER_PLATFORMS)
+  onboardingDoneAt   DateTime?
+}
+
+model UserGenrePreference {
+  userId         String
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  genreId        Int
+  preferenceType GenrePreferenceType
+
+  @@id([userId, genreId])
+}
+
+model UserNotInterested {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mediaId   String
+  media     Media    @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, mediaId])
+}
+
+// ───────────── Rankings (PRD §13, §19.7) ─────────────
+
+enum TopListType {
+  LIFETIME
+  YEARLY
+}
+
+model TopList {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      TopListType
+  year      Int?
+  title     String
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  items     TopListItem[]
+
+  @@unique([userId, type, year])
+}
+
+model TopListItem {
+  topListId String
+  topList   TopList @relation(fields: [topListId], references: [id], onDelete: Cascade)
+  mediaId   String
+  media     Media   @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  position  Int
+
+  @@id([topListId, mediaId])
+  @@unique([topListId, position])
+}
+
+// ───────────── Clube do Filme (PRD §15, §19.8) ─────────────
+
+enum ClubGroupStatus {
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum ClubRole {
+  OWNER
+  MEMBER
+}
+
+enum ClubRoundStatus {
+  SUGGESTIONS_OPEN
+  VOTING_OPEN
+  CLOSED
+  SELECTED
+}
+
+enum ClubSuggestionStatus {
+  ACTIVE
+  WITHDRAWN
+}
+
+model ClubGroup {
+  id              String          @id @default(cuid())
+  name            String
+  description     String?
+  createdByUserId String
+  status          ClubGroupStatus @default(ACTIVE)
+  createdAt       DateTime        @default(now())
+  members         ClubMember[]
+  invites         ClubInvite[]
+  rounds          ClubVotingRound[]
+}
+
+/// Membership ativo único por grupo/usuário (índice parcial na migration).
+model ClubMember {
+  id       String    @id @default(cuid())
+  groupId  String
+  group    ClubGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role     ClubRole  @default(MEMBER)
+  joinedAt DateTime  @default(now())
+  leftAt   DateTime?
+
+  @@index([userId])
+  @@index([groupId])
+}
+
+model ClubInvite {
+  id              String    @id @default(cuid())
+  groupId         String
+  group           ClubGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  tokenHash       String    @unique
+  expiresAt       DateTime?
+  revokedAt       DateTime?
+  createdByUserId String
+  createdAt       DateTime  @default(now())
+}
+
+/// Uma rodada ativa (SUGGESTIONS_OPEN | VOTING_OPEN) por grupo (índice parcial na migration).
+model ClubVotingRound {
+  id                   String           @id @default(cuid())
+  groupId              String
+  group                ClubGroup        @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  status               ClubRoundStatus  @default(SUGGESTIONS_OPEN)
+  createdByUserId      String
+  openedAt             DateTime         @default(now())
+  votingOpenedAt       DateTime?
+  closedAt             DateTime?
+  selectedSuggestionId String?          @unique
+  /// Histórico de resolução de empate (PRD §15.5).
+  tieResolution        Json?
+  parentRoundId        String?
+  suggestions          ClubSuggestion[] @relation("RoundSuggestions")
+  selectedSuggestion   ClubSuggestion?  @relation("SelectedSuggestion", fields: [selectedSuggestionId], references: [id])
+  votes                ClubVote[]
+
+  @@index([groupId])
+}
+
+model ClubSuggestion {
+  id                String               @id @default(cuid())
+  roundId           String
+  round             ClubVotingRound      @relation("RoundSuggestions", fields: [roundId], references: [id], onDelete: Cascade)
+  mediaId           String
+  media             Media                @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  suggestedByUserId String
+  createdAt         DateTime             @default(now())
+  status            ClubSuggestionStatus @default(ACTIVE)
+  selectedIn        ClubVotingRound?     @relation("SelectedSuggestion")
+  votes             ClubVote[]
+  pickWatches       ClubPickWatch[]
+
+  @@unique([roundId, mediaId])
+}
+
+model ClubVote {
+  id           String          @id @default(cuid())
+  roundId      String
+  round        ClubVotingRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  userId       String
+  suggestionId String
+  suggestion   ClubSuggestion  @relation(fields: [suggestionId], references: [id], onDelete: Cascade)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@unique([roundId, userId])
+}
+
+model ClubPickWatch {
+  id           String         @id @default(cuid())
+  suggestionId String
+  suggestion   ClubSuggestion @relation(fields: [suggestionId], references: [id], onDelete: Cascade)
+  userId       String
+  watchedAt    DateTime       @default(now())
+
+  @@unique([suggestionId, userId])
+}
+
+// ───────────── Compartilhamento (PRD §14, §19.9) ─────────────
+
+enum ShareResourceType {
+  MOVIE
+  TV
+  EPISODE
+  TOP_LIFETIME
+  TOP_YEARLY
+}
+
+model ShareLink {
+  id            String            @id @default(cuid())
+  tokenHash     String            @unique
+  ownerUserId   String
+  owner         User              @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  resourceType  ShareResourceType
+  resourceId    String
+  includeRating Boolean           @default(false)
+  includeReview Boolean           @default(false)
+  expiresAt     DateTime?
+  revokedAt     DateTime?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([ownerUserId])
+}
+
+// ───────────── Auditoria e rate limit (PRD §19.10) ─────────────
+
+model AdminAuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String?
+  result    String
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+}
+
+/// Janela fixa por chave; contador incrementado atomicamente (sem memória local de Function).
+model RateLimitAttempt {
+  key         String
+  windowStart DateTime
+  count       Int      @default(0)
+
+  @@id([key, windowStart])
+}
