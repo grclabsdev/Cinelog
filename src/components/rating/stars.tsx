@@ -1,18 +1,20 @@
-import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Estrelas somente leitura; sempre acompanhadas do valor numérico (PRD §18.4). */
-export function Stars({ value, className }: { value: number; className?: string }) {
+/**
+ * Cédula de leitura: cinco casas, preenchidas em dourado até a nota (meia casa = meio ponto).
+ * Decorativa; o valor sempre aparece em número ao lado (PRD §18.4).
+ */
+export function Stars({ value, className, size = "sm" }: { value: number; className?: string; size?: "sm" | "md" }) {
   return (
-    <span className={cn("inline-flex items-center", className)} aria-hidden>
+    <span className={cn("inline-flex items-center gap-0.5", className)} aria-hidden>
       {[1, 2, 3, 4, 5].map((i) => {
         const fill = Math.max(0, Math.min(1, value - (i - 1)));
         return (
-          <span key={i} className="relative size-4">
-            <Star className="absolute size-4 text-decorative" />
-            <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
-              <Star className="size-4 fill-rating text-rating" />
-            </span>
+          <span
+            key={i}
+            className={cn("relative overflow-hidden rounded-[2px] border", size === "sm" ? "size-3" : "size-4", fill > 0 ? "border-rating" : "border-decorative")}
+          >
+            <span className="absolute inset-y-0 left-0 bg-rating" style={{ width: `${fill * 100}%` }} />
           </span>
         );
       })}
@@ -20,14 +22,15 @@ export function Stars({ value, className }: { value: number; className?: string 
   );
 }
 
+const fmt = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
 export function PersonalRating({ halfSteps, emptyLabel = "Ainda não avaliado" }: { halfSteps: number | null | undefined; emptyLabel?: string }) {
   if (halfSteps === null || halfSteps === undefined) return <span className="text-sm text-muted-foreground">{emptyLabel}</span>;
   const v = halfSteps / 2;
-  const label = v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return (
-    <span className="inline-flex items-center gap-1.5" aria-label={`Sua nota: ${label} de 5`}>
+    <span className="inline-flex items-center gap-2" aria-label={`Sua nota: ${fmt(v)} de 5`}>
       <Stars value={v} />
-      <span className="font-mono text-sm font-semibold text-rating">{label}</span>
+      <span className="t-num text-sm font-medium text-rating">{fmt(v)}</span>
     </span>
   );
 }
@@ -36,7 +39,7 @@ export function TmdbRating({ average, count }: { average: number | null | undefi
   if (!count) return <span className="text-sm text-muted-foreground">Sem nota TMDB</span>;
   return (
     <span className="text-sm text-muted-foreground" aria-label={`Nota geral TMDB ${average?.toFixed(1)} de 10, ${count} votos`}>
-      <span className="font-mono font-semibold text-foreground">{average?.toFixed(1)}</span>/10 TMDB · {count.toLocaleString("pt-BR")} votos
+      <span className="t-num font-medium text-foreground">{average?.toFixed(1)}</span>/10 TMDB · <span className="t-num">{count.toLocaleString("pt-BR")}</span> votos
     </span>
   );
 }

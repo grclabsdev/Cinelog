@@ -1,20 +1,24 @@
 "use client";
 
-import { Bookmark, Home, Library, ListVideo, Popcorn, Sparkles, User } from "lucide-react";
+import { Bookmark, Home, Library, ListVideo, Popcorn, Search, Sparkles, Trophy, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { cn } from "@/lib/utils";
 
+// `tab`: entra na barra inferior do celular. Quatro abas; o resto entra pelo Início, pela Biblioteca e pelo avatar (Perfil).
 const ITEMS = [
-  { href: "/app", label: "Início", icon: Home, exact: true },
+  { href: "/app", label: "Início", icon: Home, exact: true, tab: true },
+  { href: "/app/buscar", label: "Buscar", icon: Search, tab: true },
   { href: "/app/proximos-episodios", label: "Próximos", icon: ListVideo },
-  { href: "/app/biblioteca", label: "Biblioteca", icon: Library },
+  { href: "/app/biblioteca", label: "Biblioteca", icon: Library, tab: true },
   { href: "/app/lista-desejos", label: "Quero ver", icon: Bookmark },
   { href: "/app/recomendacoes", label: "Para você", icon: Sparkles },
-  { href: "/app/clube", label: "Clube", icon: Popcorn },
+  { href: "/app/top-10", label: "Top 10", icon: Trophy },
+  { href: "/app/clube", label: "Clube", icon: Popcorn, tab: true },
   { href: "/app/perfil", label: "Perfil", icon: User },
 ];
+const TABS = ITEMS.filter((i) => i.tab);
 
 type IsActive = (href: string, exact?: boolean) => boolean;
 const none: IsActive = () => false;
@@ -40,16 +44,16 @@ function withActive(View: (p: { isActive: IsActive }) => React.ReactElement) {
 
 function SidebarView({ isActive }: { isActive: IsActive }) {
   return (
-    <nav aria-label="Principal" className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col gap-1 border-r border-subtle bg-surface p-4 md:flex">
-      <Link href="/app" className="mb-6 px-2 font-heading text-xl font-bold">
-        Cine<span className="text-rating">Log</span>
+    <nav aria-label="Principal" className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-subtle px-4 py-6 md:flex">
+      <Link href="/app" className="t-title mb-8 px-2 text-2xl">
+        Cinelog
       </Link>
       {ITEMS.map(({ href, label, icon: Icon, exact }) => (
         <Link
           key={href}
           href={href}
           aria-current={isActive(href, exact) ? "page" : undefined}
-          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground aria-[current=page]:bg-elevated aria-[current=page]:text-foreground"
+          className="flex items-center gap-3 px-2 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
         >
           <Icon aria-hidden className="size-4" />
           {label}
@@ -63,16 +67,18 @@ function BottomNavView({ isActive }: { isActive: IsActive }) {
   return (
     <nav
       aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-7 border-t border-subtle bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-subtle bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      {ITEMS.map(({ href, label, icon: Icon, exact }) => (
+      {TABS.map(({ href, label, icon: Icon, exact }) => (
         <Link
           key={href}
           href={href}
           aria-current={isActive(href, exact) ? "page" : undefined}
           className={cn(
-            "flex min-h-14 flex-col items-center justify-center gap-1 text-[10px] text-muted-foreground",
-            "aria-[current=page]:text-foreground",
+            // Traço acima da aba ativa, além da cor: o estado não depende só de cor.
+            "relative flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium tracking-wide text-muted-foreground transition-colors",
+            "before:absolute before:inset-x-6 before:top-0 before:h-0.5 before:bg-transparent",
+            "aria-[current=page]:text-foreground aria-[current=page]:before:bg-foreground",
           )}
         >
           <Icon aria-hidden className="size-5" />

@@ -25,7 +25,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           ))}
         </nav>
       </header>
-      {children}
+      <main id="conteudo">{children}</main>
     </div>
   );
 }

@@ -41,3 +41,13 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /src/generated/
+
+# playwright
+/test-results/
+/playwright-report/
+
+# ferramentas de agentes de IA (configuração pessoal)
+/.agents/
+/.claude/skills/
+/.windsurf/
+/skills-lock.json

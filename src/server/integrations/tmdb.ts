@@ -59,6 +59,7 @@ type RawResult = {
   vote_average?: number;
   vote_count?: number;
   adult?: boolean;
+  popularity?: number;
 };
 
 const toSearchItem = (r: RawResult, kind: MediaKind): SearchItem => ({
@@ -73,23 +74,22 @@ const toSearchItem = (r: RawResult, kind: MediaKind): SearchItem => ({
   voteCount: r.vote_count ?? 0,
 });
 
-export async function searchCatalog(query: string, year?: number): Promise<SearchItem[]> {
+/** Busca filmes e séries em consultas separadas: no /search/multi pessoas ocupam as vagas e buscas parciais voltam quase vazias. */
+export async function searchCatalog(query: string): Promise<SearchItem[]> {
   "use cache";
   cacheLife("minutes");
-  if (year) {
-    // Filtro por ano exige buscas separadas (search/multi não aceita ano).
-    const [m, t] = await Promise.all([
-      tmdb<{ results: RawResult[] }>("/search/movie", { query, primary_release_year: year, include_adult: "false" }),
-      tmdb<{ results: RawResult[] }>("/search/tv", { query, first_air_date_year: year, include_adult: "false" }),
-    ]);
-    return [...m.results.map((r) => toSearchItem(r, "movie")), ...t.results.map((r) => toSearchItem(r, "tv"))]
-      .sort((a, b) => b.voteCount - a.voteCount)
-      .slice(0, 30);
-  }
-  const res = await tmdb<{ results: RawResult[] }>("/search/multi", { query, include_adult: "false" });
-  return res.results
-    .filter((r) => (r.media_type === "movie" || r.media_type === "tv") && !r.adult)
-    .map((r) => toSearchItem(r, r.media_type as MediaKind));
+  const [m, t] = await Promise.all([
+    tmdb<{ results: RawResult[] }>("/search/movie", { query, include_adult: "false" }),
+    tmdb<{ results: RawResult[] }>("/search/tv", { query, include_adult: "false" }),
+  ]);
+  const pop = new Map<string, number>();
+  const items = [...m.results.map((r) => [r, "movie"] as const), ...t.results.map((r) => [r, "tv"] as const)]
+    .filter(([r]) => !r.adult)
+    .map(([r, kind]) => {
+      pop.set(`${kind}:${r.id}`, r.popularity ?? 0);
+      return toSearchItem(r, kind);
+    });
+  return items.sort((x, y) => pop.get(`${y.mediaType}:${y.id}`)! - pop.get(`${x.mediaType}:${x.id}`)!).slice(0, 30);
 }
 
 export type TitleDetails = {
@@ -277,6 +277,36 @@ export async function getTmdbRecommendations(kind: MediaKind, id: number): Promi
   "use cache";
   cacheLife("hours");
   const res = await tmdb<{ results: (RawResult & { genre_ids?: number[] })[] }>(`/${kind}/${id}/recommendations`);
+  return res.results.map((r) => ({ ...toSearchItem(r, kind), genreIds: r.genre_ids ?? [], adult: !!r.adult }));
+}
+
+/**
+ * Discover do TMDB por gêneros que o próprio usuário gosta (PRD §12.2–12.3). Com `providerIds`, só títulos
+ * que o TMDB confirma nessas plataformas na região: candidatos que o modo "só minhas plataformas" aceita.
+ */
+export async function discoverByGenres(kind: MediaKind, genreIds: number[], region: string, providerIds: number[] = []): Promise<Candidate[]> {
+  "use cache";
+  cacheLife("hours");
+  const res = await tmdb<{ results: (RawResult & { genre_ids?: number[] })[] }>(`/discover/${kind}`, {
+    with_genres: genreIds.join("|"), // "|" = qualquer um dos gêneros
+    sort_by: "popularity.desc",
+    "vote_count.gte": 150,
+    include_adult: "false",
+    ...(providerIds.length ? { with_watch_providers: providerIds.join("|"), watch_region: region, with_watch_monetization_types: "flatrate|free|ads" } : {}),
+  });
+  return res.results.map((r) => ({ ...toSearchItem(r, kind), genreIds: r.genre_ids ?? [], adult: !!r.adult }));
+}
+
+/** Mais bem avaliados lançados num ano (catálogo geral, sem personalização), com mínimo de votos para não premiar nichos. */
+export async function topRatedOfYear(kind: MediaKind, year: number): Promise<Candidate[]> {
+  "use cache";
+  cacheLife("hours");
+  const res = await tmdb<{ results: (RawResult & { genre_ids?: number[] })[] }>(`/discover/${kind}`, {
+    sort_by: "vote_average.desc",
+    "vote_count.gte": kind === "movie" ? 200 : 100,
+    include_adult: "false",
+    ...(kind === "movie" ? { primary_release_year: year } : { first_air_date_year: year }),
+  });
   return res.results.map((r) => ({ ...toSearchItem(r, kind), genreIds: r.genre_ids ?? [], adult: !!r.adult }));
 }
 

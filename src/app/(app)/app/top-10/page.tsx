@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { FilterLinks } from "@/components/layout/filter-links";
 import { EmptyState, PageHeader } from "@/components/layout/page-header";
-import { Poster } from "@/components/media/poster";
+import { Ficha, FichaList } from "@/components/media/ficha";
 import { PersonalRating } from "@/components/rating/stars";
 import { ShareButton } from "@/features/share/share-dialog";
 import { LifetimeEditor } from "@/features/top10/lifetime-editor";
 import { requireActiveAccess } from "@/server/authorization/guards";
 import { personalRating } from "@/server/services/share";
-import { availableYears, getLifetimeTop, getYearTop, lifetimeCandidates } from "@/server/services/top10";
+import { availableYears, getLifetimeTop, getYearReview, getYearTop, lifetimeCandidates } from "@/server/services/top10";
 
 export const metadata: Metadata = { title: "Top 10" };
 
@@ -20,7 +19,7 @@ export default async function Top10({ searchParams }: PageProps<"/app/top-10">) 
   const tab = sp.aba === "ano" ? "ano" : "vida";
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-2xl space-y-5">
       <PageHeader title="Top 10" description="Sua lista da vida, em ordem manual, e o ranking de cada ano pelas suas notas." />
       <FilterLinks
         label="Tipo de Top 10"
@@ -55,12 +54,31 @@ async function Lifetime({ userId }: { userId: string }) {
 async function Yearly({ userId, rawYear }: { userId: string; rawYear: string | string[] | undefined }) {
   const { current, years } = await availableYears(userId);
   const year = years.includes(Number(rawYear)) ? Number(rawYear) : current;
-  const entries = await getYearTop(userId, year);
+  const [entries, review] = await Promise.all([getYearTop(userId, year), getYearReview(userId, year)]);
+  const stats = [
+    { label: "Filmes assistidos", value: review.moviesWatched },
+    { label: "Episódios assistidos", value: review.episodesWatched },
+    { label: "Séries concluídas", value: review.seriesCompleted },
+    { label: "Média das suas notas", value: review.averageRating === null ? "—" : review.averageRating.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) },
+    { label: "Gênero mais frequente", value: review.topGenre ?? "—" },
+    { label: "Mais bem avaliado", value: review.topMedia?.title ?? "—" },
+  ];
   return (
     <section className="space-y-4">
       <FilterLinks label="Ano" current={String(year)} options={years.map((y) => ({ value: String(y), label: String(y), href: `/app/top-10?aba=ano&ano=${y}` }))} />
+      <section aria-label={`Retrospectiva ${year}`}>
+        <h2 className="t-label mb-2">Retrospectiva <span className="t-num">{year}</span></h2>
+        <dl className="grid grid-cols-2 border-t border-subtle sm:grid-cols-3">
+          {stats.map((s) => (
+            <div key={s.label} className="border-b border-subtle py-3 pr-3">
+              <dt className="text-xs text-muted-foreground">{s.label}</dt>
+              <dd className="t-num truncate text-lg font-medium">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
       {entries.length === 0 ? (
-        <EmptyState title={`Nada avaliado em ${year}`} text="Entram filmes e episódios assistidos neste ano (no seu fuso) e que tenham nota." />
+        <EmptyState art="sala" title={`Nada avaliado em ${year}`} text="Entram filmes e episódios assistidos neste ano (no seu fuso) e que tenham nota." />
       ) : (
         <>
           <ShareButton
@@ -68,21 +86,20 @@ async function Yearly({ userId, rawYear }: { userId: string; rawYear: string | s
             resourceId={String(year)}
             preview={{ title: `Top 10 de ${year}`, items: entries.map((e) => ({ title: e.media.title, ratingHalfSteps: e.average * 2 })) }}
           />
-          <ol className="space-y-2">
+          <FichaList role="list" aria-label={`Top 10 de ${year}`}>
             {entries.map((e, i) => (
-              <li key={e.key} className="flex items-center gap-3 rounded-xl border border-subtle bg-surface p-2">
-                <span className="w-7 text-center font-heading text-xl font-bold text-rating">{i + 1}</span>
-                <Poster path={e.media.posterPath} title={e.media.title} sizes="48px" className="w-12 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <Link href={href(e.media)} className="block truncate font-medium hover:underline">{e.media.title}</Link>
-                  <PersonalRating halfSteps={e.average * 2} />
-                  {e.media.mediaType === "TV" && (
-                    <p className="text-xs text-muted-foreground">Média de {e.count} {e.count === 1 ? "episódio avaliado" : "episódios avaliados"} em {year}</p>
-                  )}
-                </div>
-              </li>
+              <Ficha
+                key={e.key}
+                index={<span className="text-base font-semibold text-rating">{String(i + 1).padStart(2, "0")}</span>}
+                href={href(e.media)}
+                title={e.media.title}
+                posterPath={e.media.posterPath}
+                meta={e.media.mediaType === "TV" ? `Média de ${e.count} ${e.count === 1 ? "episódio avaliado" : "episódios avaliados"}` : "Filme"}
+              >
+                <PersonalRating halfSteps={e.average * 2} />
+              </Ficha>
             ))}
-          </ol>
+          </FichaList>
         </>
       )}
     </section>

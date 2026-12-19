@@ -14,6 +14,7 @@ export function NotInterestedButton({ kind, tmdbId, title }: { kind: "movie" | "
     <Button
       variant="ghost"
       size="sm"
+      loading={pending}
       disabled={pending}
       aria-label={`Não tenho interesse em ${title}`}
       onClick={() =>
@@ -37,6 +38,7 @@ export function UndoNotInterestedButton({ mediaId, title }: { mediaId: string; t
     <Button
       variant="ghost"
       size="sm"
+      loading={pending}
       disabled={pending}
       aria-label={`Voltar a indicar ${title}`}
       onClick={() =>

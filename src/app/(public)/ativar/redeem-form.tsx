@@ -28,14 +28,20 @@ export function RedeemForm() {
           autoComplete="one-time-code"
           autoCapitalize="characters"
           spellCheck={false}
+          autoCorrect="off"
+          enterKeyHint="go"
           maxLength={9}
           placeholder="ABCD2345"
           aria-invalid={!!error}
-          aria-describedby={error ? "code-error" : undefined}
+          aria-describedby={error ? "code-error" : "code-hint"}
           className="h-12 text-center font-mono text-xl tracking-[0.3em] uppercase"
           {...form.register("code")}
         />
-        {error && <p id="code-error" role="alert" className="text-sm text-danger">{error}</p>}
+        {error ? (
+          <p id="code-error" role="alert" className="text-sm text-danger">{error}</p>
+        ) : (
+          <p id="code-hint" className="text-sm text-muted-foreground">Letras e números, sem diferença entre maiúsculas e minúsculas. Hífen e espaço são ignorados.</p>
+        )}
       </div>
       <Button type="submit" size="lg" className="h-11 w-full" disabled={form.formState.isSubmitting}>
         {form.formState.isSubmitting ? "Verificando…" : "Ativar acesso"}

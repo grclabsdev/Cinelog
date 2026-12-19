@@ -36,6 +36,7 @@ export function PreferencesForm({
   const [timezone, setTimezone] = useState(initial.timezone);
   const [showAll, setShowAll] = useState(false);
   const [pending, start] = useTransition();
+  const [skipping, startSkip] = useTransition();
 
   // Plataformas já escolhidas aparecem mesmo fora do destaque.
   const visible = showAll ? providers : providers.filter((p, i) => i < FEATURED || selected.has(p.id));
@@ -91,7 +92,7 @@ export function PreferencesForm({
                   aria-pressed={on}
                   onClick={() => toggleProvider(p.id)}
                   className={cn(
-                    "flex min-h-11 w-full items-center gap-2 rounded-lg border border-subtle bg-surface px-2 py-1.5 text-left text-sm hover:bg-elevated",
+                    "flex min-h-11 w-full items-center gap-2 rounded-sm border border-subtle px-2 py-1.5 text-left text-sm hover:bg-elevated",
                     "focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
                     on && "border-watched bg-watched/10",
                   )}
@@ -123,7 +124,7 @@ export function PreferencesForm({
             ["ALLOW_OTHER_PLATFORMS", "Também em outras plataformas", "Indica qualquer título e mostra onde ele está disponível."],
           ] as const
         ).map(([value, title, text]) => (
-          <label key={value} className={cn("flex cursor-pointer gap-3 rounded-lg border border-subtle bg-surface p-3", mode === value && "border-foreground")}>
+          <label key={value} className={cn("flex cursor-pointer gap-3 rounded-sm border border-subtle p-3", mode === value && "border-foreground")}>
             <input type="radio" name="mode" value={value} checked={mode === value} onChange={() => setMode(value)} className="mt-1 size-4" />
             <span>
               <span className="block text-sm font-medium">{title}</span>
@@ -150,7 +151,7 @@ export function PreferencesForm({
                   onClick={() => cycleGenre(g.id)}
                   aria-label={`${g.name}: ${state}`}
                   className={cn(
-                    "inline-flex min-h-9 items-center gap-1 rounded-full border border-subtle px-3 text-sm text-muted-foreground hover:text-foreground",
+                    "inline-flex min-h-9 pointer-coarse:min-h-11 pointer-coarse:px-4 items-center gap-1 rounded-sm border border-subtle px-3 text-sm text-muted-foreground hover:text-foreground",
                     "focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
                     v === "INCLUDE" && "border-watched text-foreground",
                     v === "EXCLUDE" && "border-danger text-foreground line-through decoration-danger",
@@ -177,7 +178,7 @@ export function PreferencesForm({
             id="tz"
             value={timezone}
             onChange={(e) => setTimezone(e.target.value)}
-            className="h-9 w-full rounded-lg border border-input bg-input/30 px-2 text-sm"
+            className="h-9 w-full rounded-lg border border-input bg-input/30 px-2 text-base pointer-coarse:h-11 md:text-sm"
           >
             {timezones.map((tz) => (
               <option key={tz} value={tz}>{tz}</option>
@@ -186,10 +187,17 @@ export function PreferencesForm({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={pending}>{onboarding ? "Concluir configuração" : "Salvar preferências"}</Button>
+      {/* No onboarding a lista é longa: as ações ficam presas acima da barra inferior, sempre ao alcance. */}
+      <div
+        className={cn(
+          "flex flex-wrap gap-2",
+          onboarding &&
+            "sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-5 border-t border-subtle bg-background px-5 py-3 max-sm:[&>*]:flex-1 md:bottom-0",
+        )}
+      >
+        <Button type="submit" loading={pending} disabled={pending || skipping}>{onboarding ? "Concluir configuração" : "Salvar preferências"}</Button>
         {onboarding && (
-          <Button type="button" variant="ghost" disabled={pending} onClick={() => start(() => skipOnboardingAction())}>
+          <Button type="button" variant="ghost" loading={skipping} disabled={pending || skipping} onClick={() => startSkip(() => skipOnboardingAction())}>
             Pular por agora
           </Button>
         )}

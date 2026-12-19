@@ -26,12 +26,12 @@ export async function GET(_: Request, { params }: RouteContext<"/icons/[file]">)
   });
   return new ImageResponse(
     (
-      <div style={{ width: size, height: size, background: "#0D0E12", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ width: size, height: size, background: "#100F0D", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <div style={{ width: reel, height: reel, borderRadius: reel, background: "#F5C518", position: "relative", display: "flex" }}>
           {holes.map((h, i) => (
-            <div key={i} style={{ position: "absolute", left: h.left, top: h.top, width: hole, height: hole, borderRadius: hole, background: "#0D0E12" }} />
+            <div key={i} style={{ position: "absolute", left: h.left, top: h.top, width: hole, height: hole, borderRadius: hole, background: "#100F0D" }} />
           ))}
-          <div style={{ position: "absolute", left: reel / 2 - hole / 4, top: reel / 2 - hole / 4, width: hole / 2, height: hole / 2, borderRadius: hole, background: "#0D0E12" }} />
+          <div style={{ position: "absolute", left: reel / 2 - hole / 4, top: reel / 2 - hole / 4, width: hole / 2, height: hole / 2, borderRadius: hole, background: "#100F0D" }} />
         </div>
       </div>
     ),

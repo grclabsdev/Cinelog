@@ -3,7 +3,7 @@ import { Body, Container, Head, Heading, Html, Preview, Section, Text } from "@r
 type Props = { code: string; expiresAt: string; appUrl: string };
 
 // Cores inline: e-mail não lê CSS variables. Espelham os tokens do PRD §18.2.
-const c = { bg: "#0D0E12", surface: "#181A20", text: "#F4F4F6", secondary: "#9BA1A6", rating: "#F5C518" };
+const c = { bg: "#100F0D", surface: "#171513", text: "#EDE6D8", secondary: "#A39C90", rating: "#F2C230" };
 
 export function AccessApprovedEmail({ code, expiresAt, appUrl }: Props) {
   return (

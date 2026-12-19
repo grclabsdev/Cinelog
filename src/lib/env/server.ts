@@ -21,7 +21,6 @@ const schema = z.object({
   NEXT_PUBLIC_VAPID_PUBLIC_KEY: optional,
   VAPID_PRIVATE_KEY: optional,
   VAPID_SUBJECT: z.string().default("mailto:admin@example.com"),
-  CRON_SECRET: optional,
 });
 
 export type ServerEnv = z.infer<typeof schema>;

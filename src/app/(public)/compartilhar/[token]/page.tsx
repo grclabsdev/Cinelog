@@ -36,7 +36,7 @@ export default async function SharedPage({ params }: PageProps<"/compartilhar/[t
   if (!share) {
     return (
       <div className="mx-auto max-w-md space-y-3 py-16 text-center">
-        <h1 className="font-heading text-2xl font-bold">Link indisponível</h1>
+        <h1 className="text-3xl font-extrabold">Link indisponível</h1>
         <p className="text-muted-foreground">Este link foi revogado, expirou ou não existe.</p>
         <Link href="/" className="text-sm text-watchlist hover:underline">Conhecer o CineLog</Link>
       </div>
@@ -50,10 +50,10 @@ export default async function SharedPage({ params }: PageProps<"/compartilhar/[t
         <Poster path={m.posterPath} title={m.title} priority sizes="200px" className="w-40 shrink-0 sm:w-48" />
         <div className="space-y-3">
           <Badge variant="outline">{m.mediaType === "MOVIE" ? "Filme" : "Série"}</Badge>
-          <h1 className="font-heading text-3xl font-extrabold">{m.title}</h1>
+          <h1 className="text-4xl font-extrabold">{m.title}</h1>
           {m.releaseDate && <p className="text-sm text-muted-foreground">{m.releaseDate.slice(0, 4)}</p>}
           <SharedRating halfSteps={share.ratingHalfSteps} />
-          {share.review && <blockquote className="rounded-xl border-l-2 border-rating bg-surface p-4 text-sm whitespace-pre-line">{share.review}</blockquote>}
+          {share.review && <blockquote className="border-y border-subtle py-4 text-sm leading-relaxed whitespace-pre-line">{share.review}</blockquote>}
           {m.overview && <p className="leading-relaxed text-muted-foreground">{m.overview}</p>}
         </div>
       </article>
@@ -62,14 +62,14 @@ export default async function SharedPage({ params }: PageProps<"/compartilhar/[t
 
   return (
     <article className="mx-auto w-full max-w-2xl space-y-5 py-6">
-      <h1 className="font-heading text-3xl font-extrabold">{share.title}</h1>
+      <h1 className="text-4xl font-extrabold">{share.title}</h1>
       {share.items.length === 0 ? (
         <p className="text-muted-foreground">Esta lista está vazia no momento.</p>
       ) : (
         <ol className="space-y-2">
           {share.items.map((i, n) => (
-            <li key={i.media.id} className="flex items-center gap-3 rounded-xl border border-subtle bg-surface p-2">
-              <span className="w-7 text-center font-heading text-xl font-bold text-rating">{n + 1}</span>
+            <li key={i.media.id} className="flex items-center gap-3 border-b border-subtle py-2">
+              <span className="t-num w-7 text-base font-semibold text-rating">{String(n + 1).padStart(2, "0")}</span>
               <Poster path={i.media.posterPath} title={i.media.title} sizes="56px" className="w-14 shrink-0" />
               <div className="min-w-0 space-y-1">
                 <p className="truncate font-medium">{i.media.title}</p>

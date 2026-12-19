@@ -1,18 +1,18 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-/** Filtros como links (funcionam sem JS e ficam no histórico). */
+/** Filtros como links (funcionam sem JS e ficam no histórico). Abas de índice: sublinhado no ativo. */
 export function FilterLinks({ label, options, current }: { label: string; options: { href: string; label: string; value: string }[]; current: string }) {
   return (
-    <nav aria-label={label} className="flex flex-wrap gap-2">
+    <nav aria-label={label} className="-mx-4 flex snap-x gap-5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
       {options.map((o) => (
         <Link
           key={o.value}
           href={o.href}
           aria-current={o.value === current ? "page" : undefined}
           className={cn(
-            "rounded-full border border-subtle px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground",
-            "aria-[current=page]:border-foreground aria-[current=page]:text-foreground",
+            "flex min-h-10 shrink-0 snap-start items-center border-b-2 border-transparent text-sm whitespace-nowrap text-muted-foreground hover:text-foreground",
+            "aria-[current=page]:border-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground",
           )}
         >
           {o.label}

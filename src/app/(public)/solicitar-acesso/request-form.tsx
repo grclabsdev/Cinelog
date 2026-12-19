@@ -2,15 +2,17 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { PushOptIn } from "@/components/pwa/push-opt-in";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { requestAccessAction } from "@/features/access/actions";
 import { accessRequestSchema } from "@/features/access/schemas";
+import { AccessSteps } from "../access-steps";
 
 export function RequestAccessForm() {
   const [sent, setSent] = useState(false);
@@ -25,18 +27,27 @@ export function RequestAccessForm() {
   if (sent) {
     return (
       <div className="space-y-5">
-        <div role="status" className="flex gap-3 rounded-xl border border-watched/30 bg-watched/10 p-4">
+        <AccessSteps current={2} />
+        <div role="status" className="flex gap-3 border-y border-watched/40 py-4">
           <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0 text-watched" />
-          <p>Sua solicitação foi recebida! O administrador analisará seu pedido e você receberá uma notificação quando seu acesso for liberado.</p>
+          <div className="space-y-1">
+            <p className="font-medium">Pedido recebido</p>
+            <p className="text-sm text-muted-foreground">Quando o administrador aprovar, o código chega por e-mail. Confira também a caixa de spam.</p>
+          </div>
         </div>
         <PushOptIn variant="prelogin" />
+        <div className="space-y-2 border-t border-subtle pt-5">
+          <p className="text-sm text-muted-foreground">Já recebeu o código?</p>
+          <Link href="/entrar" className={buttonVariants({ variant: "outline", size: "lg", className: "w-full" })}>Entrar com Google e ativar</Link>
+        </div>
       </div>
     );
   }
 
   const error = form.formState.errors.email?.message;
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4">
+    <form onSubmit={onSubmit} noValidate className="space-y-5">
+      <AccessSteps current={1} />
       <div className="space-y-2">
         <Label htmlFor="email">Seu e-mail Google</Label>
         <Input
@@ -44,6 +55,9 @@ export function RequestAccessForm() {
           type="email"
           autoComplete="email"
           inputMode="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          enterKeyHint="send"
           placeholder="voce@gmail.com"
           aria-invalid={!!error}
           aria-describedby={error ? "email-error" : "email-hint"}

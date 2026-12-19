@@ -58,6 +58,7 @@ export function listMyGroups(userId: string) {
     where: { status: "ACTIVE", members: { some: { userId, leftAt: null } } },
     include: {
       _count: { select: { members: { where: { leftAt: null } } } },
+      members: { where: { leftAt: null }, select: { user: { select: { name: true } } }, orderBy: { joinedAt: "asc" }, take: 5 },
       rounds: { where: { status: { in: ACTIVE } }, select: { status: true } },
     },
     orderBy: { createdAt: "desc" },

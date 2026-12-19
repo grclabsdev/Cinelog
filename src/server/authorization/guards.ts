@@ -32,7 +32,8 @@ export const requireActiveAccess = cache(async (): Promise<CurrentUser> => {
     select: { status: true },
   });
   if (req?.status === "ACTIVATED") return user;
-  if (req?.status === "APPROVED") redirect("/ativar");
+  // Código vencido com sessão ainda válida: a tela de ativação explica que é preciso pedir outro.
+  if (req?.status === "APPROVED" || req?.status === "EXPIRED") redirect("/ativar");
   redirect("/entrar?erro=acesso");
 });
 

@@ -39,8 +39,8 @@ export function LifetimeEditor({ initial, candidates }: { initial: Item[]; candi
       {items.length === 0 && <p className="text-sm text-muted-foreground">Sua lista está vazia. Escolha até 10 títulos que você já assistiu.</p>}
       <ol className="space-y-2">
         {items.map((m, i) => (
-          <li key={m.id} className="flex items-center gap-3 rounded-xl border border-subtle bg-surface p-2">
-            <span className="w-7 text-center font-heading text-xl font-bold text-rating">{i + 1}</span>
+          <li key={m.id} className="flex items-center gap-3 border-b border-subtle py-2">
+            <span className="t-num w-7 text-base font-semibold text-rating">{String(i + 1).padStart(2, "0")}</span>
             <Poster path={m.posterPath} title={m.title} sizes="48px" className="w-12 shrink-0" />
             <Link href={`/app/titulo/${m.mediaType === "MOVIE" ? "movie" : "tv"}/${m.tmdbId}`} className="min-w-0 flex-1 truncate font-medium hover:underline">
               {m.title}
@@ -79,7 +79,7 @@ export function LifetimeEditor({ initial, candidates }: { initial: Item[]; candi
                 <option key={c.id} value={c.id}>{c.title} ({c.mediaType === "MOVIE" ? "filme" : "série"})</option>
               ))}
             </select>
-            <Button type="submit" disabled={pending || !pick}>
+            <Button type="submit" loading={pending} disabled={pending || !pick}>
               <Plus aria-hidden /> Adicionar
             </Button>
           </form>

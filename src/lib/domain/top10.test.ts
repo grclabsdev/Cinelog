@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authorizedPersonal, hashShareToken, isShareActive, localYear, newShareToken, rankYear } from "./top10";
+import { authorizedPersonal, hashShareToken, isShareActive, localYear, newShareToken, rankYear, yearReview } from "./top10";
 
 const d = (iso: string) => new Date(iso);
 const SP = "America/Sao_Paulo";
@@ -72,5 +72,25 @@ describe("compartilhamento", () => {
     expect(authorizedPersonal({ includeRating: false, includeReview: false }, p)).toEqual({ ratingHalfSteps: null, review: null });
     expect(authorizedPersonal({ includeRating: true, includeReview: false }, p)).toEqual({ ratingHalfSteps: 9, review: null });
     expect(authorizedPersonal({ includeRating: false, includeReview: true }, p)).toEqual({ ratingHalfSteps: null, review: "segredo" });
+  });
+});
+
+describe("yearReview", () => {
+  const w = (key: string, h: number | null, iso: string, genres: string[] = []) => ({ key, title: key, ratingHalfSteps: h, watchedAt: d(iso), genres });
+  it("conta só o ano local e calcula média, gênero e destaque", () => {
+    const r = yearReview(
+      {
+        movies: [w("m1", 10, "2025-03-01T12:00:00Z", ["Drama"]), w("m2", null, "2025-04-01T12:00:00Z", ["Comédia"]), w("m3", 2, "2025-01-01T02:00:00Z", ["Terror"])],
+        episodes: [w("s1", 6, "2025-05-01T12:00:00Z", ["Comédia"]), w("s1", 4, "2025-05-02T12:00:00Z", ["Comédia"])],
+        completedSeriesAt: [d("2025-06-01T12:00:00Z"), d("2024-06-01T12:00:00Z")],
+      },
+      2025,
+      SP,
+    );
+    expect(r).toMatchObject({ moviesWatched: 2, episodesWatched: 2, seriesCompleted: 1, topGenre: "Comédia", averageRating: 10 / 3 });
+    expect(r.topTitle?.key).toBe("m1");
+  });
+  it("ano vazio", () => {
+    expect(yearReview({ movies: [], episodes: [], completedSeriesAt: [] }, 2025, SP)).toMatchObject({ topTitle: null, topGenre: null, averageRating: null });
   });
 });

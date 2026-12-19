@@ -29,7 +29,7 @@ export function NameForm({ initial }: { initial: string }) {
         <Label htmlFor="name">Nome de exibição</Label>
         <Input id="name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
       </div>
-      <Button type="submit" variant="outline" disabled={pending || name.trim() === initial}>Salvar</Button>
+      <Button type="submit" variant="outline" loading={pending} disabled={pending || name.trim() === initial}>Salvar</Button>
     </form>
   );
 }
@@ -37,7 +37,20 @@ export function NameForm({ initial }: { initial: string }) {
 export function RemoveDeviceButton({ id }: { id: string }) {
   const [pending, start] = useTransition();
   return (
-    <Button variant="ghost" size="sm" disabled={pending} onClick={() => start(() => removeDeviceAction(id))} aria-label="Remover dispositivo">
+    <Button
+      variant="ghost"
+      size="sm"
+      loading={pending}
+      disabled={pending}
+      onClick={() =>
+        start(async () => {
+          const ok = await removeDeviceAction(id).then(() => true, () => false);
+          if (ok) toast.success("Dispositivo removido");
+          else toast.error("Não foi possível remover agora. Tente de novo.");
+        })
+      }
+      aria-label="Remover dispositivo"
+    >
       <Trash2 aria-hidden className="text-danger" />
     </Button>
   );

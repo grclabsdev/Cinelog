@@ -1,21 +1,24 @@
+import { EmptyArt, type EmptyArtKind } from "@/components/art/empty-art";
+
 export function PageHeader({ title, description, children }: { title: string; description?: string; children?: React.ReactNode }) {
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
-        {description && <p className="text-muted-foreground">{description}</p>}
+      <div className="space-y-1.5">
+        <h1 className="text-3xl font-extrabold sm:text-4xl">{title}</h1>
+        {description && <p className="max-w-prose text-sm text-muted-foreground">{description}</p>}
       </div>
       {children}
     </header>
   );
 }
 
-export function EmptyState({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
+export function EmptyState({ title, text, children, art }: { title: string; text: string; children?: React.ReactNode; art?: EmptyArtKind }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-subtle px-6 py-14 text-center">
-      <h2 className="text-lg font-semibold">{title}</h2>
+    <div className="flex flex-col items-center gap-2.5 py-8 text-center">
+      {art && <EmptyArt kind={art} className="mb-1 w-28 sm:w-32" />}
+      <h2 className="text-xl font-bold">{title}</h2>
       <p className="max-w-sm text-sm text-muted-foreground">{text}</p>
-      {children}
+      {children && <div className="flex flex-wrap justify-center gap-2 pt-1">{children}</div>}
     </div>
   );
 }

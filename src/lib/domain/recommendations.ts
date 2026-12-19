@@ -32,9 +32,12 @@ export function rankCandidates<C extends RecCandidate>(
     // Cada semente que recomenda o mesmo título reforça o sinal.
     const score = (prev ? prev.score + 2 : 2) + (prev ? 0 : genreScore + includeBonus + c.voteAverage / 10);
     const topGenre = [...c.genreIds].sort((a, b) => (likedGenres.get(b) ?? 0) - (likedGenres.get(a) ?? 0))[0];
+    const fromGenre = c.fromSeed.startsWith("genre:") ? ctx.genreNames.get(Number(c.fromSeed.slice(6))) : undefined;
     const reason =
       prev?.reason ??
-      (seedTitle.has(c.fromSeed)
+      (fromGenre
+        ? `Porque você gosta de ${fromGenre.toLowerCase()}`
+        : seedTitle.has(c.fromSeed)
         ? `Porque você avaliou bem “${seedTitle.get(c.fromSeed)}”`
         : `Porque você avaliou bem títulos de ${ctx.genreNames.get(topGenre)?.toLowerCase() ?? "gêneros parecidos"}`);
     best.set(c.key, { ...(prev ?? c), score, reason });
@@ -57,4 +60,16 @@ export function applyAvailability<C>(
   return items
     .map((it) => ({ ...it, onMyPlatforms: (it.providers ?? []).filter((p) => platformIds.has(p.id)) }))
     .filter((it) => mode === "ALLOW_OTHER_PLATFORMS" || it.onMyPlatforms.length > 0);
+}
+
+export type RecFilter = { tipo?: "movie" | "tv"; genero?: number; decada?: number };
+
+/** Filtros da tela "Para você": tipo, gênero (id TMDB) e década de lançamento (ex.: 1990). */
+export function filterRecs<T extends { mediaType: "movie" | "tv"; genreIds: number[]; year: string | null }>(items: T[], f: RecFilter): T[] {
+  return items.filter(
+    (it) =>
+      (!f.tipo || it.mediaType === f.tipo) &&
+      (f.genero === undefined || it.genreIds.includes(f.genero)) &&
+      (f.decada === undefined || (it.year !== null && Math.floor(Number(it.year) / 10) * 10 === f.decada)),
+  );
 }

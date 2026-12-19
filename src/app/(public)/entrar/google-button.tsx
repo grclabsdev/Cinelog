@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth/client";
 
 const ERRORS: Record<string, string> = {
-  acesso: "Esta conta Google ainda não tem acesso liberado. Se você já pediu, aguarde a aprovação; se não, solicite acesso.",
+  acesso: "Esta conta Google não tem acesso liberado agora. Se você já pediu, aguarde a aprovação (ou peça um código novo, se o seu venceu). Se ainda não pediu, solicite acesso.",
 };
 
 export function GoogleSignIn() {

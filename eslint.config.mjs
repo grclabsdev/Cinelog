@@ -12,6 +12,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Ferramentas de agentes de IA (fora do app, também no .gitignore).
+    ".agents/**",
+    ".claude/**",
+    ".windsurf/**",
+    ".impeccable/**",
   ]),
 ]);
 

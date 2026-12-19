@@ -86,7 +86,7 @@ export function ShareButton({ resourceType, resourceId, preview }: Props) {
                   </label>
                 )}
                 {canReview && review && (
-                  <p role="alert" className="rounded-md border border-rating/40 bg-rating/10 p-2 text-xs">
+                  <p role="alert" className="border-y border-subtle py-2 text-xs">
                     Seu comentário ficará visível para qualquer pessoa que tiver o link.
                   </p>
                 )}
@@ -98,7 +98,7 @@ export function ShareButton({ resourceType, resourceId, preview }: Props) {
                 </label>
               </fieldset>
 
-              <section aria-label="Pré-visualização" className="space-y-1 rounded-lg border border-subtle bg-elevated p-3 text-sm">
+              <section aria-label="Pré-visualização" className="space-y-1 border-y border-subtle py-3 text-sm">
                 <p className="text-xs text-muted-foreground uppercase">Pré-visualização</p>
                 {preview.items ? (
                   <ol className="list-decimal space-y-0.5 pl-5">
@@ -113,7 +113,7 @@ export function ShareButton({ resourceType, resourceId, preview }: Props) {
                 )}
               </section>
               <DialogFooter>
-                <Button disabled={pending} onClick={create}>Criar link</Button>
+                <Button loading={pending} disabled={pending} onClick={create}>Criar link</Button>
               </DialogFooter>
             </div>
           )}
@@ -130,6 +130,7 @@ export function RevokeShareButton({ id, label }: { id: string; label: string }) 
     <Button
       variant="ghost"
       size="sm"
+      loading={pending}
       disabled={pending}
       aria-label={`Revogar link de ${label}`}
       onClick={() =>

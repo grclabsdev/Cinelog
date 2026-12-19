@@ -7,10 +7,10 @@ export const metadata: Metadata = { title: "Entrar" };
 
 export default function Entrar() {
   return (
-    <div className="mx-auto w-full max-w-md space-y-6 py-12">
+    <div className="mx-auto w-full max-w-md space-y-6 py-8 sm:py-12">
       <div className="space-y-2">
         <h1 className="text-3xl font-bold">Entrar</h1>
-        <p className="text-muted-foreground">Use a conta Google com o e-mail aprovado. No primeiro acesso, você vai informar seu código.</p>
+        <p className="text-muted-foreground">Use a conta Google do e-mail aprovado. No primeiro acesso, o app pede o código que chegou por e-mail.</p>
       </div>
       <Suspense>
         <GoogleSignIn />

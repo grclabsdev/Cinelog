@@ -13,7 +13,7 @@ Diário pessoal e privado de filmes e séries — PWA em Next.js 16 (App Router)
 | 4 — Plataformas e recomendações | ✅ plataformas do TMDB (BR), modo de disponibilidade, gêneros incluir/bloquear, fuso, onboarding guiado (`/app/configurar`, pode pular e retomar), “Você pode gostar” com motivo, “Não tenho interesse” reversível |
 | 5 — Top 10 e compartilhamento | ✅ Top 10 da vida (manual, até 10, só assistidos), Top 10 do ano (fuso do perfil, desempate determinístico), links com nota/comentário opcionais, pré-visualização, validade, revogação no Perfil, página pública com Open Graph sem dados pessoais. Compartilhar episódio ficou de fora |
 | 6 — Clube do Filme | ✅ grupos (criar, editar, sair, remover), convites por link revogável, rodadas (uma ativa por grupo, garantida no banco), até 2 sugestões por pessoa, votação com troca de voto, desempate (nova votação ou escolha manual, no histórico), conteúdo escolhido, “Assisti / Já assisti” liberando a nota, histórico; admin suspende/reativa grupos. Notificações do Clube e “arquivar escolhido” ficaram de fora |
-| 7 — Polimento | ⏳ E2E Playwright, exportação de dados, retrospectiva |
+| 7 — Polimento e entrega | ✅ retrospectiva anual (no Top 10 do ano), exportação dos dados pessoais (JSON), logs estruturados de erro + `/api/health`, telas de erro/404 em pt-BR com código de suporte, “pular para o conteúdo”, E2E Playwright (público, desktop e mobile), [guia de operação](OPERACAO.md). Fora: favoritos/filtros avançados (não aprovados), E2E dos fluxos logados, deploy (precisa das suas credenciais) |
 
 A navegação só mostra áreas implementadas (nenhum link morto).
 
@@ -28,7 +28,7 @@ pnpm dev
 
 Primeiro admin: coloque seu e-mail em `ADMIN_BOOTSTRAP_EMAILS` e entre com Google em `/entrar` — a conta nasce `ADMIN` (hook de cadastro do Better Auth). Para promover uma conta que já existia: `pnpm db:seed`. O papel nunca é definido por formulário (BR-029).
 
-Scripts: `pnpm test` (Vitest), `pnpm typecheck`, `pnpm lint`, `pnpm build`.
+Scripts: `pnpm test` (Vitest), `pnpm test:e2e` (Playwright, após `pnpm build`), `pnpm typecheck`, `pnpm lint`, `pnpm build`. Operação, monitoramento e backup: [OPERACAO.md](OPERACAO.md).
 
 ## Variáveis de ambiente
 
@@ -108,3 +108,6 @@ Baixe o logo oficial aprovado em https://www.themoviedb.org/about/logos-attribut
 - [ ] Resend com domínio verificado
 - [ ] Par VAPID de produção
 - [ ] Testar instalação PWA e push no Android/Chrome e iOS (Safari ≥ 16.4, app instalado)
+- [ ] Monitor de uptime em `/api/health`
+- [ ] Backup: confirmar retenção PITR do Neon e testar uma restauração
+- [ ] Rodar o roteiro manual de fluxos logados do [OPERACAO.md](OPERACAO.md#testes)

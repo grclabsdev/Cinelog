@@ -14,7 +14,7 @@ export default function Creditos() {
       <p className="text-muted-foreground">
         O CineLog é um diário pessoal e privado de filmes e séries. Metadados, imagens, notas gerais e informações de onde assistir vêm do TMDB.
       </p>
-      <section className="space-y-3 rounded-xl border border-subtle bg-surface p-5">
+      <section className="space-y-3 border-t border-subtle pt-5">
         {hasTmdbLogo ? (
           // eslint-disable-next-line @next/next/no-img-element -- logo oficial sem alteração, menor que a marca CineLog
           <img src="/brand/tmdb.svg" alt="The Movie Database (TMDB)" width={120} height={16} className="h-4 w-auto" />

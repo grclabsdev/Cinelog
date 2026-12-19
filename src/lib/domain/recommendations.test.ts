@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyAvailability, rankCandidates } from "./recommendations";
+import { applyAvailability, filterRecs, rankCandidates } from "./recommendations";
 
 const c = (key: string, genreIds: number[], extra: Partial<{ adult: boolean; voteAverage: number; fromSeed: string }> = {}) => ({
   key, genreIds, adult: false, voteAverage: 7, fromSeed: "movie:1", ...extra,
@@ -30,6 +30,10 @@ describe("recomendações (PRD §12, §24.6)", () => {
     const r = rankCandidates([c("movie:2", [35]), c("movie:3", [35]), c("movie:3", [35], { fromSeed: "movie:9" })], ctx);
     expect(r.map((x) => x.key)).toEqual(["movie:3", "movie:2"]);
   });
+  it("candidato do discover por gênero explica pelo gênero, não por um título", () => {
+    const r = rankCandidates([c("tv:7", [18], { fromSeed: "genre:18" })], { ...ctx, seeds: [] });
+    expect(r[0].reason).toBe("Porque você gosta de drama");
+  });
   it("OWN_PLATFORMS_ONLY não aceita disponibilidade desconhecida", () => {
     const items = [
       { key: "a", providers: null },
@@ -39,5 +43,21 @@ describe("recomendações (PRD §12, §24.6)", () => {
     expect(applyAvailability(items, "OWN_PLATFORMS_ONLY", new Set([8])).map((x) => x.key)).toEqual(["b"]);
     expect(applyAvailability(items, "ALLOW_OTHER_PLATFORMS", new Set([8])).map((x) => x.key)).toEqual(["a", "b", "c"]);
     expect(applyAvailability(items, "OWN_PLATFORMS_ONLY", new Set())).toEqual([]);
+  });
+});
+
+describe("filterRecs", () => {
+  const items = [
+    { mediaType: "movie" as const, genreIds: [18], year: "1994" },
+    { mediaType: "tv" as const, genreIds: [35, 18], year: "2021" },
+    { mediaType: "movie" as const, genreIds: [35], year: null },
+  ];
+  it("sem filtro devolve tudo", () => expect(filterRecs(items, {})).toHaveLength(3));
+  it("combina tipo, gênero e década", () => {
+    expect(filterRecs(items, { tipo: "movie" })).toHaveLength(2);
+    expect(filterRecs(items, { genero: 18 })).toHaveLength(2);
+    expect(filterRecs(items, { decada: 1990 })).toEqual([items[0]]);
+    expect(filterRecs(items, { tipo: "tv", genero: 35, decada: 2020 })).toEqual([items[1]]);
+    expect(filterRecs(items, { decada: 2020, tipo: "movie" })).toEqual([]);
   });
 });

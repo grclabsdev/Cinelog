@@ -1,11 +1,12 @@
 import "server-only";
 import { applyAvailability, POSITIVE_HALF_STEPS, rankCandidates, type Scored, type Seed } from "@/lib/domain/recommendations";
 import { prisma } from "@/server/db";
-import { type Candidate, getGenres, getStreamingFor, getTmdbRecommendations, type MediaKind } from "@/server/integrations/tmdb";
+import { type Candidate, discoverByGenres, getGenres, getStreamingFor, getTmdbRecommendations, type MediaKind, topRatedOfYear } from "@/server/integrations/tmdb";
 import { ensureMedia } from "./library";
 import { getPreferences } from "./preferences";
 
 const MAX_SEEDS = 6;
+const DISCOVER_GENRES = 3; // gêneros mais fortes do usuário usados no discover
 const MAX_PROVIDER_LOOKUPS = 30; // limita chamadas ao TMDB por carregamento (todas em cache por horas)
 type Cand = Candidate & { key: string; fromSeed: string };
 const kindOf = (t: "MOVIE" | "TV"): MediaKind => (t === "MOVIE" ? "movie" : "tv");
@@ -47,7 +48,9 @@ export async function getRecommendations(userId: string): Promise<Recommendation
     .filter((x): x is { m: (typeof library)[number]; score: number } => x.score !== null && x.score >= POSITIVE_HALF_STEPS)
     .sort((a, b) => b.score - a.score || b.m.updatedAt.getTime() - a.m.updatedAt.getTime())
     .slice(0, MAX_SEEDS);
-  if (seedsWithMedia.length === 0) return { state: "no-history" };
+  const includedGenres = genres.filter((g) => g.preferenceType === "INCLUDE").map((g) => g.genreId);
+  // Sem nota alta nem gênero marcado não há sinal pessoal: estado vazio útil, nunca indicação aleatória (PRD §12.3).
+  if (seedsWithMedia.length === 0 && includedGenres.length === 0) return { state: "no-history" };
 
   const seeds: Seed[] = seedsWithMedia.map(({ m }) => ({
     key: `${kindOf(m.media.mediaType)}:${m.media.tmdbId}`,
@@ -55,19 +58,35 @@ export async function getRecommendations(userId: string): Promise<Recommendation
     genreIds: (m.media.genres as { id: number }[]).map((g) => g.id),
   }));
 
+  // Gêneros do próprio usuário: os marcados como "gosto" primeiro, depois os dos títulos bem avaliados.
+  const genreWeight = new Map<number, number>(includedGenres.map((g) => [g, 100]));
+  for (const s of seeds) for (const g of s.genreIds) genreWeight.set(g, (genreWeight.get(g) ?? 0) + 1);
+  const topGenres = [...genreWeight].sort((a, b) => b[1] - a[1]).slice(0, DISCOVER_GENRES).map(([g]) => g);
+  // No modo "só minhas plataformas", o discover já vem filtrado por elas: sem isso a lista quase sempre saía vazia.
+  const discoverProviders = pref.availabilityMode === "OWN_PLATFORMS_ONLY" ? providerIds : [];
+
   let candidates: Cand[];
   let genreList: { id: number; name: string }[];
   try {
-    [candidates, genreList] = await Promise.all([
-      Promise.all(
-        seedsWithMedia.map(async ({ m }) => {
-          const seedKey = `${kindOf(m.media.mediaType)}:${m.media.tmdbId}`;
-          const recs = await getTmdbRecommendations(kindOf(m.media.mediaType), m.media.tmdbId);
-          return recs.map((r) => ({ ...r, key: `${r.mediaType}:${r.id}`, fromSeed: seedKey }));
-        }),
-      ).then((x) => x.flat()),
-      getGenres(),
-    ]);
+    const fromSeeds = Promise.all(
+      seedsWithMedia.map(async ({ m }) => {
+        const seedKey = `${kindOf(m.media.mediaType)}:${m.media.tmdbId}`;
+        const recs = await getTmdbRecommendations(kindOf(m.media.mediaType), m.media.tmdbId);
+        return recs.map((r) => ({ ...r, key: `${r.mediaType}:${r.id}`, fromSeed: seedKey }));
+      }),
+    ).then((x) => x.flat());
+    const fromGenres = Promise.all(
+      (["movie", "tv"] as const).map(async (kind) =>
+        (await discoverByGenres(kind, topGenres, pref.region, discoverProviders)).map((r) => ({
+          ...r,
+          key: `${r.mediaType}:${r.id}`,
+          fromSeed: `genre:${topGenres.find((g) => r.genreIds.includes(g)) ?? topGenres[0]}`,
+        })),
+      ),
+    ).then((x) => x.flat());
+    const [a, b, g] = await Promise.all([fromSeeds, topGenres.length ? fromGenres : [], getGenres()]);
+    candidates = [...a, ...b];
+    genreList = g;
   } catch {
     return { state: "catalog-error" };
   }
@@ -110,4 +129,28 @@ export async function markNotInterested(userId: string, kind: MediaKind, tmdbId:
 
 export async function unmarkNotInterested(userId: string, mediaId: string) {
   await prisma.userNotInterested.deleteMany({ where: { userId, mediaId } });
+}
+
+/**
+ * Sem gosto registrado, "Para você" mostra os mais bem avaliados do ano (rotulados como não personalizados).
+ * Início de ano tem pouca coisa com votos suficientes: cai para o ano anterior.
+ */
+export async function getTopOfYear(userId: string) {
+  const [library, notInterested, genreList] = await Promise.all([
+    prisma.userMedia.findMany({ where: { userId }, select: { media: { select: { mediaType: true, tmdbId: true } } } }),
+    prisma.userNotInterested.findMany({ where: { userId }, select: { media: { select: { mediaType: true, tmdbId: true } } } }),
+    getGenres(),
+  ]);
+  const skip = new Set([...library, ...notInterested].map((x) => `${kindOf(x.media.mediaType)}:${x.media.tmdbId}`));
+  const names = new Map(genreList.map((g) => [g.id, g.name]));
+  const load = async (year: number) =>
+    (await Promise.all([topRatedOfYear("movie", year), topRatedOfYear("tv", year)]))
+      .flat()
+      .filter((c) => !c.adult && !skip.has(`${c.mediaType}:${c.id}`))
+      .sort((a, b) => b.voteAverage - a.voteAverage)
+      .slice(0, 30)
+      .map((c) => ({ ...c, genreNames: c.genreIds.map((g) => names.get(g)).filter(Boolean) as string[] }));
+  const year = new Date().getFullYear();
+  const items = await load(year);
+  return items.length >= 8 ? { year, items } : { year: year - 1, items: await load(year - 1) };
 }

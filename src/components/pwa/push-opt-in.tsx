@@ -67,7 +67,7 @@ export function PushOptIn({ variant }: { variant: "prelogin" | "user" }) {
     );
 
   return (
-    <div className="space-y-3 rounded-xl border border-subtle bg-elevated/50 p-4">
+    <div className="space-y-3 border-y border-subtle py-4">
       {variant === "prelogin" && (
         <>
           <p className="text-sm text-muted-foreground">
@@ -79,7 +79,7 @@ export function PushOptIn({ variant }: { variant: "prelogin" | "user" }) {
           </label>
         </>
       )}
-      <Button onClick={enable} disabled={pending} variant="outline" className="w-full sm:w-auto">
+      <Button onClick={enable} loading={pending} disabled={pending} variant="outline" className="w-full sm:w-auto">
         <BellRing aria-hidden /> {variant === "prelogin" ? "Ativar notificações para receber meu código" : "Ativar notificações neste dispositivo"}
       </Button>
       {state === "error" && <p role="alert" className="text-sm text-danger">Não foi possível ativar agora. Tente de novo mais tarde.</p>}

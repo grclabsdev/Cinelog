@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T00:00:00Z",
+  "title": "Design System: CineLog",
+  "extensions": {
+    "colorMeta": {
+      "cedula-dourada": { "role": "primary", "displayName": "Cédula dourada", "canonical": "#F2C230", "tonalRamp": ["oklch(15% 0.03 90)", "oklch(26% 0.06 90)", "oklch(38% 0.1 90)", "oklch(52% 0.14 90)", "oklch(66% 0.16 90)", "oklch(83% 0.16 90)", "oklch(90% 0.1 90)", "oklch(95% 0.05 90)"] },
+      "visto-verde": { "role": "secondary", "displayName": "Visto verde", "canonical": "#2BD46A", "tonalRamp": ["oklch(15% 0.04 150)", "oklch(26% 0.08 150)", "oklch(38% 0.12 150)", "oklch(52% 0.16 150)", "oklch(66% 0.19 150)", "oklch(77% 0.2 150)", "oklch(88% 0.11 150)", "oklch(95% 0.05 150)"] },
+      "quero-ver-azul": { "role": "secondary", "displayName": "Quero ver azul", "canonical": "#5B8DEF", "tonalRamp": ["oklch(15% 0.04 265)", "oklch(26% 0.08 265)", "oklch(38% 0.12 265)", "oklch(52% 0.15 265)", "oklch(65% 0.15 265)", "oklch(76% 0.1 265)", "oklch(87% 0.06 265)", "oklch(95% 0.03 265)"] },
+      "perigo-vermelho": { "role": "secondary", "displayName": "Perigo vermelho", "canonical": "#EF5B4C", "tonalRamp": ["oklch(15% 0.04 30)", "oklch(26% 0.08 30)", "oklch(38% 0.13 30)", "oklch(52% 0.17 30)", "oklch(65% 0.19 30)", "oklch(76% 0.12 30)", "oklch(87% 0.06 30)", "oklch(95% 0.03 30)"] },
+      "sala": { "role": "neutral", "displayName": "Sala", "canonical": "#100F0D", "tonalRamp": ["#100F0D", "#171513", "#211E1A", "#2E2A25", "#5E5850", "#A39C90", "#D6CFC2", "#EDE6D8"] },
+      "sala-surface": { "role": "neutral", "displayName": "Sala superfície", "canonical": "#171513" },
+      "sala-elevated": { "role": "neutral", "displayName": "Sala elevada", "canonical": "#211E1A" },
+      "fio": { "role": "neutral", "displayName": "Fio", "canonical": "#2E2A25" },
+      "marfim": { "role": "neutral", "displayName": "Marfim", "canonical": "#EDE6D8" },
+      "marfim-secondary": { "role": "neutral", "displayName": "Marfim secundário", "canonical": "#A39C90" },
+      "cinza-decorativo": { "role": "neutral", "displayName": "Cinza decorativo", "canonical": "#5E5850" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "h1 de página e título da obra." },
+      "headline": { "displayName": "Headline", "purpose": "Títulos de seção, como Seu diário." },
+      "title": { "displayName": "Title", "purpose": "Título de cada ficha." },
+      "body": { "displayName": "Body", "purpose": "Sinopses, descrições e ações." },
+      "label": { "displayName": "Label", "purpose": "Nomes de seção em caixa-alta; nunca eyebrow acima de título." },
+      "num": { "displayName": "Num", "purpose": "Só números e códigos: Nº, notas, T2E05, contagens." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "ballot-fill", "value": "width 150ms ease-out", "purpose": "Preenchimento dourado da casa da cédula." },
+      { "name": "sheet-in", "value": "slide-in-from-bottom (tw-animate-css)", "purpose": "Diálogo como folha inferior no celular." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão Assisti",
+      "kind": "button",
+      "refersTo": "button-watched",
+      "description": "Ação principal de registro.",
+      "html": "<button class=\"ds-btn-watched\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg>Assisti</button>",
+      "css": ".ds-btn-watched { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border: 1px solid transparent; border-radius: 6px; background: #2BD46A; color: #100F0D; font: 500 14px/1 Geist, sans-serif; cursor: pointer; } .ds-btn-watched:hover { background: color-mix(in srgb, #2BD46A 85%, transparent); } .ds-btn-watched:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(91 141 239 / 0.5); } .ds-btn-watched:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Botão primário",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação neutra principal, como Solicitar acesso.",
+      "html": "<button class=\"ds-btn-primary\">Solicitar acesso</button>",
+      "css": ".ds-btn-primary { height: 44px; padding: 0 20px; border: 1px solid transparent; border-radius: 6px; background: #EDE6D8; color: #100F0D; font: 500 14px/1 Geist, sans-serif; cursor: pointer; } .ds-btn-primary:hover { background: color-mix(in srgb, #EDE6D8 80%, transparent); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(91 141 239 / 0.5); } .ds-btn-primary:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Botão contornado",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Ação secundária com borda marfim.",
+      "html": "<button class=\"ds-btn-outline\">Já tenho acesso</button>",
+      "css": ".ds-btn-outline { height: 44px; padding: 0 20px; border: 1px solid rgb(237 230 216 / 0.3); border-radius: 6px; background: transparent; color: #EDE6D8; font: 500 14px/1 Geist, sans-serif; cursor: pointer; } .ds-btn-outline:hover { border-color: rgb(237 230 216 / 0.6); background: #211E1A; } .ds-btn-outline:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(91 141 239 / 0.5); } .ds-btn-outline:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Cédula",
+      "kind": "custom",
+      "refersTo": "ballot-cell",
+      "description": "Componente assinatura: nota 0–5 em meio ponto.",
+      "html": "<div class=\"ds-ballot\"><div class=\"ds-ballot-head\"><span class=\"ds-label\">Sua nota</span><span class=\"ds-ballot-value\">3,5</span></div><div class=\"ds-ballot-row\"><span class=\"ds-cell ds-cell-zero\">0</span><span class=\"ds-cell\"><i style=\"width:100%\"></i><b>1</b></span><span class=\"ds-cell\"><i style=\"width:100%\"></i><b>2</b></span><span class=\"ds-cell\"><i style=\"width:100%\"></i><b>3</b></span><span class=\"ds-cell\"><i style=\"width:50%\"></i><b>4</b></span><span class=\"ds-cell ds-empty\"><b>5</b></span></div></div>",
+      "css": ".ds-ballot { max-width: 384px; background: #100F0D; padding: 12px; } .ds-ballot-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; } .ds-label { font: 600 11px/16px Geist, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #A39C90; } .ds-ballot-value { font: 500 24px/1 'Geist Mono', monospace; color: #F2C230; } .ds-ballot-row { display: grid; grid-template-columns: 36px repeat(5, 1fr); gap: 6px; } .ds-cell { position: relative; height: 48px; border: 1px solid #F2C230; border-radius: 4px; overflow: hidden; display: flex; align-items: flex-end; padding: 0 0 4px 6px; cursor: pointer; } .ds-cell i { position: absolute; inset: 0 auto 0 0; background: #F2C230; transition: width 150ms ease-out; } .ds-cell b { position: relative; font: 400 11px 'Geist Mono', monospace; color: #100F0D; } .ds-cell-zero, .ds-empty { border-color: #2E2A25; } .ds-cell-zero { justify-content: center; padding-left: 0; font: 400 11px 'Geist Mono', monospace; color: #A39C90; } .ds-empty b { color: #A39C90; } .ds-cell:hover { border-color: #EDE6D8; } .ds-cell:focus-visible { outline: 2px solid #5B8DEF; } .ds-cell:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Ficha",
+      "kind": "card",
+      "refersTo": "ficha",
+      "description": "Registro numerado com pôster carimbado, título condensado e nota.",
+      "html": "<ul class=\"ds-fichas\"><li class=\"ds-ficha\"><span class=\"ds-n\">142</span><span class=\"ds-poster\"><em class=\"ds-stamp\">Visto</em></span><div><a href=\"#\" class=\"ds-title\">Anatomia de uma queda</a><p class=\"ds-meta\">Filme · 2023 · 12/12/26</p><p class=\"ds-rating\">4,5</p></div></li></ul>",
+      "css": ".ds-fichas { list-style: none; margin: 0; padding: 0; border-top: 1px solid #2E2A25; background: #100F0D; } .ds-ficha { display: flex; gap: 12px; padding: 16px 0; border-bottom: 1px solid #2E2A25; color: #EDE6D8; } .ds-n { width: 32px; font: 400 12px 'Geist Mono', monospace; color: #A39C90; } .ds-poster { position: relative; width: 56px; aspect-ratio: 2/3; border-radius: 3.6px; background: #211E1A; box-shadow: inset 0 0 0 1px #2E2A25; } .ds-stamp { position: absolute; left: 4px; bottom: 6px; transform: rotate(-6deg); border: 1.5px solid #2BD46A; border-radius: 2px; background: rgb(16 15 13 / 0.85); color: #2BD46A; font: normal 700 9px/1.25 Geist, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; padding: 1px 4px; } .ds-title { display: block; color: #EDE6D8; text-decoration: none; font: 800 18px/1.05 Archivo, sans-serif; font-stretch: 75%; text-transform: uppercase; letter-spacing: 0.01em; } .ds-title:hover { color: #F2C230; } .ds-title:focus-visible { outline: none; text-decoration: underline; } .ds-title:active { color: #F2C230; } .ds-meta { margin: 6px 0; font: 400 12px Geist, sans-serif; font-variant-numeric: tabular-nums; color: #A39C90; } .ds-rating { margin: 0; font: 500 14px 'Geist Mono', monospace; color: #F2C230; }"
+    },
+    {
+      "name": "Busca",
+      "kind": "input",
+      "refersTo": "search-input",
+      "description": "Campo de busca de 48px no Início e em Buscar.",
+      "html": "<label class=\"ds-search\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input type=\"search\" placeholder=\"Buscar filme ou série…\"></label>",
+      "css": ".ds-search { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border: 1px solid #2E2A25; border-radius: 6px; color: #A39C90; background: #100F0D; } .ds-search:hover { border-color: #5E5850; } .ds-search:focus-within { border-color: #5B8DEF; box-shadow: 0 0 0 3px rgb(91 141 239 / 0.5); } .ds-search input { flex: 1; border: 0; background: transparent; color: #EDE6D8; font: 400 16px Geist, sans-serif; caret-color: #F2C230; outline: none; } .ds-search input:active { outline: none; }"
+    },
+    {
+      "name": "Barra inferior",
+      "kind": "nav",
+      "refersTo": "bottom-tab",
+      "description": "Quatro abas no celular, traço acima da aba ativa.",
+      "html": "<nav class=\"ds-tabs\"><a href=\"#\" class=\"ds-tab\" aria-current=\"page\">Início</a><a href=\"#\" class=\"ds-tab\">Buscar</a><a href=\"#\" class=\"ds-tab\">Biblioteca</a><a href=\"#\" class=\"ds-tab\">Clube</a></nav>",
+      "css": ".ds-tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #2E2A25; background: #100F0D; } .ds-tab { position: relative; display: flex; align-items: center; justify-content: center; min-height: 64px; color: #A39C90; text-decoration: none; font: 500 11px Geist, sans-serif; letter-spacing: 0.025em; } .ds-tab::before { content: ''; position: absolute; top: 0; left: 24px; right: 24px; height: 2px; background: transparent; } .ds-tab[aria-current=page] { color: #EDE6D8; } .ds-tab[aria-current=page]::before { background: #EDE6D8; } .ds-tab:hover { color: #EDE6D8; } .ds-tab:focus-visible { outline: 2px solid #5B8DEF; outline-offset: -2px; } .ds-tab:active { color: #EDE6D8; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Catálogo da Mostra",
+    "overview": "O diário é um catálogo de festival que a própria pessoa escreve. Cada registro é uma ficha numerada, e a nota é a cédula de voto do público. A tela é uma sala escura depois dos créditos: fundo preto quente, texto marfim de papel e fios de 1px no lugar de caixas. O app é usado no celular, à noite, logo depois de assistir. A ordem de leitura vem do peso e da caixa-alta, não de cartões.\n\nO sistema recusa de propósito quatro caras: rede social (sem feed, curtidas ou avatares alheios), streaming (sem grade escura de pôsteres nem banners de fundo), painel SaaS (sem cards de métricas nem caixas arredondadas com sombra) e brilho ou neon.",
+    "keyCharacteristics": [
+      "Listas de fichas separadas por fios, nunca grades de cards.",
+      "Títulos em Archivo condensado e caixa-alta; números em Geist Mono tabular.",
+      "Cor só com significado: dourado = nota, verde = assistido, azul = quero ver, vermelho = perigo.",
+      "Estados carimbados no próprio pôster (VISTO, EM CURSO, PAUSADA, PAREI, QUERO VER).",
+      "A cédula de cinco casas é o controle e a exibição da nota."
+    ],
+    "rules": [
+      { "name": "The Meaning-Only Color Rule", "body": "Cada cor acesa tem um significado fixo. Uma tela sem nota, sem visto e sem lista de desejos fica inteiramente em marfim sobre sala.", "section": "colors" },
+      { "name": "The Hairline Rule", "body": "As seções se separam por fios de 1px (#2E2A25), nunca por caixas preenchidas. Se uma área precisa de destaque, use um fio acima e outro abaixo, e não um fundo.", "section": "colors" },
+      { "name": "The Numbers-Only Mono Rule", "body": "Mono serve só para números e códigos. Metadados que misturam palavras (\"Filme · 2023 · 12/12/26\") ficam em Geist com `tabular-nums`.", "section": "typography" }
+    ],
+    "dos": [
+      "Do usar fios de 1px (#2E2A25) para separar fichas e seções.",
+      "Do reservar o dourado (#F2C230) para a nota e o verde (#2BD46A) para o assistido.",
+      "Do mostrar o estado como carimbo no pôster e também em texto.",
+      "Do usar Geist Mono tabular só em números e códigos.",
+      "Do manter alvos de toque com pelo menos 44px.",
+      "Do ilustrar estados vazios com as cenas da sala (sala vazia, balde de pipoca vazio, refri derramado), em vetor geométrico de traço marfim secundário."
+    ],
+    "donts": [
+      "Don't usar grades de cards, caixas arredondadas preenchidas ou sombras.",
+      "Don't pôr rótulos pequenos (\"eyebrows\") acima de títulos.",
+      "Don't usar desfoque ou vidro decorativo, nem brilho ou neon.",
+      "Don't usar glifos unicode no lugar de ícones; os ícones vêm de lucide.",
+      "Don't usar uma barra lateral colorida em um bloco para dar destaque; use fios acima e abaixo.",
+      "Don't pôr mais de 4 abas na barra inferior."
+    ]
+  }
+}

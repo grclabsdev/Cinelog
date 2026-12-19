@@ -12,7 +12,7 @@ export const redeemSchema = z.object({
 });
 
 export const pushSubscriptionSchema = z.object({
-  endpoint: z.url().max(2048),
+  endpoint: z.url({ protocol: /^https$/ }).max(2048), // push services são sempre https; evita POST do servidor para endereços internos
   keys: z.object({ p256dh: z.string().min(1).max(256), auth: z.string().min(1).max(128) }),
   consentCodeInNotification: z.boolean().default(false),
   userAgent: z.string().max(300).optional(),
