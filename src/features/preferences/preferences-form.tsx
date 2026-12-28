@@ -92,7 +92,7 @@ export function PreferencesForm({
                   aria-pressed={on}
                   onClick={() => toggleProvider(p.id)}
                   className={cn(
-                    "flex min-h-12 w-full items-center gap-2 rounded-sm border border-subtle px-2 py-2 text-left text-sm hover:bg-elevated",
+                    "flex min-h-12 w-full items-center gap-2 rounded-lg glass-tile px-2 py-2 text-left text-sm hover:bg-elevated",
                     "focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
                     on && "border-watched bg-watched/10",
                   )}
@@ -124,7 +124,7 @@ export function PreferencesForm({
             ["ALLOW_OTHER_PLATFORMS", "Também em outras plataformas", "Indica qualquer título e mostra onde ele está disponível."],
           ] as const
         ).map(([value, title, text]) => (
-          <label key={value} className={cn("flex cursor-pointer gap-4 rounded-sm border border-subtle p-4", mode === value && "border-foreground")}>
+          <label key={value} className={cn("flex cursor-pointer gap-4 rounded-lg glass-tile p-4", mode === value && "border-foreground")}>
             <input type="radio" name="mode" value={value} checked={mode === value} onChange={() => setMode(value)} className="mt-1 size-4" />
             <span>
               <span className="block text-sm font-medium">{title}</span>
@@ -192,7 +192,7 @@ export function PreferencesForm({
         className={cn(
           "flex flex-wrap gap-2",
           onboarding &&
-            "sticky bottom-[calc(4rem+var(--safe-bottom))] z-30 -mx-4 border-t border-subtle bg-background px-4 py-4 max-sm:[&>*]:flex-1 md:bottom-0",
+            "sticky bottom-[calc(4rem+var(--safe-bottom))] z-30 -mx-4 border-t glass px-4 py-4 max-sm:[&>*]:flex-1 md:bottom-0",
         )}
       >
         <Button type="submit" loading={pending} disabled={pending || skipping}>{onboarding ? "Concluir configuração" : "Salvar preferências"}</Button>

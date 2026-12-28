@@ -34,7 +34,7 @@ export default async function Clube() {
               <li key={g.id}>
                 <Link
                   href={`/app/clube/${g.id}`}
-                  className="flex h-full flex-col justify-between gap-6 rounded-md border border-subtle p-4 transition-colors hover:border-foreground/40 hover:bg-surface focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  className="flex h-full flex-col justify-between gap-6 rounded-xl glass-tile p-4 transition-colors hover:border-foreground/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
                   <span className="t-title text-2xl">{g.name}</span>
                   <span className="flex items-center justify-between gap-4">

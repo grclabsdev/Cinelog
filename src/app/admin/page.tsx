@@ -26,7 +26,7 @@ export default async function AdminHome() {
       <h1 className="text-2xl font-bold">Visão geral</h1>
       <dl className="grid grid-cols-2 gap-4 md:grid-cols-3">
         {cards.map(([label, value]) => (
-          <div key={label} className="rounded-xl border border-subtle bg-surface p-4">
+          <div key={label} className="rounded-xl glass-tile p-4">
             <dt className="text-xs text-muted-foreground">{label}</dt>
             <dd className="font-heading text-3xl font-bold">{value}</dd>
           </div>

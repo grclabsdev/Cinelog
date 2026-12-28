@@ -108,6 +108,17 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Luz quente e fraca atrás de tudo: sem ela o vidro não teria o que refratar. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(80% 40% at 15% 0%, rgb(237 230 216 / 0.09), transparent),
+      radial-gradient(70% 40% at 100% 100%, rgb(237 230 216 / 0.06), transparent);
+  }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
@@ -135,6 +146,36 @@
   }
   html {
     scrollbar-color: var(--border-subtle) transparent;
+  }
+}
+
+/*
+ * Vidro em três camadas, da mais próxima do fundo à mais alta:
+ * glass-tile (blocos no fluxo, sem desfoque: barato em listas), glass (barras fixas) e glass-raised (diálogos, menus e avisos).
+ */
+@utility glass-tile {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--text-primary) 8%, transparent), color-mix(in srgb, var(--text-primary) 3%, transparent));
+  border: 1px solid color-mix(in srgb, var(--text-primary) 10%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 8%, transparent);
+}
+@utility glass {
+  background: color-mix(in srgb, var(--bg-surface) 68%, transparent);
+  border-color: color-mix(in srgb, var(--text-primary) 12%, transparent);
+  backdrop-filter: blur(20px) saturate(1.6);
+}
+@utility glass-raised {
+  background: color-mix(in srgb, var(--bg-elevated) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 14%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text-primary) 10%, transparent),
+    0 24px 64px rgb(0 0 0 / 0.48);
+  backdrop-filter: blur(32px) saturate(1.6);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-raised {
+    background: var(--bg-surface);
+    backdrop-filter: none;
   }
 }
 
