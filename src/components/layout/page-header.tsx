@@ -4,7 +4,7 @@ export function PageHeader({ title, description, children }: { title: string; de
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="space-y-2">
-        <h1 className="text-3xl font-extrabold sm:text-4xl">{title}</h1>
+        <h1 className="text-3xl font-extrabold">{title}</h1>
         {description && <p className="max-w-prose text-sm text-muted-foreground">{description}</p>}
       </div>
       {children}

@@ -89,7 +89,7 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
               {d.certification && <span aria-label={`Classificação indicativa ${d.certification}`}>{d.certification}</span>}
               {entry && <span className="text-foreground">{entry.status === "WATCHED" ? "Assistido" : STATUS_LABEL[entry.status]}</span>}
             </p>
-            <h1 className="text-4xl font-extrabold sm:text-5xl">{d.title}</h1>
+            <h1 className="text-4xl font-extrabold">{d.title}</h1>
             {d.originalTitle && d.originalTitle !== d.title && <p className="text-muted-foreground">{d.originalTitle}</p>}
             <p className="text-xs text-muted-foreground tabular-nums">
               {[d.year, d.runtime ? `${d.runtime} min` : null, d.genres.map((g) => g.name).join(", ") || null].filter(Boolean).join(" · ")}

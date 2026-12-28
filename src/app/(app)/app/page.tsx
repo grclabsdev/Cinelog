@@ -35,7 +35,7 @@ export default async function Inicio() {
       <header className="flex items-center justify-between gap-4 pb-6">
         <div>
           <p aria-hidden className="t-title text-3xl md:hidden">Cinelog</p>
-          <h1 className="sr-only md:not-sr-only md:text-4xl md:font-extrabold">Início</h1>
+          <h1 className="sr-only md:not-sr-only md:text-3xl md:font-extrabold">Início</h1>
           <p className="t-num text-xs text-muted-foreground">
             {total} {total === 1 ? "registro" : "registros"} no diário
           </p>

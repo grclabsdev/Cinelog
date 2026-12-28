@@ -12,7 +12,7 @@ export default function Home() {
   return (
     <div className="flex flex-1 flex-col justify-center gap-16 py-10">
       <section className="max-w-2xl space-y-6">
-        <h1 className="text-5xl leading-[0.95] font-extrabold sm:text-7xl">Seu diário pessoal de filmes e séries.</h1>
+        <h1 className="text-4xl font-extrabold">Seu diário pessoal de filmes e séries.</h1>
         <p className="text-lg text-muted-foreground">
           Encontre, assista, registre, avalie e descubra o próximo. Privado por padrão: sem feed, sem seguidores. O CineLog é só para convidados: peça acesso e o administrador libera.
         </p>

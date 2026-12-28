@@ -76,7 +76,7 @@ function BottomNavView({ isActive }: { isActive: IsActive }) {
           aria-current={isActive(href, exact) ? "page" : undefined}
           className={cn(
             // Traço acima da aba ativa, além da cor: o estado não depende só de cor.
-            "relative flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium tracking-wide text-muted-foreground transition-colors",
+            "relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium tracking-wide text-muted-foreground transition-colors",
             "before:absolute before:inset-x-6 before:top-0 before:h-0.5 before:bg-transparent",
             "aria-[current=page]:text-foreground aria-[current=page]:before:bg-foreground",
           )}

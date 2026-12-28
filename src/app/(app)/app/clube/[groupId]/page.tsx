@@ -36,7 +36,7 @@ export default async function Grupo({ params }: PageProps<"/app/clube/[groupId]"
       <header className="space-y-4">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 space-y-2">
-            <h1 className="text-4xl font-extrabold sm:text-5xl">{group.name}</h1>
+            <h1 className="text-4xl font-extrabold">{group.name}</h1>
             {group.description && <p className="text-sm text-muted-foreground">{group.description}</p>}
           </div>
           <GroupMenu
@@ -113,7 +113,7 @@ export default async function Grupo({ params }: PageProps<"/app/clube/[groupId]"
                     </div>
                   </>
                 )}
-                <span className="block text-[11px] text-muted-foreground tabular-nums">{fmt(r.closedAt ?? r.openedAt)}</span>
+                <span className="block text-xs text-muted-foreground tabular-nums">{fmt(r.closedAt ?? r.openedAt)}</span>
               </li>
             ))}
           </ul>
@@ -165,7 +165,7 @@ function CurrentRound({ groupId, round, isOwner }: { groupId: string; round: Rou
                   <Poster path={s.media.posterPath} title={s.media.title} sizes="(min-width: 640px) 160px, 30vw" />
                 </Link>
                 <span className="line-clamp-2 text-xs font-medium">{s.media.title}</span>
-                <span className="text-[11px] text-muted-foreground">por {s.mine ? "você" : s.by.split(" ")[0]}</span>
+                <span className="text-xs text-muted-foreground">por {s.mine ? "você" : s.by.split(" ")[0]}</span>
                 {suggesting && s.mine && (
                   <ActionButton size="sm" variant="ghost" className="-ml-2 self-start" action={a.withdrawSuggestionAction.bind(null, groupId, s.id)} success="Sugestão retirada">
                     Retirar

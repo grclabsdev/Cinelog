@@ -39,7 +39,7 @@ export function RatingInput({ value, onChange }: { value: number | null; onChang
         <span className={cn("t-num text-2xl leading-none font-medium", rated ? "text-rating" : "text-muted-foreground")}>{rated ? fmt(value) : "—"}</span>
       </div>
       <div role="radiogroup" aria-label="Nota de 0 a 5" className="grid grid-cols-[2.25rem_repeat(5,minmax(0,1fr))] gap-2">
-        <span className={cn("relative flex h-12 items-end justify-center rounded-[4px] border pb-1 t-num text-[11px]", value === 0 ? "border-rating text-rating" : "border-subtle text-muted-foreground")}>
+        <span className={cn("relative flex h-12 items-end justify-center rounded-[4px] border pb-1 t-num text-xs", value === 0 ? "border-rating text-rating" : "border-subtle text-muted-foreground")}>
           0{radio(0, "inset-x-0")}
         </span>
         {[1, 2, 3, 4, 5].map((n) => {
@@ -47,7 +47,7 @@ export function RatingInput({ value, onChange }: { value: number | null; onChang
           return (
             <span key={n} className={cn("relative flex h-12 items-end overflow-hidden rounded-[4px] border pb-1 pl-2", fill > 0 ? "border-rating" : "border-subtle")}>
               <span aria-hidden className="absolute inset-y-0 left-0 bg-rating transition-[width] duration-150 ease-out" style={{ width: `${fill * 100}%` }} />
-              <span aria-hidden className={cn("relative t-num text-[11px]", fill > 0 ? "text-background" : "text-muted-foreground")}>{n}</span>
+              <span aria-hidden className={cn("relative t-num text-xs", fill > 0 ? "text-background" : "text-muted-foreground")}>{n}</span>
               {radio(n - 0.5, "left-0 w-1/2")}
               {radio(n, "right-0 w-1/2")}
             </span>
