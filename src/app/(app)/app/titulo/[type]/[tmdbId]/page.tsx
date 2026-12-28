@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { ExternalLink } from "lucide-react";
 import { TmdbImage } from "@/components/media/tmdb-image";
 import { notFound } from "next/navigation";
-import { Poster, stampFor } from "@/components/media/poster";
+import { stampFor } from "@/components/media/poster";
+import { TitleHero } from "@/components/media/title-hero";
 import { PersonalRating, TmdbRating } from "@/components/rating/stars";
 import { ShareButton } from "@/features/share/share-dialog";
 import { EpisodeControls, MovieActions, SeriesActions } from "@/features/library/components";
@@ -68,36 +69,20 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
   const lastReleased = gap > 0 && lastEp ? { season: lastEp.seasonNumber, episode: lastEp.episodeNumber } : null;
 
   return (
-    <article className="mx-auto max-w-5xl space-y-8">
-      <header className="relative -mx-4 -mt-[calc(5rem+var(--safe-top))] overflow-hidden md:-mx-8 md:-mt-[calc(5.5rem+var(--safe-top))]">
-        {d.backdropPath && (
-          <TmdbImage kind="backdrop" src={d.backdropPath} alt="" fill priority sizes="100vw" className="object-cover opacity-25 grayscale-[35%]" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-background/40" />
-        <div className="relative flex flex-col gap-6 px-4 pt-[calc(5rem+var(--safe-top))] pb-6 sm:flex-row md:px-8 md:pt-24">
-          <Poster
-            path={d.posterPath}
-            title={d.title}
-            priority
-            sizes="(min-width: 640px) 200px, 40vw"
-            className="w-32 shrink-0 sm:w-44"
-            stamp={stampFor(entry?.status)}
-          />
-          <div className="space-y-4">
-            <p className="t-label flex flex-wrap gap-x-4">
-              <span>{kind === "movie" ? "Filme" : "Série"}</span>
-              {d.certification && <span aria-label={`Classificação indicativa ${d.certification}`}>{d.certification}</span>}
-              {entry && <span className="text-foreground">{entry.status === "WATCHED" ? "Assistido" : STATUS_LABEL[entry.status]}</span>}
-            </p>
-            <h1 className="text-4xl font-extrabold">{d.title}</h1>
-            {d.originalTitle && d.originalTitle !== d.title && <p className="text-muted-foreground">{d.originalTitle}</p>}
-            <p className="text-xs text-muted-foreground tabular-nums">
-              {[d.year, d.runtime ? `${d.runtime} min` : null, d.genres.map((g) => g.name).join(", ") || null].filter(Boolean).join(" · ")}
-            </p>
-            {!details && <p role="status" className="text-sm text-rating">Catálogo indisponível no momento — exibindo dados salvos.</p>}
-          </div>
-        </div>
-      </header>
+    <article className="space-y-8">
+      <TitleHero title={d.title} posterPath={d.posterPath} backdropPath={d.backdropPath} stamp={stampFor(entry?.status)}>
+        {d.originalTitle && d.originalTitle !== d.title && <p className="text-muted-foreground">{d.originalTitle}</p>}
+        <p className="text-sm tabular-nums">
+          {[kind === "movie" ? "Filme" : "Série", d.year, d.runtime ? `${d.runtime} min` : null, d.genres.map((g) => g.name).join(", ") || null].filter(Boolean).join(" · ")}
+        </p>
+        <p className="t-label flex flex-wrap gap-x-4">
+          {d.certification && <span aria-label={`Classificação indicativa ${d.certification}`}>{d.certification}</span>}
+          {entry && <span className="text-foreground">{entry.status === "WATCHED" ? "Assistido" : STATUS_LABEL[entry.status]}</span>}
+        </p>
+        {!details && <p role="status" className="text-sm text-rating">Catálogo indisponível no momento — exibindo dados salvos.</p>}
+      </TitleHero>
+
+      <div className="mx-auto max-w-5xl space-y-8">
 
       <section aria-label="Suas ações">
         {kind === "movie" ? (
@@ -168,7 +153,6 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
           />
         </section>
       )}
-
 
       {d.overview && (
         <section className="space-y-2">
@@ -281,6 +265,7 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
           )}
         </section>
       )}
+      </div>
     </article>
   );
 }
