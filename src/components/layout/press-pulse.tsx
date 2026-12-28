@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { clearPreview } from "@/components/media/expand";
 
 const TARGETS = 'button, [role="button"], [role="menuitem"], [class*="group/button"], nav a';
 
@@ -15,6 +16,7 @@ export const pressOrigin = () => origin;
 export function PressPulse() {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
+      clearPreview();
       const el = (e.target as Element).closest?.<HTMLElement>(TARGETS);
       if (!el) return;
       origin = el.getBoundingClientRect();

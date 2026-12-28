@@ -1,10 +1,10 @@
 "use client";
 
 import { Check, Copy, Ellipsis, Loader2, LogOut, Pencil, Plus, Search, UserPlus, Users } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useOptimistic, useState } from "react";
 import { toast } from "sonner";
 import { DismissButton } from "@/components/layout/dismiss-button";
+import { ExpandLink, ExpandTarget } from "@/components/media/expand";
 import { Poster } from "@/components/media/poster";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -66,9 +66,11 @@ export function SuggestionGrid({ groupId, suggestions, myVote, voting }: { group
         const voted = vote === s.id;
         return (
           <li key={s.id} className="flex flex-col gap-2 has-data-dismissed:hidden">
-            <Link href={s.href} className={cn("block rounded-sm", voted && "ring-2 ring-watched ring-offset-2 ring-offset-background")}>
-              <Poster path={s.posterPath} title={s.title} sizes="(min-width: 640px) 160px, 30vw" />
-            </Link>
+            <ExpandTarget id={s.id}>
+              <ExpandLink id={s.id} href={s.href} title={s.title} posterPath={s.posterPath} className={cn("block rounded-sm", voted && "ring-2 ring-watched ring-offset-2 ring-offset-background")}>
+                <Poster path={s.posterPath} title={s.title} sizes="(min-width: 640px) 160px, 30vw" />
+              </ExpandLink>
+            </ExpandTarget>
             <span className="line-clamp-2 text-xs font-medium">{s.title}</span>
             <span className="text-xs text-muted-foreground">por {s.by}</span>
             {!voting && s.mine && (

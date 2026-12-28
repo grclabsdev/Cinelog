@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { EmptyState, PageHeader } from "@/components/layout/page-header";
+import { ExpandLink, ExpandTarget } from "@/components/media/expand";
 import { Avatars } from "@/features/club/avatars";
 import { CreateGroupButton } from "@/features/club/components";
 import { cn } from "@/lib/utils";
@@ -32,7 +32,10 @@ export default async function Clube() {
             const round = ROUND[g.rounds[0]?.status ?? ""];
             return (
               <li key={g.id}>
-                <Link
+                <ExpandTarget id={g.id}>
+                <ExpandLink
+                  id={g.id}
+                  title={g.name}
                   href={`/app/clube/${g.id}`}
                   className="flex h-full flex-col justify-between gap-6 rounded-xl glass-tile p-4 transition-colors hover:border-foreground/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
@@ -44,7 +47,8 @@ export default async function Clube() {
                       {round?.label ?? `${g._count.members} ${g._count.members === 1 ? "pessoa" : "pessoas"}`}
                     </span>
                   </span>
-                </Link>
+                </ExpandLink>
+                </ExpandTarget>
               </li>
             );
           })}

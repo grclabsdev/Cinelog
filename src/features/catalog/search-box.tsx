@@ -1,8 +1,8 @@
 "use client";
 
 import { Loader2, Search } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
+import { ExpandLink, ExpandTarget } from "@/components/media/expand";
 import { Poster, stampFor } from "@/components/media/poster";
 import { Input } from "@/components/ui/input";
 import { searchAction } from "@/features/library/actions";
@@ -13,7 +13,7 @@ const MIN_CHARS = 2;
 /** Busca no TMDB via Server Action, com debounce e mínimo de caracteres (PRD §7.3). */
 export function SearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
   const [query, setQuery] = useState("");
-    const [results, setResults] = useState<SearchHit[] | null>(null);
+  const [results, setResults] = useState<SearchHit[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -61,11 +61,16 @@ export function SearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
         <ul className={`border-t border-subtle transition-opacity ${pending ? "opacity-60" : ""}`}>
           {items.map((it) => (
             <li key={`${it.mediaType}-${it.id}`}>
-              <Link
+              <ExpandLink
+                id={`busca:${it.mediaType}-${it.id}`}
                 href={`/app/titulo/${it.mediaType}/${it.id}`}
+                title={it.title}
+                posterPath={it.posterPath}
                 className="flex gap-4 border-b border-subtle py-4 hover:bg-surface focus-visible:bg-surface focus-visible:outline-none"
               >
-                <Poster path={it.posterPath} title={it.title} sizes="48px" className="w-12 shrink-0" stamp={stampFor(it.status)} />
+                <ExpandTarget id={`busca:${it.mediaType}-${it.id}`}>
+                  <Poster path={it.posterPath} title={it.title} sizes="64px" className="w-12 shrink-0 self-start" stamp={stampFor(it.status)} />
+                </ExpandTarget>
                 <div className="min-w-0 space-y-1">
                   <span className="t-title block text-base">{it.title}</span>
                   <p className="text-xs text-muted-foreground tabular-nums">
@@ -75,7 +80,7 @@ export function SearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
                   </p>
                   {it.overview && <p className="line-clamp-2 text-sm text-muted-foreground">{it.overview}</p>}
                 </div>
-              </Link>
+              </ExpandLink>
             </li>
           ))}
         </ul>

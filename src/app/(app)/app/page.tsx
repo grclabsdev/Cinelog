@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/layout/page-header";
+import { ExpandLink, ExpandTarget } from "@/components/media/expand";
 import { Ficha, FichaList } from "@/components/media/ficha";
 import { Poster, stampFor } from "@/components/media/poster";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -134,12 +135,14 @@ async function Continuar({ userId }: { userId: string }) {
           const href = `/app/titulo/tv/${media.tmdbId}`;
           return (
             <li key={media.id} className="flex gap-4 border-b border-subtle py-4 last:border-b-0">
-              <Link href={href} tabIndex={-1} aria-hidden className="w-12 shrink-0">
-                <Poster path={media.posterPath} title={media.title} sizes="48px" />
-              </Link>
+              <ExpandTarget id={`continuar:${href}`}>
+                <ExpandLink id={`continuar:${href}`} href={href} title={media.title} posterPath={media.posterPath} tabIndex={-1} aria-hidden className="w-12 shrink-0 self-start">
+                  <Poster path={media.posterPath} title={media.title} sizes="64px" />
+                </ExpandLink>
+              </ExpandTarget>
               <div className="min-w-0 flex-1 space-y-2">
                 <div>
-                  <Link href={href} className="t-title block truncate text-lg hover:text-rating">{media.title}</Link>
+                  <ExpandLink id={`continuar:${href}`} href={href} title={media.title} posterPath={media.posterPath} className="t-title block truncate text-lg hover:text-rating">{media.title}</ExpandLink>
                   <p className="truncate text-xs text-muted-foreground">
                     <span className="t-num text-foreground">{epCode(s, e)}</span> {name}
                   </p>

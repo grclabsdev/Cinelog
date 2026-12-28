@@ -1,8 +1,8 @@
 "use client";
 
 import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
-import Link from "next/link";
 import { useOptimistic, useState } from "react";
+import { ExpandLink, ExpandTarget } from "@/components/media/expand";
 import { Poster } from "@/components/media/poster";
 import { Button } from "@/components/ui/button";
 import { useAction } from "@/lib/use-action";
@@ -32,10 +32,12 @@ export function LifetimeEditor({ initial, candidates }: { initial: Item[]; candi
         {items.map((m, i) => (
           <li key={m.id} className="flex items-center gap-4 border-b border-subtle py-2">
             <span className="t-num w-7 text-base font-semibold text-rating">{String(i + 1).padStart(2, "0")}</span>
-            <Poster path={m.posterPath} title={m.title} sizes="48px" className="w-12 shrink-0" />
-            <Link href={`/app/titulo/${m.mediaType === "MOVIE" ? "movie" : "tv"}/${m.tmdbId}`} className="min-w-0 flex-1 truncate font-medium hover:underline">
+            <ExpandTarget id={`vida:${m.id}`}>
+              <Poster path={m.posterPath} title={m.title} sizes="64px" className="w-12 shrink-0" />
+            </ExpandTarget>
+            <ExpandLink id={`vida:${m.id}`} title={m.title} posterPath={m.posterPath} href={`/app/titulo/${m.mediaType === "MOVIE" ? "movie" : "tv"}/${m.tmdbId}`} className="min-w-0 flex-1 truncate font-medium hover:underline">
               {m.title}
-            </Link>
+            </ExpandLink>
             <div className="flex shrink-0">
               <Button size="icon" variant="ghost" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Subir ${m.title}`}>
                 <ArrowUp aria-hidden />

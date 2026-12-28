@@ -1,8 +1,8 @@
 import { Check } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EmptyState } from "@/components/layout/page-header";
+import { ExpandLink, ExpandTarget } from "@/components/media/expand";
 import { Poster } from "@/components/media/poster";
 import { PersonalRating } from "@/components/rating/stars";
 import * as a from "@/features/club/actions";
@@ -33,6 +33,7 @@ export default async function Grupo({ params }: PageProps<"/app/clube/[groupId]"
 
   return (
     <div className="mx-auto max-w-2xl space-y-10">
+      <ExpandTarget>
       <header className="space-y-4">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 space-y-2">
@@ -52,6 +53,7 @@ export default async function Grupo({ params }: PageProps<"/app/clube/[groupId]"
           <span className="text-sm text-muted-foreground">{plural(v.members.length, "pessoa na sala", "pessoas na sala")}</span>
         </div>
       </header>
+      </ExpandTarget>
 
       {pendingTie && !current && (
         <section aria-labelledby="empate" className="space-y-4">
@@ -102,10 +104,12 @@ export default async function Grupo({ params }: PageProps<"/app/clube/[groupId]"
             {past.map((r) => (
               <li key={r.id} className="w-24 shrink-0 snap-start space-y-2">
                 {r.pick ? (
-                  <Link href={titleHref(r.pick.media)} className="block space-y-2 hover:text-rating">
-                    <Poster path={r.pick.media.posterPath} title={r.pick.media.title} sizes="96px" />
+                  <ExpandLink id={r.id} href={titleHref(r.pick.media)} title={r.pick.media.title} posterPath={r.pick.media.posterPath} className="block space-y-2 hover:text-rating">
+                    <ExpandTarget id={r.id}>
+                      <Poster path={r.pick.media.posterPath} title={r.pick.media.title} sizes="96px" />
+                    </ExpandTarget>
                     <span className="line-clamp-2 text-xs font-medium">{r.pick.media.title}</span>
-                  </Link>
+                  </ExpandLink>
                 ) : (
                   <>
                     <div className="flex aspect-[2/3] items-center justify-center rounded-sm border border-dashed border-subtle p-2 text-center text-xs text-muted-foreground">
@@ -193,11 +197,13 @@ function Pick({ groupId, round, canOpen }: { groupId: string; round: RoundView; 
     <section aria-labelledby="escolhido" className="space-y-4">
       <p id="escolhido" className="t-label text-rating">O escolhido</p>
       <div className="flex gap-4">
-        <Link href={titleHref(pick.media)} className="w-32 shrink-0 sm:w-40">
-          <Poster path={pick.media.posterPath} title={pick.media.title} sizes="160px" />
-        </Link>
+        <ExpandTarget id={pick.id}>
+          <ExpandLink id={pick.id} href={titleHref(pick.media)} title={pick.media.title} posterPath={pick.media.posterPath} className="w-32 shrink-0 self-start sm:w-40">
+            <Poster path={pick.media.posterPath} title={pick.media.title} sizes="160px" />
+          </ExpandLink>
+        </ExpandTarget>
         <div className="min-w-0 space-y-2">
-          <Link href={titleHref(pick.media)} className="t-title block text-2xl hover:text-rating">{pick.media.title}</Link>
+          <ExpandLink id={pick.id} href={titleHref(pick.media)} title={pick.media.title} posterPath={pick.media.posterPath} className="t-title block text-2xl hover:text-rating">{pick.media.title}</ExpandLink>
           <p className="text-xs text-muted-foreground">Sugerido por {pick.by.split(" ")[0]} · escolhido em {fmt(round.closedAt)}</p>
           {pick.media.overview && <p className="line-clamp-3 text-sm text-muted-foreground">{pick.media.overview}</p>}
           <div className="pt-1">

@@ -234,6 +234,21 @@
   letter-spacing: 0;
 }
 
+/* Expansão entre páginas: o item tocado cresce até o destino enquanto o resto troca por baixo. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.expand) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  z-index: 1;
+}
+::view-transition-old(.expand),
+::view-transition-new(.expand) {
+  height: 100%;
+  object-fit: cover;
+}
+
 /* Seções recolhíveis abrem crescendo, em vez de saltar. Sem suporte no navegador, abrem direto. */
 details {
   interpolate-size: allow-keywords;
@@ -257,5 +272,11 @@ details[open]::details-content {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }
