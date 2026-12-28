@@ -19,7 +19,7 @@ export default async function Top10({ searchParams }: PageProps<"/app/top-10">) 
   const tab = sp.aba === "ano" ? "ano" : "vida";
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="mx-auto max-w-2xl space-y-6">
       <PageHeader title="Top 10" description="Sua lista da vida, em ordem manual, e o ranking de cada ano pelas suas notas." />
       <FilterLinks
         label="Tipo de Top 10"
@@ -70,7 +70,7 @@ async function Yearly({ userId, rawYear }: { userId: string; rawYear: string | s
         <h2 className="t-label mb-2">Retrospectiva <span className="t-num">{year}</span></h2>
         <dl className="grid grid-cols-2 border-t border-subtle sm:grid-cols-3">
           {stats.map((s) => (
-            <div key={s.label} className="border-b border-subtle py-3 pr-3">
+            <div key={s.label} className="border-b border-subtle py-4 pr-4">
               <dt className="text-xs text-muted-foreground">{s.label}</dt>
               <dd className="t-num truncate text-lg font-medium">{s.value}</dd>
             </div>

@@ -22,7 +22,7 @@ export function RequestActions({ id, email, status, hasPush }: { id: string; ema
   const canRevoke = status === "APPROVED" || status === "ACTIVATED";
 
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="flex flex-wrap gap-2">
       {canApprove && (
         <Button size="xs" onClick={() => { setIssued(null); setApproveOpen(true); }}>{approveLabel}</Button>
       )}
@@ -38,9 +38,9 @@ export function RequestActions({ id, email, status, hasPush }: { id: string; ema
             </DialogDescription>
           </DialogHeader>
           {issued ? (
-            <div className="space-y-3">
+            <div className="space-y-4">
               <p className="text-sm text-muted-foreground">Código para envio manual — ele não será exibido de novo:</p>
-              <div className="flex items-center justify-between gap-2 rounded-lg border border-subtle bg-elevated p-3">
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-subtle bg-elevated p-4">
                 <code className="font-mono text-2xl tracking-[0.25em] text-rating">{issued.code}</code>
                 <Button size="sm" variant="outline" onClick={() => navigator.clipboard.writeText(issued.code).then(() => toast.success("Código copiado"))}>
                   <Copy aria-hidden /> Copiar

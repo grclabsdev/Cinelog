@@ -71,7 +71,7 @@ function RecordDialog({
           <DialogDescription>Nota e comentário são privados. Só aparecem se você compartilhar.</DialogDescription>
         </DialogHeader>
         <form
-          className="space-y-5"
+          className="space-y-6"
           onSubmit={(e) => {
             e.preventDefault();
             onSave({ watchedAt: fromDateInput(date), rating, review: review.trim() || null });
@@ -231,7 +231,7 @@ export function SeriesActions({
     });
   };
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
         {lastReleased && (
           <Button variant="outline" aria-busy={pending && last === "all"} onClick={() => !pending && setConfirmAll(true)}>

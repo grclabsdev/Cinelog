@@ -16,18 +16,18 @@ export default function Home() {
         <p className="text-lg text-muted-foreground">
           Encontre, assista, registre, avalie e descubra o próximo. Privado por padrão: sem feed, sem seguidores. O CineLog é só para convidados: peça acesso e o administrador libera.
         </p>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Link href="/solicitar-acesso" className={buttonVariants({ size: "lg", className: "h-12 px-5" })}>
+        <div className="flex flex-col gap-4 sm:flex-row">
+          <Link href="/solicitar-acesso" className={buttonVariants({ size: "lg", className: "h-12 px-6" })}>
             Solicitar acesso
           </Link>
-          <Link href="/entrar" className={buttonVariants({ size: "lg", variant: "outline", className: "h-12 px-5" })}>
+          <Link href="/entrar" className={buttonVariants({ size: "lg", variant: "outline", className: "h-12 px-6" })}>
             Já tenho acesso
           </Link>
         </div>
       </section>
       <ul aria-label="O que o CineLog faz" className="grid border-t border-subtle sm:grid-cols-2 sm:gap-x-8">
         {FEATURES.map(({ title, text }) => (
-          <li key={title} className="border-b border-subtle py-5">
+          <li key={title} className="border-b border-subtle py-6">
             <h2 className="text-xl font-bold">{title}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{text}</p>
           </li>

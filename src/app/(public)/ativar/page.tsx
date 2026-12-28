@@ -21,13 +21,13 @@ async function Activation() {
         Conectado como <span className="break-all text-foreground">{user.email}</span>. Digite o código de 8 caracteres que chegou por e-mail.
       </p>
       {req?.status === "EXPIRED" && (
-        <p role="status" className="rounded-lg border border-rating/30 bg-rating/10 p-3 text-sm">
+        <p role="status" className="rounded-lg border border-rating/30 bg-rating/10 p-4 text-sm">
           Seu código venceu (vale 7 dias). Peça um novo ao administrador; o código antigo deixa de funcionar quando o novo é emitido.
         </p>
       )}
       <RedeemForm />
       {/* Quem entrou com a conta Google errada precisa de uma saída daqui. */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-subtle pt-5 text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-subtle pt-6 text-sm text-muted-foreground">
         <span>Não é esta conta?</span>
         <SignOutButton />
       </div>

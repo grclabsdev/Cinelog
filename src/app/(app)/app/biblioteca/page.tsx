@@ -34,7 +34,7 @@ export default async function Biblioteca({ searchParams }: PageProps<"/app/bibli
   const items = await listLibrary(user.id, { type: f.type, status: f.status, q: q || undefined });
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="mx-auto max-w-2xl space-y-6">
       <PageHeader title="Biblioteca" description={`${items.length} ${items.length === 1 ? "ficha" : "fichas"}. Tudo o que você já registrou.`}>
         <nav aria-label="Outras listas" className="flex gap-4 text-sm font-medium">
           <Link href="/app/lista-desejos" className="text-watchlist hover:underline">Quero ver</Link>

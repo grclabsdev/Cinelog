@@ -20,10 +20,10 @@ export function GoogleSignIn() {
 
   return (
     <div className="space-y-4">
-      {error && <p role="alert" className="rounded-lg border border-danger/30 bg-danger/10 p-3 text-sm">{error}</p>}
+      {error && <p role="alert" className="rounded-lg border border-danger/30 bg-danger/10 p-4 text-sm">{error}</p>}
       <Button
         size="lg"
-        className="h-11 w-full"
+        className="h-12 w-full"
         disabled={loading}
         onClick={async () => {
           setLoading(true);

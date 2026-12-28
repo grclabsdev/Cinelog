@@ -15,7 +15,7 @@ export default async function Grupos() {
   const creators = await prisma.user.findMany({ where: { id: { in: groups.map((g) => g.createdByUserId) } }, select: { id: true, name: true } });
   const names = new Map(creators.map((c) => [c.id, c.name]));
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <h1 className="text-2xl font-bold">Grupos</h1>
       <div className="overflow-x-auto rounded-xl border border-subtle">
         <Table>

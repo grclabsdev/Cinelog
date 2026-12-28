@@ -43,7 +43,7 @@ export function RedeemForm() {
           <p id="code-hint" className="text-sm text-muted-foreground">Letras e números, sem diferença entre maiúsculas e minúsculas. Hífen e espaço são ignorados.</p>
         )}
       </div>
-      <Button type="submit" size="lg" className="h-11 w-full" disabled={form.formState.isSubmitting}>
+      <Button type="submit" size="lg" className="h-12 w-full" disabled={form.formState.isSubmitting}>
         {form.formState.isSubmitting ? "Verificando…" : "Ativar acesso"}
       </Button>
     </form>

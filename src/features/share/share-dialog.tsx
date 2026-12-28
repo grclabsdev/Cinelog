@@ -59,7 +59,7 @@ export function ShareButton({ resourceType, resourceId, preview }: Props) {
           </DialogHeader>
 
           {url ? (
-            <div className="space-y-3">
+            <div className="space-y-4">
               <p className="text-sm">Link criado. Ele só aparece agora; guarde ou envie em seguida.</p>
               <div className="flex gap-2">
                 <Input readOnly value={url} aria-label="Link de compartilhamento" onFocus={(e) => e.currentTarget.select()} />
@@ -98,10 +98,10 @@ export function ShareButton({ resourceType, resourceId, preview }: Props) {
                 </label>
               </fieldset>
 
-              <section aria-label="Pré-visualização" className="space-y-1 border-y border-subtle py-3 text-sm">
+              <section aria-label="Pré-visualização" className="space-y-1 border-y border-subtle py-4 text-sm">
                 <p className="text-xs text-muted-foreground uppercase">Pré-visualização</p>
                 {preview.items ? (
-                  <ol className="list-decimal space-y-0.5 pl-5">
+                  <ol className="list-decimal space-y-0.5 pl-6">
                     {preview.items.map((i) => <li key={i.title}>{i.title}{r(i.ratingHalfSteps)}</li>)}
                   </ol>
                 ) : (

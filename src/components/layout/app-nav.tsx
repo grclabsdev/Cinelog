@@ -53,7 +53,7 @@ function SidebarView({ isActive }: { isActive: IsActive }) {
           key={href}
           href={href}
           aria-current={isActive(href, exact) ? "page" : undefined}
-          className="flex items-center gap-3 px-2 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
+          className="flex items-center gap-4 px-2 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
         >
           <Icon aria-hidden className="size-4" />
           {label}

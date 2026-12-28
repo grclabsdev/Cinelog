@@ -79,7 +79,7 @@ export function PreferencesForm({
         save();
       }}
     >
-      <fieldset className="space-y-3">
+      <fieldset className="space-y-4">
         <legend className="font-semibold">Plataformas que você assina</legend>
         <p className="text-sm text-muted-foreground">Lista de provedores do TMDB para o Brasil. A disponibilidade de cada título pode mudar.</p>
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -92,7 +92,7 @@ export function PreferencesForm({
                   aria-pressed={on}
                   onClick={() => toggleProvider(p.id)}
                   className={cn(
-                    "flex min-h-11 w-full items-center gap-2 rounded-sm border border-subtle px-2 py-1.5 text-left text-sm hover:bg-elevated",
+                    "flex min-h-12 w-full items-center gap-2 rounded-sm border border-subtle px-2 py-2 text-left text-sm hover:bg-elevated",
                     "focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
                     on && "border-watched bg-watched/10",
                   )}
@@ -100,7 +100,7 @@ export function PreferencesForm({
                   {p.logoPath ? (
                     <Image loader={logoLoader} src={p.logoPath} alt="" width={28} height={28} className="rounded" />
                   ) : (
-                    <span className="size-7 rounded bg-elevated" />
+                    <span className="size-8 rounded bg-elevated" />
                   )}
                   <span className="min-w-0 flex-1 truncate">{p.name}</span>
                   {on && <Check aria-hidden className="size-4 text-watched" />}
@@ -116,7 +116,7 @@ export function PreferencesForm({
         )}
       </fieldset>
 
-      <fieldset className="space-y-3">
+      <fieldset className="space-y-4">
         <legend className="font-semibold">Recomendações</legend>
         {(
           [
@@ -124,7 +124,7 @@ export function PreferencesForm({
             ["ALLOW_OTHER_PLATFORMS", "Também em outras plataformas", "Indica qualquer título e mostra onde ele está disponível."],
           ] as const
         ).map(([value, title, text]) => (
-          <label key={value} className={cn("flex cursor-pointer gap-3 rounded-sm border border-subtle p-3", mode === value && "border-foreground")}>
+          <label key={value} className={cn("flex cursor-pointer gap-4 rounded-sm border border-subtle p-4", mode === value && "border-foreground")}>
             <input type="radio" name="mode" value={value} checked={mode === value} onChange={() => setMode(value)} className="mt-1 size-4" />
             <span>
               <span className="block text-sm font-medium">{title}</span>
@@ -137,7 +137,7 @@ export function PreferencesForm({
         )}
       </fieldset>
 
-      <fieldset className="space-y-3">
+      <fieldset className="space-y-4">
         <legend className="font-semibold">Gêneros (opcional)</legend>
         <p className="text-sm text-muted-foreground">Toque uma vez para “gosto”, duas para “não quero ver”, três para voltar ao neutro.</p>
         <ul className="flex flex-wrap gap-2">
@@ -151,7 +151,7 @@ export function PreferencesForm({
                   onClick={() => cycleGenre(g.id)}
                   aria-label={`${g.name}: ${state}`}
                   className={cn(
-                    "inline-flex min-h-9 pointer-coarse:min-h-11 pointer-coarse:px-4 items-center gap-1 rounded-sm border border-subtle px-3 text-sm text-muted-foreground hover:text-foreground",
+                    "inline-flex min-h-10 pointer-coarse:min-h-12 pointer-coarse:px-4 items-center gap-1 rounded-sm border border-subtle px-4 text-sm text-muted-foreground hover:text-foreground",
                     "focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
                     v === "INCLUDE" && "border-watched text-foreground",
                     v === "EXCLUDE" && "border-danger text-foreground line-through decoration-danger",
@@ -178,7 +178,7 @@ export function PreferencesForm({
             id="tz"
             value={timezone}
             onChange={(e) => setTimezone(e.target.value)}
-            className="h-9 w-full rounded-lg border border-input bg-input/30 px-2 text-base pointer-coarse:h-11 md:text-sm"
+            className="h-10 w-full rounded-lg border border-input bg-input/30 px-2 text-base pointer-coarse:h-12 md:text-sm"
           >
             {timezones.map((tz) => (
               <option key={tz} value={tz}>{tz}</option>
@@ -192,7 +192,7 @@ export function PreferencesForm({
         className={cn(
           "flex flex-wrap gap-2",
           onboarding &&
-            "sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-5 border-t border-subtle bg-background px-5 py-3 max-sm:[&>*]:flex-1 md:bottom-0",
+            "sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 border-t border-subtle bg-background px-4 py-4 max-sm:[&>*]:flex-1 md:bottom-0",
         )}
       >
         <Button type="submit" loading={pending} disabled={pending || skipping}>{onboarding ? "Concluir configuração" : "Salvar preferências"}</Button>

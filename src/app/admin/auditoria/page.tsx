@@ -21,7 +21,7 @@ export default async function Auditoria({ searchParams }: PageProps<"/admin/audi
   const href = (p: number) => `/admin/auditoria?${new URLSearchParams({ ...(entityId ? { entidade: entityId } : {}), pagina: String(p) })}`;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <h1 className="text-2xl font-bold">Auditoria</h1>
       {entityId && <p className="text-sm text-muted-foreground">Histórico de uma solicitação. <Link href="/admin/auditoria" className="text-watchlist hover:underline">Ver tudo</Link></p>}
       <div className="overflow-x-auto rounded-xl border border-subtle">

@@ -19,7 +19,7 @@ export default async function Usuarios() {
   const byEmail = new Map(requests.map((r) => [r.emailNormalized, r]));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <h1 className="text-2xl font-bold">Usuários</h1>
       <div className="overflow-x-auto rounded-xl border border-subtle">
         <Table>

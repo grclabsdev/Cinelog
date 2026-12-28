@@ -32,7 +32,7 @@ export default async function Inicio() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <header className="flex items-center justify-between gap-3 pb-5">
+      <header className="flex items-center justify-between gap-4 pb-6">
         <div>
           <p aria-hidden className="t-title text-3xl md:hidden">Cinelog</p>
           <h1 className="sr-only md:not-sr-only md:text-4xl md:font-extrabold">Início</h1>
@@ -43,14 +43,14 @@ export default async function Inicio() {
         <Link
           href="/app/perfil"
           aria-label={`Perfil de ${user.name}`}
-          className="flex size-11 items-center justify-center rounded-full border border-subtle text-sm font-semibold hover:border-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="flex size-12 items-center justify-center rounded-full border border-subtle text-sm font-semibold hover:border-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           {initials || "?"}
         </Link>
       </header>
 
       {!pref?.onboardingDoneAt && (
-        <Link href="/app/configurar" className="mb-5 flex min-h-12 items-center justify-between gap-3 border-y border-subtle py-3 text-sm hover:text-rating">
+        <Link href="/app/configurar" className="mb-6 flex min-h-12 items-center justify-between gap-4 border-y border-subtle py-4 text-sm hover:text-rating">
           <span>
             <span className="font-semibold">Termine a configuração.</span> Plataformas e gêneros deixam as indicações com a sua cara.
           </span>
@@ -65,7 +65,7 @@ export default async function Inicio() {
       </Suspense>
 
       <section aria-labelledby="diario" className="mt-10">
-        <div className="flex items-baseline justify-between pb-3">
+        <div className="flex items-baseline justify-between pb-4">
           <h2 id="diario" className="text-2xl font-extrabold">Seu diário</h2>
           {total > DIARY && (
             <Link href="/app/biblioteca" className="t-label hover:text-foreground">Ver tudo</Link>
@@ -133,7 +133,7 @@ async function Continuar({ userId }: { userId: string }) {
           const { seasonNumber: s, episodeNumber: e, name } = next.episode;
           const href = `/app/titulo/tv/${media.tmdbId}`;
           return (
-            <li key={media.id} className="flex gap-3 border-b border-subtle py-3 last:border-b-0">
+            <li key={media.id} className="flex gap-4 border-b border-subtle py-4 last:border-b-0">
               <Link href={href} tabIndex={-1} aria-hidden className="w-12 shrink-0">
                 <Poster path={media.posterPath} title={media.title} sizes="48px" />
               </Link>
@@ -157,8 +157,8 @@ async function Continuar({ userId }: { userId: string }) {
 function ContinuarSkeleton() {
   return (
     <div aria-busy="true" aria-label="Carregando séries em andamento" className="mt-8">
-      <Skeleton className="mb-3 h-3 w-24" />
-      <div className="flex gap-3 border-y border-subtle py-3">
+      <Skeleton className="mb-4 h-3 w-24" />
+      <div className="flex gap-4 border-y border-subtle py-4">
         <Skeleton className="aspect-[2/3] w-12 rounded-sm" />
         <div className="flex-1 space-y-2">
           <Skeleton className="h-5 w-1/2" />

@@ -66,7 +66,7 @@ export default async function Recomendacoes({ searchParams }: PageProps<"/app/re
       <PageHeader title="Para você" description="Indicações a partir das suas notas e preferências — nunca do que outras pessoas assistem." />
 
       {result.state === "no-history" && (
-        <div className="space-y-3 border-y border-subtle py-4">
+        <div className="space-y-4 border-y border-subtle py-4">
           <p className="text-sm">
             <span className="font-semibold">Ainda não sabemos do que você gosta.</span>{" "}
             <span className="text-muted-foreground">Dê 4 ou mais a algo que você viu, ou escolha gêneros no Perfil, e esta lista passa a ser sua.</span>
@@ -165,7 +165,7 @@ export default async function Recomendacoes({ searchParams }: PageProps<"/app/re
           </summary>
           <ul className="divide-y divide-subtle border-t border-subtle">
             {hidden.map((h) => (
-              <li key={h.mediaId} className="flex items-center justify-between gap-3 py-2 text-sm">
+              <li key={h.mediaId} className="flex items-center justify-between gap-4 py-2 text-sm">
                 {h.media.title}
                 <UndoNotInterestedButton mediaId={h.mediaId} title={h.media.title} />
               </li>

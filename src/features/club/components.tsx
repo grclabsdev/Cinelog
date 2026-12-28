@@ -74,17 +74,17 @@ export function GroupForm({ groupId, initial, onDone }: { groupId?: string; init
   const { pending, run } = useRun();
   return (
     <form
-      className="space-y-3"
+      className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         run(() => (groupId ? updateGroupAction(groupId, { name, description }) : createGroupAction({ name, description })), groupId ? "Grupo atualizado" : undefined, onDone);
       }}
     >
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <Label htmlFor="g-name">Nome do grupo</Label>
         <Input id="g-name" required minLength={2} maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
       </div>
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <Label htmlFor="g-desc">Descrição (opcional)</Label>
         <Textarea id="g-desc" maxLength={300} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
       </div>
@@ -124,21 +124,21 @@ export function SuggestPicker({ groupId, onDone }: { groupId: string; onDone?: (
     <div className="space-y-2">
       <Label htmlFor="suggest-q" className="sr-only">Buscar filme ou série para sugerir</Label>
       <div className="relative">
-        <Search aria-hidden className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search aria-hidden className="absolute top-1/2 left-2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input id="suggest-q" autoFocus className="h-12 pl-8 text-base" placeholder="Buscar no catálogo…" value={q}
           onChange={(e) => {
             setQ(e.target.value);
             setSearching(e.target.value.trim().length >= 2); // o efeito abaixo desliga ao receber a resposta
           }}
         />
-        {searching && <Loader2 aria-hidden className="absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />}
+        {searching && <Loader2 aria-hidden className="absolute top-1/2 right-4 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />}
       </div>
       <p aria-live="polite" className="sr-only">{searching ? "Buscando" : query.length >= 2 ? `${hits.length} resultados` : ""}</p>
       {query.length >= 2 && !searching && hits.length === 0 && <p className="text-sm text-muted-foreground">Nada encontrado para “{query}”.</p>}
       {query.length >= 2 && hits.length > 0 && (
         <ul className="divide-y divide-subtle border-y border-subtle">
           {hits.map((h) => (
-            <li key={`${h.mediaType}-${h.id}`} className="flex items-center justify-between gap-2 py-1.5 text-sm">
+            <li key={`${h.mediaType}-${h.id}`} className="flex items-center justify-between gap-2 py-2 text-sm">
               <span className="min-w-0 truncate">
                 {h.title} <span className="text-muted-foreground">({[h.mediaType === "movie" ? "filme" : "série", h.year].filter(Boolean).join(", ")})</span>
               </span>
@@ -308,7 +308,7 @@ export function GroupMenu({
               <summary className="cursor-pointer text-muted-foreground">Convites ativos ({invites.length})</summary>
               <ul className="mt-2 divide-y divide-subtle">
                 {invites.map((i) => (
-                  <li key={i.id} className="flex items-center justify-between gap-2 py-1.5">
+                  <li key={i.id} className="flex items-center justify-between gap-2 py-2">
                     <span className="text-xs text-muted-foreground">{i.label}</span>
                     <Button size="sm" variant="ghost" disabled={pending} onClick={() => run(() => revokeInviteAction(groupId, i.id), "Convite revogado")} aria-busy={pending}>
                       Revogar
@@ -328,7 +328,7 @@ export function GroupMenu({
           </DialogHeader>
           <ul className="divide-y divide-subtle">
             {members.map((m) => (
-              <li key={m.userId} className="flex min-h-12 items-center justify-between gap-3 py-1.5 text-sm">
+              <li key={m.userId} className="flex min-h-12 items-center justify-between gap-4 py-2 text-sm">
                 <span>
                   {m.name} {m.me && <span className="text-muted-foreground">(você)</span>} {m.role === "OWNER" && <span className="text-xs text-muted-foreground">· administra</span>}
                 </span>

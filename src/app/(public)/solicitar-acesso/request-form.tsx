@@ -26,9 +26,9 @@ export function RequestAccessForm() {
 
   if (sent) {
     return (
-      <div className="space-y-5">
+      <div className="space-y-6">
         <AccessSteps current={2} />
-        <div role="status" className="flex gap-3 border-y border-watched/40 py-4">
+        <div role="status" className="flex gap-4 border-y border-watched/40 py-4">
           <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0 text-watched" />
           <div className="space-y-1">
             <p className="font-medium">Pedido recebido</p>
@@ -36,7 +36,7 @@ export function RequestAccessForm() {
           </div>
         </div>
         <PushOptIn variant="prelogin" />
-        <div className="space-y-2 border-t border-subtle pt-5">
+        <div className="space-y-2 border-t border-subtle pt-6">
           <p className="text-sm text-muted-foreground">Já recebeu o código?</p>
           <Link href="/entrar" className={buttonVariants({ variant: "outline", size: "lg", className: "w-full" })}>Entrar com Google e ativar</Link>
         </div>
@@ -46,7 +46,7 @@ export function RequestAccessForm() {
 
   const error = form.formState.errors.email?.message;
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
+    <form onSubmit={onSubmit} noValidate className="space-y-6">
       <AccessSteps current={1} />
       <div className="space-y-2">
         <Label htmlFor="email">Seu e-mail Google</Label>
@@ -61,7 +61,7 @@ export function RequestAccessForm() {
           placeholder="voce@gmail.com"
           aria-invalid={!!error}
           aria-describedby={error ? "email-error" : "email-hint"}
-          className="h-11"
+          className="h-12"
           {...form.register("email")}
         />
         {error ? (
@@ -70,7 +70,7 @@ export function RequestAccessForm() {
           <p id="email-hint" className="text-sm text-muted-foreground">Use o mesmo e-mail da conta Google com que você vai entrar.</p>
         )}
       </div>
-      <Button type="submit" size="lg" className="h-11 w-full" disabled={form.formState.isSubmitting}>
+      <Button type="submit" size="lg" className="h-12 w-full" disabled={form.formState.isSubmitting}>
         {form.formState.isSubmitting ? "Enviando…" : "Solicitar acesso"}
       </Button>
     </form>

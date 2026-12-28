@@ -39,7 +39,7 @@ export function LifetimeEditor({ initial, candidates }: { initial: Item[]; candi
       {items.length === 0 && <p className="text-sm text-muted-foreground">Sua lista está vazia. Escolha até 10 títulos que você já assistiu.</p>}
       <ol className="space-y-2">
         {items.map((m, i) => (
-          <li key={m.id} className="flex items-center gap-3 border-b border-subtle py-2">
+          <li key={m.id} className="flex items-center gap-4 border-b border-subtle py-2">
             <span className="t-num w-7 text-base font-semibold text-rating">{String(i + 1).padStart(2, "0")}</span>
             <Poster path={m.posterPath} title={m.title} sizes="48px" className="w-12 shrink-0" />
             <Link href={`/app/titulo/${m.mediaType === "MOVIE" ? "movie" : "tv"}/${m.tmdbId}`} className="min-w-0 flex-1 truncate font-medium hover:underline">
@@ -73,7 +73,7 @@ export function LifetimeEditor({ initial, candidates }: { initial: Item[]; candi
             }}
           >
             <label htmlFor="add-top" className="sr-only">Título para adicionar</label>
-            <select id="add-top" value={pick} onChange={(e) => setPick(e.target.value)} className="h-9 min-w-0 flex-1 rounded-lg border border-input bg-input/30 px-2 text-sm">
+            <select id="add-top" value={pick} onChange={(e) => setPick(e.target.value)} className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-input/30 px-2 text-sm">
               <option value="">Escolha um título assistido…</option>
               {available.map((c) => (
                 <option key={c.id} value={c.id}>{c.title} ({c.mediaType === "MOVIE" ? "filme" : "série"})</option>

@@ -36,9 +36,9 @@ export function SearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
   const items = query.trim().length >= MIN_CHARS ? results : null;
 
   return (
-    <section aria-label="Buscar filmes e séries" className="space-y-3">
+    <section aria-label="Buscar filmes e séries" className="space-y-4">
       <div className="relative">
-          <Search aria-hidden className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search aria-hidden className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
             enterKeyHint="search"
@@ -50,7 +50,7 @@ export function SearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
             aria-label="Buscar filme ou série pelo nome"
             className="h-12 pr-10 pl-10 text-base"
           />
-          {pending && <Loader2 aria-hidden className="absolute top-1/2 right-3.5 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />}
+          {pending && <Loader2 aria-hidden className="absolute top-1/2 right-4 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />}
       </div>
       <div aria-live="polite" className="sr-only">
         {pending ? "Buscando" : items ? `${items.length} resultados` : ""}
@@ -63,7 +63,7 @@ export function SearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
             <li key={`${it.mediaType}-${it.id}`}>
               <Link
                 href={`/app/titulo/${it.mediaType}/${it.id}`}
-                className="flex gap-3 border-b border-subtle py-3 hover:bg-surface focus-visible:bg-surface focus-visible:outline-none"
+                className="flex gap-4 border-b border-subtle py-4 hover:bg-surface focus-visible:bg-surface focus-visible:outline-none"
               >
                 <Poster path={it.posterPath} title={it.title} sizes="48px" className="w-12 shrink-0" stamp={stampFor(it.status)} />
                 <div className="min-w-0 space-y-1">

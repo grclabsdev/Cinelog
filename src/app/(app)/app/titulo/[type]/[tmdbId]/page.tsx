@@ -74,7 +74,7 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
           <TmdbImage kind="backdrop" src={d.backdropPath} alt="" fill priority sizes="100vw" className="object-cover opacity-25 grayscale-[35%]" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-background/40" />
-        <div className="relative flex flex-col gap-5 px-4 pt-[calc(2.5rem+env(safe-area-inset-top))] pb-6 sm:flex-row md:px-8 md:pt-10">
+        <div className="relative flex flex-col gap-6 px-4 pt-[calc(2.5rem+env(safe-area-inset-top))] pb-6 sm:flex-row md:px-8 md:pt-10">
           <Poster
             path={d.posterPath}
             title={d.title}
@@ -83,8 +83,8 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
             className="w-32 shrink-0 sm:w-44"
             stamp={stampFor(entry?.status)}
           />
-          <div className="space-y-3">
-            <p className="t-label flex flex-wrap gap-x-3">
+          <div className="space-y-4">
+            <p className="t-label flex flex-wrap gap-x-4">
               <span>{kind === "movie" ? "Filme" : "Série"}</span>
               {d.certification && <span aria-label={`Classificação indicativa ${d.certification}`}>{d.certification}</span>}
               {entry && <span className="text-foreground">{entry.status === "WATCHED" ? "Assistido" : STATUS_LABEL[entry.status]}</span>}
@@ -115,7 +115,7 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
           <SeriesActions tmdbId={tmdbId} title={d.title} status={entry?.status ?? null} lastReleased={lastReleased} />
         )}
         {entry && personal.media && (
-          <div className="mt-3">
+          <div className="mt-4">
             <ShareButton
               resourceType={kind === "movie" ? "MOVIE" : "TV"}
               resourceId={personal.media.id}
@@ -128,8 +128,8 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
           </div>
         )}
         {kind === "movie" && entry?.review && (
-          <figure className="mt-5 border-t border-subtle pt-4">
-            <figcaption className="t-label mb-1.5">Seu comentário</figcaption>
+          <figure className="mt-6 border-t border-subtle pt-4">
+            <figcaption className="t-label mb-2">Seu comentário</figcaption>
             <blockquote className="text-sm leading-relaxed whitespace-pre-line">{entry.review}</blockquote>
           </figure>
         )}
@@ -137,11 +137,11 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
 
       <section aria-label="Avaliações" className="grid gap-x-6 sm:grid-cols-2">
         <div className="border-t border-subtle pt-4">
-          <h2 className="t-label mb-1.5">Avaliação geral</h2>
+          <h2 className="t-label mb-2">Avaliação geral</h2>
           <TmdbRating average={d.voteAverage} count={d.voteCount} />
         </div>
         <div className="border-t border-subtle pt-4">
-          <h2 className="t-label mb-1.5">
+          <h2 className="t-label mb-2">
             {kind === "movie" ? "Sua nota" : "Sua média (episódios avaliados)"}
           </h2>
           {kind === "movie" ? (
@@ -204,7 +204,7 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
             )}
             {details.trailer && (
               <a
-                className="inline-block min-h-11 py-3 text-sm text-foreground underline underline-offset-4 hover:underline"
+                className="inline-block min-h-12 py-4 text-sm text-foreground underline underline-offset-4 hover:underline"
                 href={`https://www.youtube.com/watch?v=${details.trailer.key}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -213,17 +213,17 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
               </a>
             )}
           </div>
-          <div className="space-y-3">
+          <div className="space-y-4">
             <h2 className="t-label mb-1">Onde assistir no Brasil</h2>
             {details.providers.groups.length === 0 ? (
               <p className="text-sm text-muted-foreground">Sem disponibilidade informada pelo TMDB para o Brasil.</p>
             ) : (
               details.providers.groups.map((g) => (
                 <div key={g.label}>
-                  <h3 className="mb-1.5 font-sans text-xs tracking-normal text-muted-foreground normal-case">{g.label}</h3>
+                  <h3 className="mb-2 font-sans text-xs tracking-normal text-muted-foreground normal-case">{g.label}</h3>
                   <ul className="flex flex-wrap gap-2">
                     {g.items.map((p) => (
-                      <li key={p.provider_id} className="flex items-center gap-2 rounded-sm border border-subtle py-1 pr-2.5 pl-1 text-xs">
+                      <li key={p.provider_id} className="flex items-center gap-2 rounded-sm border border-subtle py-1 pr-2 pl-1 text-xs">
                         {p.logo_path && <TmdbImage kind="logo" src={p.logo_path} alt="" width={24} height={24} className="rounded" />}
                         {p.provider_name}
                       </li>
@@ -249,7 +249,7 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
                 className="group border-t border-subtle"
                 open={seasons.length === 1 || s.episodes.some((e) => e.seasonNumber === nextEp?.seasonNumber)}
               >
-                <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 py-3 font-medium">
+                <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-4 font-medium">
                   <span>{s.name}</span>
                   <span className="text-xs text-muted-foreground tabular-nums">
                     {s.episodes.filter((e) => watchesByKey.has(episodeKey(e))).length}/{s.episodes.length} vistos
@@ -264,7 +264,7 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
                         <div className="relative hidden aspect-video w-40 shrink-0 overflow-hidden rounded-sm bg-elevated sm:block">
                           {e.stillPath && <TmdbImage kind="still" src={e.stillPath} alt="" fill sizes="160px" className="object-cover" />}
                         </div>
-                        <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="min-w-0 flex-1 space-y-2">
                           <h3 className="font-sans text-base font-medium tracking-normal normal-case">
                             <span className="t-num text-xs text-muted-foreground">{String(e.episodeNumber).padStart(2, "0")}</span> {e.name}
                           </h3>

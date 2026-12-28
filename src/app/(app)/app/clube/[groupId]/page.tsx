@@ -34,8 +34,8 @@ export default async function Grupo({ params }: PageProps<"/app/clube/[groupId]"
   return (
     <div className="mx-auto max-w-2xl space-y-10">
       <header className="space-y-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 space-y-1.5">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0 space-y-2">
             <h1 className="text-4xl font-extrabold sm:text-5xl">{group.name}</h1>
             {group.description && <p className="text-sm text-muted-foreground">{group.description}</p>}
           </div>
@@ -47,14 +47,14 @@ export default async function Grupo({ params }: PageProps<"/app/clube/[groupId]"
             initial={{ name: group.name, description: group.description }}
           />
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <Avatars names={v.members.map((m) => (m.me ? "Você" : m.name))} />
           <span className="text-sm text-muted-foreground">{plural(v.members.length, "pessoa na sala", "pessoas na sala")}</span>
         </div>
       </header>
 
       {pendingTie && !current && (
-        <section aria-labelledby="empate" className="space-y-3">
+        <section aria-labelledby="empate" className="space-y-4">
           <h2 id="empate" className="text-2xl font-extrabold">Deu empate!</h2>
           <TiedPosters round={pendingTie} />
           {isOwner ? (
@@ -96,13 +96,13 @@ export default async function Grupo({ params }: PageProps<"/app/clube/[groupId]"
       {lastPick?.pick && <Pick groupId={group.id} round={lastPick} canOpen={isOwner && !current && !pendingTie} />}
 
       {past.length > 0 && (
-        <section aria-labelledby="historico" className="space-y-3">
+        <section aria-labelledby="historico" className="space-y-4">
           <h2 id="historico" className="t-label">Sessões anteriores</h2>
-          <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
+          <ul className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
             {past.map((r) => (
-              <li key={r.id} className="w-24 shrink-0 snap-start space-y-1.5">
+              <li key={r.id} className="w-24 shrink-0 snap-start space-y-2">
                 {r.pick ? (
-                  <Link href={titleHref(r.pick.media)} className="block space-y-1.5 hover:text-rating">
+                  <Link href={titleHref(r.pick.media)} className="block space-y-2 hover:text-rating">
                     <Poster path={r.pick.media.posterPath} title={r.pick.media.title} sizes="96px" />
                     <span className="line-clamp-2 text-xs font-medium">{r.pick.media.title}</span>
                   </Link>
@@ -125,11 +125,11 @@ export default async function Grupo({ params }: PageProps<"/app/clube/[groupId]"
 
 function TiedPosters({ round }: { round: RoundView }) {
   return (
-    <ul className="grid grid-cols-3 gap-3">
+    <ul className="grid grid-cols-3 gap-4">
       {round.suggestions
         .filter((s) => round.tie!.tiedSuggestionIds.includes(s.id))
         .map((s) => (
-          <li key={s.id} className="space-y-1.5">
+          <li key={s.id} className="space-y-2">
             <Poster path={s.media.posterPath} title={s.media.title} sizes="(min-width: 640px) 200px, 30vw" />
             <span className="line-clamp-2 text-xs font-medium">{s.media.title}</span>
           </li>
@@ -142,7 +142,7 @@ function CurrentRound({ groupId, round, isOwner }: { groupId: string; round: Rou
   const suggesting = round.status === "SUGGESTIONS_OPEN";
   const mine = round.suggestions.filter((s) => s.mine).length;
   return (
-    <section aria-labelledby="rodada" className="space-y-5">
+    <section aria-labelledby="rodada" className="space-y-6">
       <div className="space-y-1">
         <p className={cn("t-label", !suggesting && "text-watched")}>{suggesting ? "Sugestões abertas" : "Votação aberta"}{round.isRunoff && " · desempate"}</p>
         <h2 id="rodada" className="text-2xl font-extrabold">{suggesting ? "O que vamos ver?" : "Hora de votar"}</h2>
@@ -156,11 +156,11 @@ function CurrentRound({ groupId, round, isOwner }: { groupId: string; round: Rou
       {round.suggestions.length === 0 ? (
         <EmptyState art="sala" title="A tela ainda está em branco" text="Ninguém sugeriu nada ainda. Seja a primeira pessoa." />
       ) : (
-        <ul className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4">
+        <ul className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-4">
           {round.suggestions.map((s) => {
             const voted = round.myVote === s.id;
             return (
-              <li key={s.id} className="flex flex-col gap-1.5">
+              <li key={s.id} className="flex flex-col gap-2">
                 <Link href={titleHref(s.media)} className={cn("block rounded-sm", voted && "ring-2 ring-watched ring-offset-2 ring-offset-background")}>
                   <Poster path={s.media.posterPath} title={s.media.title} sizes="(min-width: 640px) 160px, 30vw" />
                 </Link>
