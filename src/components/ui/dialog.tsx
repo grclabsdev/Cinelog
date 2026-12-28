@@ -4,6 +4,7 @@ import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/lib/utils"
 
+import { pressOrigin } from "@/components/layout/press-pulse"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 
@@ -31,12 +32,24 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/60 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-black/60 duration-200 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className
       )}
       {...props}
     />
   )
+}
+
+/** Mede a distância e a proporção entre o diálogo e o controle tocado; a animação `expand` parte daí. */
+function expandFromPress(popup: HTMLElement | null) {
+  const from = pressOrigin()
+  if (!popup || !from) return
+  const to = popup.getBoundingClientRect()
+  if (!to.width || !to.height) return
+  popup.style.setProperty("--from-x", `${from.x + from.width / 2 - (to.x + to.width / 2)}px`)
+  popup.style.setProperty("--from-y", `${from.y + from.height / 2 - (to.y + to.height / 2)}px`)
+  popup.style.setProperty("--from-sx", String(from.width / to.width))
+  popup.style.setProperty("--from-sy", String(from.height / to.height))
 }
 
 function DialogContent({
@@ -52,8 +65,9 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
+        ref={expandFromPress}
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 grid max-h-[calc(100dvh-var(--safe-top)-1rem)] w-full gap-4 overflow-y-auto rounded-t-xl glass-raised p-4 pb-[max(1rem,var(--safe-bottom))] text-sm text-popover-foreground duration-200 outline-none sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:pb-4 sm:duration-100 data-open:animate-in data-open:fade-in-0 max-sm:data-open:slide-in-from-bottom sm:data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 max-sm:data-closed:slide-out-to-bottom sm:data-closed:zoom-out-95",
+          "fixed inset-x-0 bottom-0 z-50 grid max-h-[calc(100dvh-var(--safe-top)-1rem)] w-full gap-4 overflow-y-auto rounded-t-xl glass-raised p-4 pb-[max(1rem,var(--safe-bottom))] text-sm text-popover-foreground outline-none sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:max-w-sm sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:pb-4 data-open:animate-expand data-closed:animate-collapse",
           className
         )}
         {...props}
