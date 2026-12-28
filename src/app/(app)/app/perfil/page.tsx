@@ -41,19 +41,19 @@ export default async function Perfil() {
       </section>
 
       <section className="space-y-4 border-t border-subtle pt-6">
-        <h2 className="t-label">Preferências</h2>
+        <h2 className="text-xl font-bold">Preferências</h2>
         <PreferencesSection userId={user.id} />
       </section>
 
       <section className="space-y-4 border-t border-subtle pt-6">
-        <h2 className="t-label">Seus dados</h2>
+        <h2 className="text-xl font-bold">Seus dados</h2>
         <p className="text-sm text-muted-foreground">Baixe uma cópia de tudo o que você registrou: biblioteca, notas, comentários, episódios, Top 10 e preferências (JSON).</p>
         {/* Link comum: é um download, não uma navegação do app */}
         <a href="/api/exportar" download className={buttonVariants({ variant: "outline" })}>Exportar meus dados</a>
       </section>
 
       <section className="space-y-4 border-t border-subtle pt-6">
-        <h2 className="t-label">Links compartilhados</h2>
+        <h2 className="text-xl font-bold">Links compartilhados</h2>
         {shares.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhum link ativo. Crie um pelo botão Compartilhar de um título ou do Top 10.</p>
         ) : (
@@ -74,7 +74,7 @@ export default async function Perfil() {
       </section>
 
       <section className="space-y-4 border-t border-subtle pt-6">
-        <h2 className="t-label">Notificações</h2>
+        <h2 className="text-xl font-bold">Notificações</h2>
         <PushOptIn variant="user" />
         {devices.length > 0 && (
           <ul className="divide-y divide-subtle border-y border-subtle">

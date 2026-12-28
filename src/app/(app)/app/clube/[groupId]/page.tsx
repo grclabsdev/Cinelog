@@ -195,7 +195,7 @@ function Pick({ groupId, round, canOpen }: { groupId: string; round: RoundView; 
   const pick = round.pick!;
   return (
     <section aria-labelledby="escolhido" className="space-y-4">
-      <p id="escolhido" className="t-label text-rating">O escolhido</p>
+      <h2 id="escolhido" className="text-2xl font-extrabold">O escolhido</h2>
       <div className="flex gap-4">
         <ExpandTarget id={pick.id}>
           <ExpandLink id={pick.id} href={titleHref(pick.media)} title={pick.media.title} posterPath={pick.media.posterPath} className="w-32 shrink-0 self-start sm:w-40">
@@ -230,7 +230,7 @@ function Pick({ groupId, round, canOpen }: { groupId: string; round: RoundView; 
                 {s.id === pick.id && <Check aria-label="Escolhido" className="mr-1 inline size-4 text-watched" />}
                 {s.media.title}
               </span>
-              <span className="shrink-0 text-muted-foreground tabular-nums">{plural(s.votes ?? 0, "voto", "votos")}</span>
+              <span className="shrink-0 font-semibold tabular-nums">{plural(s.votes ?? 0, "voto", "votos")}</span>
             </li>
           ))}
         </ul>

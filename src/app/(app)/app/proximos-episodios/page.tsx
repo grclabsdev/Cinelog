@@ -31,7 +31,7 @@ export default async function ProximosEpisodios() {
               href={`/app/titulo/tv/${media.tmdbId}`}
               title={media.title}
               posterPath={media.posterPath}
-              meta={progress && `${progress.watched}/${progress.released} lançados vistos`}
+              meta={progress && <><span className="t-num text-base font-semibold text-foreground">{progress.watched}/{progress.released}</span> lançados vistos</>}
             >
               {progress && (
                 <div

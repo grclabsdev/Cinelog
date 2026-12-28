@@ -35,8 +35,8 @@ export default async function Biblioteca({ searchParams }: PageProps<"/app/bibli
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <PageHeader title="Biblioteca" description={`${items.length} ${items.length === 1 ? "ficha" : "fichas"}. Tudo o que você já registrou.`}>
-        <nav aria-label="Outras listas" className="flex gap-4 text-sm font-medium">
+      <PageHeader title="Biblioteca" description="Tudo o que você já registrou." stat={{ value: items.length, label: items.length === 1 ? "ficha" : "fichas" }}>
+        <nav aria-label="Outras listas" className="flex w-full gap-4 text-sm font-medium">
           <Link href="/app/lista-desejos" className="text-watchlist hover:underline">Quero ver</Link>
           <Link href="/app/top-10" className="text-rating hover:underline">Top 10</Link>
         </nav>

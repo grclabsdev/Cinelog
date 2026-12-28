@@ -201,9 +201,9 @@ export function MovieActions({
         )}
       </div>
       {/* Nota e comentário moram aqui, e não na página, para mudarem no mesmo instante do salvar. */}
-      <section aria-labelledby="sua-nota" className="border-t border-subtle pt-4">
+      <section aria-labelledby="sua-nota" className="rounded-xl glass-tile p-4">
         <h2 id="sua-nota" className="t-label mb-2">Sua nota</h2>
-        <PersonalRating halfSteps={shown?.ratingHalfSteps} />
+        <PersonalRating halfSteps={shown?.ratingHalfSteps} size="md" />
       </section>
       {shown?.review && (
         <figure className="border-t border-subtle pt-4">

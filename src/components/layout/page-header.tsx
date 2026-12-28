@@ -1,12 +1,23 @@
 import { EmptyArt, type EmptyArtKind } from "@/components/art/empty-art";
 
-export function PageHeader({ title, description, children }: { title: string; description?: string; children?: React.ReactNode }) {
+/** Número grande com rótulo pequeno: o dado que a pessoa procura primeiro. */
+export function Stat({ value, label, className }: { value: React.ReactNode; label: React.ReactNode; className?: string }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div className="space-y-2">
+    <p className={className}>
+      <span className="t-stat block">{value}</span>
+      <span className="text-xs text-muted-foreground">{label}</span>
+    </p>
+  );
+}
+
+export function PageHeader({ title, description, stat, children }: { title: string; description?: string; stat?: { value: number; label: string }; children?: React.ReactNode }) {
+  return (
+    <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
+      <div className="min-w-0 flex-1 space-y-2">
         <h1 className="text-3xl font-extrabold">{title}</h1>
         {description && <p className="max-w-prose text-sm text-muted-foreground">{description}</p>}
       </div>
+      {stat && <Stat {...stat} className="text-right" />}
       {children}
     </header>
   );

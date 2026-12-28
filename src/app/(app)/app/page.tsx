@@ -37,8 +37,8 @@ export default async function Inicio() {
         <div>
           <p aria-hidden className="t-title text-3xl md:hidden">Cinelog</p>
           <h1 className="sr-only md:not-sr-only md:text-3xl md:font-extrabold">Início</h1>
-          <p className="t-num text-xs text-muted-foreground">
-            {total} {total === 1 ? "registro" : "registros"} no diário
+          <p className="mt-2 flex items-baseline gap-2 text-sm text-muted-foreground">
+            <span className="t-stat text-foreground">{total}</span> {total === 1 ? "registro" : "registros"} no diário
           </p>
         </div>
         <Link
@@ -125,7 +125,7 @@ async function Continuar({ userId }: { userId: string }) {
   return (
     <section aria-labelledby="continuar" className="mt-8">
       <div className="flex items-baseline justify-between pb-2">
-        <h2 id="continuar" className="t-label text-watched">Continuar</h2>
+        <h2 id="continuar" className="text-xl font-extrabold text-watched">Continuar</h2>
         <Link href="/app/proximos-episodios" className="t-label hover:text-foreground">Todas</Link>
       </div>
       <ul className="border-y border-subtle">

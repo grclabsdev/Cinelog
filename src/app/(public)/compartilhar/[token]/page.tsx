@@ -69,7 +69,7 @@ export default async function SharedPage({ params }: PageProps<"/compartilhar/[t
         <ol className="space-y-2">
           {share.items.map((i, n) => (
             <li key={i.media.id} className="flex items-center gap-4 border-b border-subtle py-2">
-              <span className="t-num w-7 text-base font-semibold text-rating">{String(n + 1).padStart(2, "0")}</span>
+              <span className="t-stat w-8 text-2xl text-rating">{String(n + 1).padStart(2, "0")}</span>
               <Poster path={i.media.posterPath} title={i.media.title} sizes="56px" className="w-14 shrink-0" />
               <div className="min-w-0 space-y-1">
                 <p className="truncate font-medium">{i.media.title}</p>

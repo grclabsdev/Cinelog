@@ -114,16 +114,16 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
         )}
       </section>
 
-      <section aria-label="Avaliações" className="grid gap-x-6 sm:grid-cols-2">
-        <div className="border-t border-subtle pt-4">
+      <section aria-label="Avaliações" className="grid gap-4 sm:grid-cols-2">
+        <div className="rounded-xl glass-tile p-4">
           <h2 className="t-label mb-2">Avaliação geral</h2>
           <TmdbRating average={d.voteAverage} count={d.voteCount} />
         </div>
         {kind === "tv" && (
-          <div className="border-t border-subtle pt-4">
+          <div className="rounded-xl glass-tile p-4">
             <h2 className="t-label mb-2">Sua média (episódios avaliados)</h2>
             <div className="space-y-1">
-              <PersonalRating halfSteps={summary?.average != null ? summary.average * 2 : null} emptyLabel="Sem avaliação pessoal" />
+              <PersonalRating halfSteps={summary?.average != null ? summary.average * 2 : null} emptyLabel="Sem avaliação pessoal" size="md" />
               {summary && (
                 <p className="text-xs text-muted-foreground tabular-nums">
                   {summary.watchedCount} episódios assistidos · {summary.count} avaliados
@@ -136,7 +136,7 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
 
       {nextEp && (
         <section aria-labelledby="continuar" className="space-y-2 border-y border-subtle py-4">
-          <h2 id="continuar" className="t-label text-watched">
+          <h2 id="continuar" className="text-xl font-extrabold text-watched">
             {watchesByKey.size ? "Continuar" : "Começar"}
           </h2>
           <p className="font-medium">
@@ -156,7 +156,7 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
 
       {d.overview && (
         <section className="space-y-2">
-          <h2 className="t-label">Sinopse</h2>
+          <h2 className="text-2xl font-extrabold">Sinopse</h2>
           <p className="max-w-prose leading-relaxed text-muted-foreground">{d.overview}</p>
         </section>
       )}
@@ -213,7 +213,7 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
 
       {kind === "tv" && seasons.length > 0 && (
         <section className="border-b border-subtle">
-          <h2 className="t-label pb-2">Temporadas e episódios</h2>
+          <h2 className="pb-4 text-2xl font-extrabold">Temporadas e episódios</h2>
           {seasons.map((s, i) =>
             !s ? (
               <p key={i} className="text-sm text-muted-foreground">Não foi possível carregar esta temporada.</p>
@@ -225,7 +225,7 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
               >
                 <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-4 font-medium">
                   <span>{s.name}</span>
-                  <span className="text-xs text-muted-foreground tabular-nums">
+                  <span className="text-sm text-muted-foreground tabular-nums">
                     {s.episodes.filter((e) => watchesByKey.has(episodeKey(e))).length}/{s.episodes.length} vistos
                   </span>
                 </summary>

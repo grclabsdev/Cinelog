@@ -228,6 +228,15 @@
   letter-spacing: 0.1em;
   color: var(--text-secondary);
 }
+/* Número de destaque: contagens, notas e posições. O rótulo ao lado fica pequeno e secundário. */
+@utility t-stat {
+  font-family: var(--font-display);
+  font-stretch: 75%;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-3xl);
+  line-height: 1;
+}
 @utility t-num {
   font-family: var(--font-geist-mono);
   font-variant-numeric: tabular-nums;

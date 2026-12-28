@@ -31,7 +31,7 @@ export function LifetimeEditor({ initial, candidates }: { initial: Item[]; candi
       <ol className="space-y-2">
         {items.map((m, i) => (
           <li key={m.id} className="flex items-center gap-4 border-b border-subtle py-2">
-            <span className="t-num w-7 text-base font-semibold text-rating">{String(i + 1).padStart(2, "0")}</span>
+            <span className="t-stat w-8 text-2xl text-rating">{String(i + 1).padStart(2, "0")}</span>
             <ExpandTarget id={`vida:${m.id}`}>
               <Poster path={m.posterPath} title={m.title} sizes="64px" className="w-12 shrink-0" />
             </ExpandTarget>
