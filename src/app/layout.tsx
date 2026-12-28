@@ -1,6 +1,7 @@
 import { SerwistProvider } from "@serwist/turbopack/react";
 import type { Metadata, Viewport } from "next";
 import { Archivo, Geist, Geist_Mono } from "next/font/google";
+import { PressPulse } from "@/components/layout/press-pulse";
 import { DevSwCleanup } from "@/components/pwa/dev-sw-cleanup";
 import { SwUpdatePrompt } from "@/components/pwa/sw-update-prompt";
 import { Toaster } from "@/components/ui/sonner";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SerwistProvider swUrl="/serwist/sw.js" reloadOnOnline={false} cacheOnNavigation={false} disable={isDev}>
           {isDev && <DevSwCleanup />}
           {children}
+          <PressPulse />
           <SwUpdatePrompt />
           <Toaster position="top-center" richColors offset={{ top: "calc(1.5rem + var(--safe-top))" }} mobileOffset={{ top: "calc(1rem + var(--safe-top))" }} />
         </SerwistProvider>
