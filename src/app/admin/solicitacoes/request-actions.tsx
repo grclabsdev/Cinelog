@@ -1,16 +1,17 @@
 "use client";
 
 import { Copy } from "lucide-react";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useAction } from "@/lib/use-action";
 import { approveAction, rejectAction, revokeAction } from "@/features/admin/actions";
 
 type Status = "PENDING" | "APPROVED" | "ACTIVATED" | "EXPIRED" | "REJECTED" | "REVOKED";
 
 export function RequestActions({ id, email, status, hasPush }: { id: string; email: string; status: Status; hasPush: boolean }) {
-  const [pending, start] = useTransition();
+  const { pending, run } = useAction();
   const [approveOpen, setApproveOpen] = useState(false);
   const [confirm, setConfirm] = useState<"reject" | "revoke" | null>(null);
   const [channels, setChannels] = useState({ email: true, push: hasPush });
@@ -68,10 +69,10 @@ export function RequestActions({ id, email, status, hasPush }: { id: string; ema
               <Button
                 disabled={pending}
                 onClick={() =>
-                  start(async () => {
+                  run(async () => {
                     const r = await approveAction({ requestId: id, ...channels });
                     if (r.ok) setIssued({ code: r.code, expiresAt: r.expiresAt });
-                    else toast.error(r.error);
+                    return r;
                   })
                 }
               >
@@ -97,15 +98,11 @@ export function RequestActions({ id, email, status, hasPush }: { id: string; ema
             <Button
               className="bg-danger text-white hover:bg-danger/85"
               disabled={pending}
-              onClick={() =>
-                start(async () => {
-                  if (confirm === "revoke") {
-                    const r = await revokeAction(id);
-                    if (!r.ok) toast.error(r.error);
-                  } else await rejectAction(id);
-                  setConfirm(null);
-                })
-              }
+              onClick={() => {
+                const revoke = confirm === "revoke";
+                setConfirm(null);
+                run(() => (revoke ? revokeAction(id) : rejectAction(id)), { success: revoke ? "Acesso revogado" : "Solicitação rejeitada", optimistic: () => {} });
+              }}
             >
               {confirm === "revoke" ? "Revogar" : "Rejeitar"}
             </Button>

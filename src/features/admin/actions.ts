@@ -31,7 +31,7 @@ export async function rejectAction(requestId: string) {
   revalidatePath("/admin/solicitacoes");
 }
 
-export async function revokeAction(requestId: string): Promise<{ ok: boolean; error?: string }> {
+export async function revokeAction(requestId: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const admin = await requireAdmin();
   try {
     await revokeAccess(idSchema.parse(requestId), admin.id);

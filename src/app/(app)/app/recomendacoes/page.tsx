@@ -165,7 +165,7 @@ export default async function Recomendacoes({ searchParams }: PageProps<"/app/re
           </summary>
           <ul className="divide-y divide-subtle border-t border-subtle">
             {hidden.map((h) => (
-              <li key={h.mediaId} className="flex items-center justify-between gap-4 py-2 text-sm">
+              <li key={h.mediaId} className="has-data-dismissed:hidden flex items-center justify-between gap-4 py-2 text-sm">
                 {h.media.title}
                 <UndoNotInterestedButton mediaId={h.mediaId} title={h.media.title} />
               </li>

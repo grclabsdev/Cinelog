@@ -1,53 +1,61 @@
 "use client";
 
 import { Bookmark, BookmarkCheck, Check, Circle, CircleCheck, ListChecks, Pencil, Trash2 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useState } from "react";
 import { toast } from "sonner";
-import { isNextControlFlow } from "@/lib/utils";
+import { PersonalRating } from "@/components/rating/stars";
 import { RatingInput } from "@/components/rating/rating-input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import * as actions from "./actions";
-
-type Result = { ok: true } | { ok: false; error: string };
-
-/**
- * Ações com resposta otimista: `optimistic` muda a tela na hora, dentro da transição; se o servidor falhar,
- * o React descarta o estado otimista ao fim da transição e o aviso explica o que houve.
- */
-function useAction() {
-  const [pending, start] = useTransition();
-  const router = useRouter();
-  const run = (fn: () => Promise<Result>, opts: { success?: string; after?: () => void; optimistic?: () => void } = {}) =>
-    start(async () => {
-      opts.optimistic?.();
-      // Falha de rede: a transição termina, o otimista volta sozinho e o aviso diz que nada foi salvo.
-      const res = await fn().catch((e): Result => {
-        if (isNextControlFlow(e)) throw e;
-        return { ok: false, error: "Sem conexão com o servidor. Nada foi salvo; tente de novo." };
-      });
-      if (!res.ok) return void toast.error(res.error);
-      if (opts.success) toast.success(opts.success);
-      opts.after?.();
-      router.refresh();
-    });
-  return { pending, run };
-}
 
 const today = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD no fuso local
 const toDateInput = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString("en-CA") : today());
 // Meio-dia local: a data escolhida não "vira" o dia ao converter para UTC.
 const fromDateInput = (d: string) => new Date(`${d}T12:00:00`).toISOString();
 
+type SavedRecord = { watchedAt: string | null; ratingHalfSteps: number | null; review: string | null };
+type RecordInput = { watchedAt: string; rating: number | null; review: string | null };
+
+const toInput = (r: SavedRecord | null) => ({ watchedAt: r?.watchedAt, rating: r?.ratingHalfSteps != null ? r.ratingHalfSteps / 2 : null, review: r?.review ?? null });
+const toSaved = (v: RecordInput): SavedRecord => ({ watchedAt: v.watchedAt, ratingHalfSteps: v.rating === null ? null : v.rating * 2, review: v.review });
+
+/** Abre e fecha o registro. O diálogo fecha ao salvar, sem esperar o servidor; se falhar, reabre com o que a pessoa escreveu. */
+function useRecordDialog(record: SavedRecord | null) {
+  const [state, setState] = useState<"closed" | "open" | "closing">("closed");
+  const [draft, setDraft] = useState<RecordInput | null>(null);
+  return {
+    mounted: state !== "closed",
+    show: () => setState("open"),
+    submit: (v: RecordInput) => {
+      setDraft(v);
+      setState("closing");
+    },
+    saved: () => setDraft(null),
+    failed: () => setState("open"),
+    props: {
+      open: state === "open",
+      initial: draft ?? toInput(record),
+      onOpenChange: (o: boolean) => {
+        setState(o ? "open" : "closing");
+        if (!o) setDraft(null);
+      },
+      // Só desmonta depois da animação de saída.
+      onClosed: () => setState((s) => (s === "closing" ? "closed" : s)),
+    },
+  };
+}
+
 /** Formulário de registro (filme ou episódio): data, nota e comentário privado. */
 function RecordDialog({
   open,
   onOpenChange,
+  onClosed,
   title,
   initial,
   onSave,
@@ -55,16 +63,17 @@ function RecordDialog({
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
+  onClosed: () => void;
   title: string;
   initial: { watchedAt?: string | null; rating: number | null; review: string | null };
-  onSave: (v: { watchedAt: string; rating: number | null; review: string | null }) => void;
+  onSave: (v: RecordInput) => void;
   pending: boolean;
 }) {
   const [date, setDate] = useState(toDateInput(initial.watchedAt));
   const [rating, setRating] = useState<number | null>(initial.rating);
   const [review, setReview] = useState(initial.review ?? "");
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange} onOpenChangeComplete={(o) => !o && onClosed()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
@@ -149,47 +158,58 @@ export function MovieActions({
 }: {
   tmdbId: number;
   title: string;
-  record: { watchedAt: string | null; ratingHalfSteps: number | null; review: string | null } | null;
+  record: SavedRecord | null;
   inWatchlist: boolean;
 }) {
-  const [open, setOpen] = useState(false);
   const { pending, run } = useAction();
-  const [watched, setWatched] = useOptimistic(!!record);
+  const [shown, setShown] = useOptimistic(record);
+  const dialog = useRecordDialog(shown);
+  const watched = !!shown;
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button
-        aria-pressed={watched}
-        aria-busy={pending}
-        onClick={() => !pending && setOpen(true)}
-        variant="outline"
-        aria-label={watched ? "Assistido. Editar registro" : undefined}
-        // Preenchido em verde só depois de visto: antes é um convite, não um estado.
-        className={cn(watched && "border-watched bg-watched text-background hover:bg-watched/85 hover:text-background")}
-      >
-        {watched ? <CircleCheck aria-hidden /> : <Circle aria-hidden />}
-        {watched ? "Assistido · editar" : "Marcar como assistido"}
-      </Button>
-      {!watched && <WatchlistButton kind="movie" tmdbId={tmdbId} active={inWatchlist} />}
-      {watched && (
-        <ConfirmRemove
-          label={`O registro, a nota e o comentário de “${title}” serão apagados.`}
-          pending={pending}
-          onConfirm={() => run(() => actions.removeRecordAction({ kind: "movie", tmdbId }), { success: "Registro removido", optimistic: () => setWatched(false) })}
-        />
-      )}
-      {open && (
-        <RecordDialog
-          open={open}
-          onOpenChange={setOpen}
-          title={title}
-          pending={pending}
-          initial={{ watchedAt: record?.watchedAt, rating: record?.ratingHalfSteps != null ? record.ratingHalfSteps / 2 : null, review: record?.review ?? null }}
-          // Fecha na hora e mostra "Assistido"; se falhar, o estado volta e o aviso aparece.
-          onSave={(v) => {
-            setOpen(false);
-            run(() => actions.saveMovieAction({ tmdbId, ...v }), { success: "Registro salvo", optimistic: () => setWatched(true) });
-          }}
-        />
+    <div className="space-y-6">
+      <div className="flex flex-wrap gap-2">
+        <Button
+          aria-pressed={watched}
+          aria-busy={pending}
+          onClick={() => !pending && dialog.show()}
+          variant="outline"
+          aria-label={watched ? "Assistido. Editar registro" : undefined}
+          // Preenchido em verde só depois de visto: antes é um convite, não um estado.
+          className={cn(watched && "border-watched bg-watched text-background hover:bg-watched/85 hover:text-background")}
+        >
+          {watched ? <CircleCheck aria-hidden /> : <Circle aria-hidden />}
+          {watched ? "Assistido · editar" : "Marcar como assistido"}
+        </Button>
+        {!watched && <WatchlistButton kind="movie" tmdbId={tmdbId} active={inWatchlist} />}
+        {watched && (
+          <ConfirmRemove
+            label={`O registro, a nota e o comentário de “${title}” serão apagados.`}
+            pending={pending}
+            onConfirm={() => run(() => actions.removeRecordAction({ kind: "movie", tmdbId }), { success: "Registro removido", optimistic: () => setShown(null) })}
+          />
+        )}
+        {dialog.mounted && (
+          <RecordDialog
+            {...dialog.props}
+            title={title}
+            pending={pending}
+            onSave={(v) => {
+              dialog.submit(v);
+              run(() => actions.saveMovieAction({ tmdbId, ...v }), { success: "Registro salvo", optimistic: () => setShown(toSaved(v)), after: dialog.saved, onError: dialog.failed });
+            }}
+          />
+        )}
+      </div>
+      {/* Nota e comentário moram aqui, e não na página, para mudarem no mesmo instante do salvar. */}
+      <section aria-labelledby="sua-nota" className="border-t border-subtle pt-4">
+        <h2 id="sua-nota" className="t-label mb-2">Sua nota</h2>
+        <PersonalRating halfSteps={shown?.ratingHalfSteps} />
+      </section>
+      {shown?.review && (
+        <figure className="border-t border-subtle pt-4">
+          <figcaption className="t-label mb-2">Seu comentário</figcaption>
+          <blockquote className="text-sm leading-relaxed whitespace-pre-line">{shown.review}</blockquote>
+        </figure>
       )}
     </div>
   );
@@ -217,6 +237,7 @@ export function SeriesActions({
 }) {
   const { pending, run } = useAction();
   const [status, setStatus] = useOptimistic(saved);
+  const [hasMore, setHasMore] = useOptimistic(!!lastReleased);
   const [confirmAll, setConfirmAll] = useState(false);
   const [last, setLast] = useState<string | null>(null); // só o botão tocado mostra o spinner
   const tracking = status !== null && status !== "WANT_TO_WATCH";
@@ -228,12 +249,17 @@ export function SeriesActions({
       const r = await actions.markUpToAction({ tvId: tmdbId, ...lastReleased });
       if (r.ok) toast.success(r.count === 1 ? "1 episódio marcado" : `${r.count} episódios marcados`);
       return r;
+    }, {
+      optimistic: () => {
+        setHasMore(false);
+        setStatus("WATCHING");
+      },
     });
   };
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
-        {lastReleased && (
+        {hasMore && (
           <Button variant="outline" aria-busy={pending && last === "all"} onClick={() => !pending && setConfirmAll(true)}>
             <ListChecks aria-hidden /> Já vi a série toda
           </Button>
@@ -296,74 +322,77 @@ export function EpisodeControls({
   episode: number;
   label: string;
   released: boolean;
-  watch: { watchedAt: string; ratingHalfSteps: number | null; review: string | null } | null;
+  watch: SavedRecord | null;
   /** Episódios lançados antes deste e ainda sem registro: ao marcar, pergunta se eles também foram vistos. */
   earlierUnwatched?: number;
 }) {
-  const [open, setOpen] = useState(false);
   const [ask, setAsk] = useState(false);
   const { pending, run } = useAction();
-  const [watched, setWatched] = useOptimistic(!!watch);
+  const [shown, setShown] = useOptimistic(watch);
+  const dialog = useRecordDialog(shown);
+  const watched = !!shown;
+  const markShown = () => setShown(shown ?? { watchedAt: null, ratingHalfSteps: null, review: null });
   const ref = { tvId, season, episode };
   if (!released) return <span className="text-xs text-muted-foreground">Ainda não lançado</span>;
-  const markOne = () => run(() => actions.saveEpisodeAction(ref), { optimistic: () => setWatched(true) });
+  const markOne = () => run(() => actions.saveEpisodeAction(ref), { optimistic: markShown });
   const markUpTo = () =>
     run(async () => {
       const r = await actions.markUpToAction(ref);
       if (r.ok) toast.success(r.count === 1 ? "1 episódio marcado" : `${r.count} episódios marcados`);
       return r;
-    }, { optimistic: () => setWatched(true) });
+    }, { optimistic: markShown });
   const toggle = () => {
     if (pending) return;
-    if (watched) return run(() => actions.removeEpisodeAction(ref), { optimistic: () => setWatched(false) });
+    if (watched) return run(() => actions.removeEpisodeAction(ref), { optimistic: () => setShown(null) });
     if (earlierUnwatched > 0) return setAsk(true);
     markOne();
   };
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Button
-        size="sm"
-        variant="outline"
-        aria-pressed={watched}
-        aria-busy={pending}
-        aria-label={watched ? `${label}: visto. Desmarcar` : `Marcar ${label} como visto`}
-        onClick={toggle}
-        className={cn(watched && "border-watched bg-watched text-background hover:bg-watched/85 hover:text-background")}
-      >
-        {watched ? <CircleCheck aria-hidden /> : <Circle aria-hidden />} {watched ? "Visto" : "Marcar visto"}
-      </Button>
-      <Button size="sm" variant="ghost" onClick={() => setOpen(true)} aria-label={`Avaliar ou comentar ${label}`}>
-        <Pencil aria-hidden /> {watch?.ratingHalfSteps != null ? "Editar nota" : "Avaliar"}
-      </Button>
-      <Dialog open={ask} onOpenChange={setAsk}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Você viu os anteriores?</DialogTitle>
-            <DialogDescription>
-              {earlierUnwatched === 1 ? "Há 1 episódio" : `Há ${earlierUnwatched} episódios`} antes de {label} sem registro. Quer marcar {earlierUnwatched === 1 ? "ele" : "eles"} também?
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => { setAsk(false); markOne(); }}>Só este</Button>
-            <Button className="bg-watched text-background hover:bg-watched/85" onClick={() => { setAsk(false); markUpTo(); }}>
-              Sim, marcar {earlierUnwatched + 1}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-      {open && (
-        <RecordDialog
-          open={open}
-          onOpenChange={setOpen}
-          title={label}
-          pending={pending}
-          initial={{ watchedAt: watch?.watchedAt, rating: watch?.ratingHalfSteps != null ? watch.ratingHalfSteps / 2 : null, review: watch?.review ?? null }}
-          onSave={(v) => {
-            setOpen(false);
-            run(() => actions.saveEpisodeAction({ ...ref, ...v }), { success: "Episódio salvo", optimistic: () => setWatched(true) });
-          }}
-        />
-      )}
+    <div className="space-y-2">
+      {shown?.ratingHalfSteps != null && <PersonalRating halfSteps={shown.ratingHalfSteps} />}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          size="sm"
+          variant="outline"
+          aria-pressed={watched}
+          aria-busy={pending}
+          aria-label={watched ? `${label}: visto. Desmarcar` : `Marcar ${label} como visto`}
+          onClick={toggle}
+          className={cn(watched && "border-watched bg-watched text-background hover:bg-watched/85 hover:text-background")}
+        >
+          {watched ? <CircleCheck aria-hidden /> : <Circle aria-hidden />} {watched ? "Visto" : "Marcar visto"}
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => !pending && dialog.show()} aria-label={`Avaliar ou comentar ${label}`}>
+          <Pencil aria-hidden /> {shown?.ratingHalfSteps != null ? "Editar nota" : "Avaliar"}
+        </Button>
+        <Dialog open={ask} onOpenChange={setAsk}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Você viu os anteriores?</DialogTitle>
+              <DialogDescription>
+                {earlierUnwatched === 1 ? "Há 1 episódio" : `Há ${earlierUnwatched} episódios`} antes de {label} sem registro. Quer marcar {earlierUnwatched === 1 ? "ele" : "eles"} também?
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => { setAsk(false); markOne(); }}>Só este</Button>
+              <Button className="bg-watched text-background hover:bg-watched/85" onClick={() => { setAsk(false); markUpTo(); }}>
+                Sim, marcar {earlierUnwatched + 1}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+        {dialog.mounted && (
+          <RecordDialog
+            {...dialog.props}
+            title={label}
+            pending={pending}
+            onSave={(v) => {
+              dialog.submit(v);
+              run(() => actions.saveEpisodeAction({ ...ref, ...v }), { success: "Episódio salvo", optimistic: () => setShown(toSaved(v)), after: dialog.saved, onError: dialog.failed });
+            }}
+          />
+        )}
+      </div>
     </div>
   );
 }

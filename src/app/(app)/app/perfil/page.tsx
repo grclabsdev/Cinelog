@@ -59,7 +59,7 @@ export default async function Perfil() {
         ) : (
           <ul className="divide-y divide-subtle border-y border-subtle">
             {shares.map((l) => (
-              <li key={l.id} className="flex items-center justify-between gap-4 py-2 text-sm">
+              <li key={l.id} className="has-data-dismissed:hidden flex items-center justify-between gap-4 py-2 text-sm">
                 <span>
                   {l.label}
                   <span className="block text-xs text-muted-foreground">
@@ -79,7 +79,7 @@ export default async function Perfil() {
         {devices.length > 0 && (
           <ul className="divide-y divide-subtle border-y border-subtle">
             {devices.map((d) => (
-              <li key={d.id} className="flex items-center justify-between gap-4 py-2 text-sm">
+              <li key={d.id} className="has-data-dismissed:hidden flex items-center justify-between gap-4 py-2 text-sm">
                 <span>
                   {deviceName(d.userAgent)}
                   <span className="block text-xs text-muted-foreground">desde {d.createdAt.toLocaleDateString("pt-BR")}</span>

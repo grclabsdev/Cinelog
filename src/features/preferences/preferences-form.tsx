@@ -3,10 +3,10 @@
 import { Check, X } from "lucide-react";
 import Image from "next/image";
 import { useState, useTransition } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { logoLoader } from "@/lib/tmdb-image";
+import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import { savePreferencesAction, skipOnboardingAction } from "./actions";
 
@@ -35,7 +35,7 @@ export function PreferencesForm({
   const [genrePref, setGenrePref] = useState(new Map(initial.genres.map((g) => [g.genreId, g.type])));
   const [timezone, setTimezone] = useState(initial.timezone);
   const [showAll, setShowAll] = useState(false);
-  const [pending, start] = useTransition();
+  const { pending, run } = useAction();
   const [skipping, startSkip] = useTransition();
 
   // Plataformas já escolhidas aparecem mesmo fora do destaque.
@@ -59,17 +59,18 @@ export function PreferencesForm({
     });
 
   const save = () =>
-    start(async () => {
-      const r = await savePreferencesAction({
+    !pending &&
+    run(
+      () => savePreferencesAction({
         providerIds: [...selected],
         availabilityMode: mode,
         genres: [...genrePref].map(([genreId, type]) => ({ genreId, type })),
         timezone,
         finishOnboarding: onboarding,
-      });
-      if (r && !r.ok) toast.error(r.error);
-      else if (!onboarding) toast.success("Preferências salvas");
-    });
+      }),
+      // No onboarding o sucesso é a ida para o Início; fora dele o aviso sai na hora.
+      onboarding ? {} : { success: "Preferências salvas", optimistic: () => {} },
+    );
 
   return (
     <form
@@ -94,7 +95,7 @@ export function PreferencesForm({
                   className={cn(
                     "flex min-h-12 w-full items-center gap-2 rounded-lg glass-tile px-2 py-2 text-left text-sm hover:bg-elevated",
                     "focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                    on && "border-watched bg-watched/10",
+                    on && "border-watched! bg-watched/10",
                   )}
                 >
                   {p.logoPath ? (
@@ -124,7 +125,7 @@ export function PreferencesForm({
             ["ALLOW_OTHER_PLATFORMS", "Também em outras plataformas", "Indica qualquer título e mostra onde ele está disponível."],
           ] as const
         ).map(([value, title, text]) => (
-          <label key={value} className={cn("flex cursor-pointer gap-4 rounded-lg glass-tile p-4", mode === value && "border-foreground")}>
+          <label key={value} className={cn("flex cursor-pointer gap-4 rounded-lg glass-tile p-4", mode === value && "border-foreground!")}>
             <input type="radio" name="mode" value={value} checked={mode === value} onChange={() => setMode(value)} className="mt-1 size-4" />
             <span>
               <span className="block text-sm font-medium">{title}</span>
@@ -195,7 +196,7 @@ export function PreferencesForm({
             "sticky bottom-[calc(4rem+var(--safe-bottom))] z-30 -mx-4 border-t glass px-4 py-4 max-sm:[&>*]:flex-1 md:bottom-0",
         )}
       >
-        <Button type="submit" loading={pending} disabled={pending || skipping}>{onboarding ? "Concluir configuração" : "Salvar preferências"}</Button>
+        <Button type="submit" loading={onboarding && pending} disabled={(onboarding && pending) || skipping}>{onboarding ? "Concluir configuração" : "Salvar preferências"}</Button>
         {onboarding && (
           <Button type="button" variant="ghost" loading={skipping} disabled={pending || skipping} onClick={() => startSkip(() => skipOnboardingAction())}>
             Pular por agora

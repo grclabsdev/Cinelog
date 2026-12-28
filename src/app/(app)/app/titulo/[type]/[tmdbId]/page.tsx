@@ -127,12 +127,6 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
             />
           </div>
         )}
-        {kind === "movie" && entry?.review && (
-          <figure className="mt-6 border-t border-subtle pt-4">
-            <figcaption className="t-label mb-2">Seu comentário</figcaption>
-            <blockquote className="text-sm leading-relaxed whitespace-pre-line">{entry.review}</blockquote>
-          </figure>
-        )}
       </section>
 
       <section aria-label="Avaliações" className="grid gap-x-6 sm:grid-cols-2">
@@ -140,13 +134,9 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
           <h2 className="t-label mb-2">Avaliação geral</h2>
           <TmdbRating average={d.voteAverage} count={d.voteCount} />
         </div>
-        <div className="border-t border-subtle pt-4">
-          <h2 className="t-label mb-2">
-            {kind === "movie" ? "Sua nota" : "Sua média (episódios avaliados)"}
-          </h2>
-          {kind === "movie" ? (
-            <PersonalRating halfSteps={entry?.status === "WATCHED" ? entry.ratingHalfSteps : null} />
-          ) : (
+        {kind === "tv" && (
+          <div className="border-t border-subtle pt-4">
+            <h2 className="t-label mb-2">Sua média (episódios avaliados)</h2>
             <div className="space-y-1">
               <PersonalRating halfSteps={summary?.average != null ? summary.average * 2 : null} emptyLabel="Sem avaliação pessoal" />
               {summary && (
@@ -155,8 +145,8 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
                 </p>
               )}
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </section>
 
       {nextEp && (
@@ -272,7 +262,6 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
                             {[fmtDate(e.airDate), e.voteCount ? `TMDB ${e.voteAverage.toFixed(1)}` : null].filter(Boolean).join(" · ")}
                           </p>
                           {e.overview && <p className="line-clamp-3 text-sm text-muted-foreground">{e.overview}</p>}
-                          {w && <PersonalRating halfSteps={w.ratingHalfSteps} emptyLabel="Assistido, sem nota" />}
                           <EpisodeControls
                             tvId={tmdbId}
                             season={e.seasonNumber}

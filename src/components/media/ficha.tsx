@@ -32,7 +32,7 @@ export function Ficha({
   aside?: React.ReactNode;
 }) {
   return (
-    <li className="flex gap-4 border-b border-subtle py-4">
+    <li className="flex gap-4 border-b border-subtle py-4 has-data-dismissed:hidden">
       {index !== undefined && <span className="t-num w-8 shrink-0 pt-0.5 text-xs text-muted-foreground">{index}</span>}
       <Link href={href} tabIndex={-1} aria-hidden className="w-14 shrink-0 sm:w-16">
         <Poster path={posterPath} title={title} sizes="64px" stamp={stamp} />
