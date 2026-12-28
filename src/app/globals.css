@@ -137,6 +137,17 @@
       radial-gradient(80% 40% at 15% 0%, rgb(237 230 216 / 0.09), transparent),
       radial-gradient(70% 40% at 100% 100%, rgb(237 230 216 / 0.06), transparent);
   }
+  /* Como app nativo: o texto não é selecionável. Campos precisam ser (o Safari trava a digitação) e códigos seguem copiáveis à mão. */
+  html {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input,
+  textarea,
+  code {
+    -webkit-user-select: text;
+    user-select: text;
+  }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
