@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 /** Filtros como links (funcionam sem JS e ficam no histórico). Abas de índice: sublinhado no ativo. */
 export function FilterLinks({ label, options, current }: { label: string; options: { href: string; label: string; value: string }[]; current: string }) {
   return (
-    <nav aria-label={label} className="-mx-4 flex snap-x gap-6 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+    <nav aria-label={label} className="-mx-4 flex snap-x scroll-px-4 gap-6 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
       {options.map((o) => (
         <Link
           key={o.value}

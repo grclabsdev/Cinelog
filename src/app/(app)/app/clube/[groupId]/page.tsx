@@ -34,25 +34,25 @@ export default async function Grupo({ params }: PageProps<"/app/clube/[groupId]"
   return (
     <div className="mx-auto max-w-2xl space-y-10">
       <ExpandTarget>
-      <header className="space-y-4">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0 space-y-2">
-            <h1 className="text-4xl font-extrabold">{group.name}</h1>
-            {group.description && <p className="text-sm text-muted-foreground">{group.description}</p>}
+        <header className="space-y-4">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0 space-y-2">
+              <h1 className="text-4xl font-extrabold">{group.name}</h1>
+              {group.description && <p className="text-sm text-muted-foreground">{group.description}</p>}
+            </div>
+            <GroupMenu
+              groupId={group.id}
+              isOwner={isOwner}
+              members={v.members}
+              invites={v.invites.map((i) => ({ id: i.id, label: `Criado em ${fmt(i.createdAt)} · ${i.expiresAt ? `expira em ${fmt(i.expiresAt)}` : "sem prazo"}` }))}
+              initial={{ name: group.name, description: group.description }}
+            />
           </div>
-          <GroupMenu
-            groupId={group.id}
-            isOwner={isOwner}
-            members={v.members}
-            invites={v.invites.map((i) => ({ id: i.id, label: `Criado em ${fmt(i.createdAt)} · ${i.expiresAt ? `expira em ${fmt(i.expiresAt)}` : "sem prazo"}` }))}
-            initial={{ name: group.name, description: group.description }}
-          />
-        </div>
-        <div className="flex items-center gap-4">
-          <Avatars names={v.members.map((m) => (m.me ? "Você" : m.name))} />
-          <span className="text-sm text-muted-foreground">{plural(v.members.length, "pessoa na sala", "pessoas na sala")}</span>
-        </div>
-      </header>
+          <div className="flex items-center gap-4">
+            <Avatars names={v.members.map((m) => (m.me ? "Você" : m.name))} />
+            <span className="text-sm text-muted-foreground">{plural(v.members.length, "pessoa na sala", "pessoas na sala")}</span>
+          </div>
+        </header>
       </ExpandTarget>
 
       {pendingTie && !current && (

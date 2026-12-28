@@ -26,17 +26,19 @@ export function TitleHero({
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 via-45% to-transparent" />
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-background/70 to-transparent" />
       </div>
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 pt-[calc(6rem+var(--safe-top))] pr-[calc(1rem+var(--safe-right))] pb-8 pl-[calc(1rem+var(--safe-left))] sm:flex-row sm:items-end sm:gap-8 lg:px-0">
-        <ExpandTarget>
-          <div className="relative w-32 shrink-0 rounded-sm shadow-2xl shadow-black/60 sm:w-48">
-            {/* Mesma imagem pequena da lista, já em cache: a expansão nunca passa por um quadro vazio. */}
-            {posterPath && <TmdbImage kind="poster" src={posterPath} alt="" fill sizes="64px" className="rounded-sm object-cover" />}
-            <Poster path={posterPath} title={title} priority sizes="(min-width: 640px) 192px, 128px" stamp={stamp} className={posterPath ? "bg-transparent" : undefined} />
+      <div className="pt-[calc(6rem+var(--safe-top))] pr-[calc(1rem+var(--safe-right))] pb-8 pl-[calc(1rem+var(--safe-left))] md:pr-[calc(2rem+var(--safe-right))] md:pl-8">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 sm:flex-row sm:items-end sm:gap-8">
+          <ExpandTarget>
+            <div className="relative w-32 shrink-0 rounded-sm shadow-2xl shadow-black/60 sm:w-48">
+              {/* Mesma imagem pequena da lista, já em cache: a expansão nunca passa por um quadro vazio. */}
+              {posterPath && <TmdbImage kind="poster" src={posterPath} alt="" fill sizes="64px" className="rounded-sm object-cover" />}
+              <Poster path={posterPath} title={title} priority sizes="(min-width: 640px) 192px, 128px" stamp={stamp} className={posterPath ? "bg-transparent" : undefined} />
+            </div>
+          </ExpandTarget>
+          <div className="min-w-0 flex-1 space-y-2">
+            <h1 className="text-4xl font-extrabold text-shadow-lg/40">{title}</h1>
+            {children}
           </div>
-        </ExpandTarget>
-        <div className="min-w-0 flex-1 space-y-2">
-          <h1 className="text-4xl font-extrabold text-shadow-lg/40">{title}</h1>
-          {children}
         </div>
       </div>
     </header>

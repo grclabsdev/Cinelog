@@ -84,187 +84,187 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
 
       <div className="mx-auto max-w-5xl space-y-8">
 
-      <section aria-label="Suas ações">
-        {kind === "movie" ? (
-          <MovieActions
-            tmdbId={tmdbId}
-            title={d.title}
-            inWatchlist={entry?.status === "WANT_TO_WATCH"}
-            record={
-              entry?.status === "WATCHED"
-                ? { watchedAt: entry.watchedAt?.toISOString() ?? null, ratingHalfSteps: entry.ratingHalfSteps, review: entry.review }
-                : null
-            }
-          />
-        ) : (
-          <SeriesActions tmdbId={tmdbId} title={d.title} status={entry?.status ?? null} lastReleased={lastReleased} />
-        )}
-        {entry && personal.media && (
-          <div className="mt-4">
-            <ShareButton
-              resourceType={kind === "movie" ? "MOVIE" : "TV"}
-              resourceId={personal.media.id}
-              preview={{
-                title: d.title,
-                ratingHalfSteps: kind === "movie" ? (entry.status === "WATCHED" ? entry.ratingHalfSteps : null) : summary?.average != null ? summary.average * 2 : null,
-                review: kind === "movie" && entry.status === "WATCHED" ? entry.review : null,
-              }}
+        <section aria-label="Suas ações">
+          {kind === "movie" ? (
+            <MovieActions
+              tmdbId={tmdbId}
+              title={d.title}
+              inWatchlist={entry?.status === "WANT_TO_WATCH"}
+              record={
+                entry?.status === "WATCHED"
+                  ? { watchedAt: entry.watchedAt?.toISOString() ?? null, ratingHalfSteps: entry.ratingHalfSteps, review: entry.review }
+                  : null
+              }
             />
-          </div>
-        )}
-      </section>
-
-      <section aria-label="Avaliações" className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl glass-tile p-4">
-          <h2 className="t-label mb-2">Avaliação geral</h2>
-          <TmdbRating average={d.voteAverage} count={d.voteCount} />
-        </div>
-        {kind === "tv" && (
-          <div className="rounded-xl glass-tile p-4">
-            <h2 className="t-label mb-2">Sua média (episódios avaliados)</h2>
-            <div className="space-y-1">
-              <PersonalRating halfSteps={summary?.average != null ? summary.average * 2 : null} emptyLabel="Sem avaliação pessoal" size="md" />
-              {summary && (
-                <p className="text-xs text-muted-foreground tabular-nums">
-                  {summary.watchedCount} episódios assistidos · {summary.count} avaliados
-                </p>
-              )}
+          ) : (
+            <SeriesActions tmdbId={tmdbId} title={d.title} status={entry?.status ?? null} lastReleased={lastReleased} />
+          )}
+          {entry && personal.media && (
+            <div className="mt-4">
+              <ShareButton
+                resourceType={kind === "movie" ? "MOVIE" : "TV"}
+                resourceId={personal.media.id}
+                preview={{
+                  title: d.title,
+                  ratingHalfSteps: kind === "movie" ? (entry.status === "WATCHED" ? entry.ratingHalfSteps : null) : summary?.average != null ? summary.average * 2 : null,
+                  review: kind === "movie" && entry.status === "WATCHED" ? entry.review : null,
+                }}
+              />
             </div>
-          </div>
-        )}
-      </section>
-
-      {nextEp && (
-        <section aria-labelledby="continuar" className="space-y-2 border-y border-subtle py-4">
-          <h2 id="continuar" className="text-xl font-extrabold text-watched">
-            {watchesByKey.size ? "Continuar" : "Começar"}
-          </h2>
-          <p className="font-medium">
-            <span className="t-num text-sm">{epCode(nextEp.seasonNumber, nextEp.episodeNumber)}</span> {nextEp.name}
-          </p>
-          <EpisodeControls
-            tvId={tmdbId}
-            season={nextEp.seasonNumber}
-            episode={nextEp.episodeNumber}
-            label={`${epCode(nextEp.seasonNumber, nextEp.episodeNumber)} ${nextEp.name}`}
-            released
-            watch={null}
-            earlierUnwatched={earlierUnwatched.get(episodeKey(nextEp)) ?? 0}
-          />
-        </section>
-      )}
-
-      {d.overview && (
-        <section className="space-y-2">
-          <h2 className="text-2xl font-extrabold">Sinopse</h2>
-          <p className="max-w-prose leading-relaxed text-muted-foreground">{d.overview}</p>
-        </section>
-      )}
-
-      {details && (
-        <section className="grid gap-6 md:grid-cols-2">
-          <div className="space-y-4">
-            {details.directors.length > 0 && (
-              <div>
-                <h2 className="t-label mb-1">{kind === "movie" ? "Direção" : "Criação"}</h2>
-                <p className="text-sm text-muted-foreground">{details.directors.join(", ")}</p>
-              </div>
-            )}
-            {details.cast.length > 0 && (
-              <div>
-                <h2 className="t-label mb-1">Elenco</h2>
-                <p className="text-sm text-muted-foreground">{details.cast.map((c) => c.name).join(", ")}</p>
-              </div>
-            )}
-            {details.trailer && (
-              <a
-                className="inline-block min-h-12 py-4 text-sm text-foreground underline underline-offset-4 hover:underline"
-                href={`https://www.youtube.com/watch?v=${details.trailer.key}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Assistir trailer no YouTube <ExternalLink aria-hidden className="inline size-3.5 align-[-2px]" />
-              </a>
-            )}
-          </div>
-          <div className="space-y-4">
-            <h2 className="t-label mb-1">Onde assistir no Brasil</h2>
-            {details.providers.groups.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Sem disponibilidade informada pelo TMDB para o Brasil.</p>
-            ) : (
-              details.providers.groups.map((g) => (
-                <div key={g.label}>
-                  <h3 className="mb-2 font-sans text-xs tracking-normal text-muted-foreground normal-case">{g.label}</h3>
-                  <ul className="flex flex-wrap gap-2">
-                    {g.items.map((p) => (
-                      <li key={p.provider_id} className="flex items-center gap-2 rounded-sm border border-subtle py-1 pr-2 pl-1 text-xs">
-                        {p.logo_path && <TmdbImage kind="logo" src={p.logo_path} alt="" width={24} height={24} className="rounded" />}
-                        {p.provider_name}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))
-            )}
-            <p className="text-xs text-muted-foreground">Disponibilidade informada pelo TMDB (JustWatch); pode mudar.</p>
-          </div>
-        </section>
-      )}
-
-      {kind === "tv" && seasons.length > 0 && (
-        <section className="border-b border-subtle">
-          <h2 className="pb-4 text-2xl font-extrabold">Temporadas e episódios</h2>
-          {seasons.map((s, i) =>
-            !s ? (
-              <p key={i} className="text-sm text-muted-foreground">Não foi possível carregar esta temporada.</p>
-            ) : (
-              <details
-                key={s.id}
-                className="group border-t border-subtle"
-                open={seasons.length === 1 || s.episodes.some((e) => e.seasonNumber === nextEp?.seasonNumber)}
-              >
-                <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-4 font-medium">
-                  <span>{s.name}</span>
-                  <span className="text-sm text-muted-foreground tabular-nums">
-                    {s.episodes.filter((e) => watchesByKey.has(episodeKey(e))).length}/{s.episodes.length} vistos
-                  </span>
-                </summary>
-                <ol className="divide-y divide-subtle border-t border-subtle/60">
-                  {s.episodes.map((e) => {
-                    const w = watchesByKey.get(episodeKey(e));
-                    const label = `${epCode(e.seasonNumber, e.episodeNumber)} ${e.name}`;
-                    return (
-                      <li key={e.id} className="flex gap-4 py-4">
-                        <div className="relative hidden aspect-video w-40 shrink-0 overflow-hidden rounded-sm bg-elevated sm:block">
-                          {e.stillPath && <TmdbImage kind="still" src={e.stillPath} alt="" fill sizes="160px" className="object-cover" />}
-                        </div>
-                        <div className="min-w-0 flex-1 space-y-2">
-                          <h3 className="font-sans text-base font-medium tracking-normal normal-case">
-                            <span className="t-num text-xs text-muted-foreground">{String(e.episodeNumber).padStart(2, "0")}</span> {e.name}
-                          </h3>
-                          <p className="text-xs text-muted-foreground tabular-nums">
-                            {[fmtDate(e.airDate), e.voteCount ? `TMDB ${e.voteAverage.toFixed(1)}` : null].filter(Boolean).join(" · ")}
-                          </p>
-                          {e.overview && <p className="line-clamp-3 text-sm text-muted-foreground">{e.overview}</p>}
-                          <EpisodeControls
-                            tvId={tmdbId}
-                            season={e.seasonNumber}
-                            episode={e.episodeNumber}
-                            label={label}
-                            released={isReleased(e.airDate)}
-                            watch={w ? { watchedAt: w.watchedAt.toISOString(), ratingHalfSteps: w.ratingHalfSteps, review: w.review } : null}
-                            earlierUnwatched={earlierUnwatched.get(episodeKey(e)) ?? 0}
-                          />
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </details>
-            ),
           )}
         </section>
-      )}
+
+        <section aria-label="Avaliações" className="grid gap-4 sm:grid-cols-2">
+          <div className="rounded-xl glass-tile p-4">
+            <h2 className="t-label mb-2">Avaliação geral</h2>
+            <TmdbRating average={d.voteAverage} count={d.voteCount} />
+          </div>
+          {kind === "tv" && (
+            <div className="rounded-xl glass-tile p-4">
+              <h2 className="t-label mb-2">Sua média (episódios avaliados)</h2>
+              <div className="space-y-1">
+                <PersonalRating halfSteps={summary?.average != null ? summary.average * 2 : null} emptyLabel="Sem avaliação pessoal" size="md" />
+                {summary && (
+                  <p className="text-xs text-muted-foreground tabular-nums">
+                    {summary.watchedCount} episódios assistidos · {summary.count} avaliados
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {nextEp && (
+          <section aria-labelledby="continuar" className="space-y-2 border-y border-subtle py-4">
+            <h2 id="continuar" className="text-xl font-extrabold text-watched">
+              {watchesByKey.size ? "Continuar" : "Começar"}
+            </h2>
+            <p className="font-medium">
+              <span className="t-num text-sm">{epCode(nextEp.seasonNumber, nextEp.episodeNumber)}</span> {nextEp.name}
+            </p>
+            <EpisodeControls
+              tvId={tmdbId}
+              season={nextEp.seasonNumber}
+              episode={nextEp.episodeNumber}
+              label={`${epCode(nextEp.seasonNumber, nextEp.episodeNumber)} ${nextEp.name}`}
+              released
+              watch={null}
+              earlierUnwatched={earlierUnwatched.get(episodeKey(nextEp)) ?? 0}
+            />
+          </section>
+        )}
+
+        {d.overview && (
+          <section className="space-y-2">
+            <h2 className="text-2xl font-extrabold">Sinopse</h2>
+            <p className="max-w-prose leading-relaxed text-muted-foreground">{d.overview}</p>
+          </section>
+        )}
+
+        {details && (
+          <section className="grid gap-6 md:grid-cols-2">
+            <div className="space-y-4">
+              {details.directors.length > 0 && (
+                <div>
+                  <h2 className="t-label mb-1">{kind === "movie" ? "Direção" : "Criação"}</h2>
+                  <p className="text-sm text-muted-foreground">{details.directors.join(", ")}</p>
+                </div>
+              )}
+              {details.cast.length > 0 && (
+                <div>
+                  <h2 className="t-label mb-1">Elenco</h2>
+                  <p className="text-sm text-muted-foreground">{details.cast.map((c) => c.name).join(", ")}</p>
+                </div>
+              )}
+              {details.trailer && (
+                <a
+                  className="inline-block min-h-12 py-4 text-sm text-foreground underline underline-offset-4 hover:underline"
+                  href={`https://www.youtube.com/watch?v=${details.trailer.key}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Assistir trailer no YouTube <ExternalLink aria-hidden className="inline size-3.5 align-[-2px]" />
+                </a>
+              )}
+            </div>
+            <div className="space-y-4">
+              <h2 className="t-label mb-1">Onde assistir no Brasil</h2>
+              {details.providers.groups.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Sem disponibilidade informada pelo TMDB para o Brasil.</p>
+              ) : (
+                details.providers.groups.map((g) => (
+                  <div key={g.label}>
+                    <h3 className="mb-2 font-sans text-xs tracking-normal text-muted-foreground normal-case">{g.label}</h3>
+                    <ul className="flex flex-wrap gap-2">
+                      {g.items.map((p) => (
+                        <li key={p.provider_id} className="flex items-center gap-2 rounded-sm border border-subtle py-1 pr-2 pl-1 text-xs">
+                          {p.logo_path && <TmdbImage kind="logo" src={p.logo_path} alt="" width={24} height={24} className="rounded" />}
+                          {p.provider_name}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))
+              )}
+              <p className="text-xs text-muted-foreground">Disponibilidade informada pelo TMDB (JustWatch); pode mudar.</p>
+            </div>
+          </section>
+        )}
+
+        {kind === "tv" && seasons.length > 0 && (
+          <section className="border-b border-subtle">
+            <h2 className="pb-4 text-2xl font-extrabold">Temporadas e episódios</h2>
+            {seasons.map((s, i) =>
+              !s ? (
+                <p key={i} className="text-sm text-muted-foreground">Não foi possível carregar esta temporada.</p>
+              ) : (
+                <details
+                  key={s.id}
+                  className="group border-t border-subtle"
+                  open={seasons.length === 1 || s.episodes.some((e) => e.seasonNumber === nextEp?.seasonNumber)}
+                >
+                  <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-4 font-medium">
+                    <span>{s.name}</span>
+                    <span className="text-sm text-muted-foreground tabular-nums">
+                      {s.episodes.filter((e) => watchesByKey.has(episodeKey(e))).length}/{s.episodes.length} vistos
+                    </span>
+                  </summary>
+                  <ol className="divide-y divide-subtle border-t border-subtle/60">
+                    {s.episodes.map((e) => {
+                      const w = watchesByKey.get(episodeKey(e));
+                      const label = `${epCode(e.seasonNumber, e.episodeNumber)} ${e.name}`;
+                      return (
+                        <li key={e.id} className="flex gap-4 py-4">
+                          <div className="relative hidden aspect-video w-40 shrink-0 overflow-hidden rounded-sm bg-elevated sm:block">
+                            {e.stillPath && <TmdbImage kind="still" src={e.stillPath} alt="" fill sizes="160px" className="object-cover" />}
+                          </div>
+                          <div className="min-w-0 flex-1 space-y-2">
+                            <h3 className="font-sans text-base font-medium tracking-normal normal-case">
+                              <span className="t-num text-xs text-muted-foreground">{String(e.episodeNumber).padStart(2, "0")}</span> {e.name}
+                            </h3>
+                            <p className="text-xs text-muted-foreground tabular-nums">
+                              {[fmtDate(e.airDate), e.voteCount ? `TMDB ${e.voteAverage.toFixed(1)}` : null].filter(Boolean).join(" · ")}
+                            </p>
+                            {e.overview && <p className="line-clamp-3 text-sm text-muted-foreground">{e.overview}</p>}
+                            <EpisodeControls
+                              tvId={tmdbId}
+                              season={e.seasonNumber}
+                              episode={e.episodeNumber}
+                              label={label}
+                              released={isReleased(e.airDate)}
+                              watch={w ? { watchedAt: w.watchedAt.toISOString(), ratingHalfSteps: w.ratingHalfSteps, review: w.review } : null}
+                              earlierUnwatched={earlierUnwatched.get(episodeKey(e)) ?? 0}
+                            />
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </details>
+              ),
+            )}
+          </section>
+        )}
       </div>
     </article>
   );

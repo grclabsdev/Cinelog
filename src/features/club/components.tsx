@@ -84,7 +84,7 @@ export function SuggestionGrid({ groupId, suggestions, myVote, voting }: { group
                 variant="outline"
                 aria-pressed={voted}
                 aria-label={voted ? `Seu voto: ${s.title}` : `Votar em ${s.title}`}
-                className={cn("w-full", voted && "border-watched bg-watched text-background hover:bg-watched hover:text-background")}
+                className={cn("mt-auto w-full", voted && "border-watched bg-watched text-background hover:bg-watched hover:text-background")}
                 onClick={() => !pending && !voted && run(() => voteAction(groupId, s.id), { success: "Voto registrado", optimistic: () => setVote(s.id) })}
               >
                 {voted ? <><Check aria-hidden /> Seu voto</> : "Votar"}
