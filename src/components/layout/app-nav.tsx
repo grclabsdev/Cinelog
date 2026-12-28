@@ -44,7 +44,7 @@ function withActive(View: (p: { isActive: IsActive }) => React.ReactElement) {
 
 function SidebarView({ isActive }: { isActive: IsActive }) {
   return (
-    <nav aria-label="Principal" className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-subtle px-4 py-6 md:flex">
+    <nav aria-label="Principal" className="sticky top-0 hidden h-dvh w-[calc(14rem+var(--safe-left))] shrink-0 flex-col border-r border-subtle pt-[calc(1.5rem+var(--safe-top))] pr-4 pb-[calc(1.5rem+var(--safe-bottom))] pl-[calc(1rem+var(--safe-left))] md:flex">
       <Link href="/app" className="t-title mb-8 px-2 text-2xl">
         Cinelog
       </Link>
@@ -67,7 +67,7 @@ function BottomNavView({ isActive }: { isActive: IsActive }) {
   return (
     <nav
       aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-subtle bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-subtle bg-background pr-(--safe-right) pb-(--safe-bottom) pl-(--safe-left) md:hidden"
     >
       {TABS.map(({ href, label, icon: Icon, exact }) => (
         <Link

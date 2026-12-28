@@ -5,7 +5,7 @@ export default function AppLayout({ children }: LayoutProps<"/app">) {
   return (
     <div className="flex min-h-dvh">
       <AppSidebar />
-      <main id="conteudo" className="min-w-0 flex-1 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:pt-6 md:pb-10">{children}</main>
+      <main id="conteudo" className="min-w-0 flex-1 pt-[calc(1rem+var(--safe-top))] pr-[calc(1rem+var(--safe-right))] pb-[calc(6rem+var(--safe-bottom))] pl-[calc(1rem+var(--safe-left))] md:pt-[calc(1.5rem+var(--safe-top))] md:pr-[calc(2rem+var(--safe-right))] md:pb-[calc(2.5rem+var(--safe-bottom))] md:pl-8">{children}</main>
       <AppBottomNav />
     </div>
   );

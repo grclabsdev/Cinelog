@@ -192,7 +192,7 @@ export function PreferencesForm({
         className={cn(
           "flex flex-wrap gap-2",
           onboarding &&
-            "sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 border-t border-subtle bg-background px-4 py-4 max-sm:[&>*]:flex-1 md:bottom-0",
+            "sticky bottom-[calc(4rem+var(--safe-bottom))] z-30 -mx-4 border-t border-subtle bg-background px-4 py-4 max-sm:[&>*]:flex-1 md:bottom-0",
         )}
       >
         <Button type="submit" loading={pending} disabled={pending || skipping}>{onboarding ? "Concluir configuração" : "Salvar preferências"}</Button>

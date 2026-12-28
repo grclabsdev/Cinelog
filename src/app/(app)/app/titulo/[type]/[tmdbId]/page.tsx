@@ -69,12 +69,12 @@ export default async function TitlePage({ params }: PageProps<"/app/titulo/[type
 
   return (
     <article className="mx-auto max-w-5xl space-y-8">
-      <header className="relative -mx-4 -mt-[max(1.5rem,env(safe-area-inset-top))] overflow-hidden md:-mx-8 md:-mt-6">
+      <header className="relative -mx-4 -mt-[calc(1rem+var(--safe-top))] overflow-hidden md:-mx-8 md:-mt-[calc(1.5rem+var(--safe-top))]">
         {d.backdropPath && (
           <TmdbImage kind="backdrop" src={d.backdropPath} alt="" fill priority sizes="100vw" className="object-cover opacity-25 grayscale-[35%]" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-background/40" />
-        <div className="relative flex flex-col gap-6 px-4 pt-[calc(2.5rem+env(safe-area-inset-top))] pb-6 sm:flex-row md:px-8 md:pt-10">
+        <div className="relative flex flex-col gap-6 px-4 pt-[calc(2.5rem+var(--safe-top))] pb-6 sm:flex-row md:px-8 md:pt-10">
           <Poster
             path={d.posterPath}
             title={d.title}
