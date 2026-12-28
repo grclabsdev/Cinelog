@@ -7,7 +7,7 @@ import { Poster } from "@/components/media/poster";
 import { PersonalRating } from "@/components/rating/stars";
 import * as a from "@/features/club/actions";
 import { Avatars } from "@/features/club/avatars";
-import { ActionButton, GroupMenu, SuggestButton } from "@/features/club/components";
+import { ActionButton, GroupMenu, PickWatchedButton, SuggestButton, SuggestionGrid } from "@/features/club/components";
 import { MAX_ACTIVE_SUGGESTIONS } from "@/lib/domain/club";
 import { UserError } from "@/lib/errors";
 import { cn } from "@/lib/utils";
@@ -156,38 +156,12 @@ function CurrentRound({ groupId, round, isOwner }: { groupId: string; round: Rou
       {round.suggestions.length === 0 ? (
         <EmptyState art="sala" title="A tela ainda está em branco" text="Ninguém sugeriu nada ainda. Seja a primeira pessoa." />
       ) : (
-        <ul className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-4">
-          {round.suggestions.map((s) => {
-            const voted = round.myVote === s.id;
-            return (
-              <li key={s.id} className="flex flex-col gap-2">
-                <Link href={titleHref(s.media)} className={cn("block rounded-sm", voted && "ring-2 ring-watched ring-offset-2 ring-offset-background")}>
-                  <Poster path={s.media.posterPath} title={s.media.title} sizes="(min-width: 640px) 160px, 30vw" />
-                </Link>
-                <span className="line-clamp-2 text-xs font-medium">{s.media.title}</span>
-                <span className="text-xs text-muted-foreground">por {s.mine ? "você" : s.by.split(" ")[0]}</span>
-                {suggesting && s.mine && (
-                  <ActionButton size="sm" variant="ghost" className="-ml-2 self-start" action={a.withdrawSuggestionAction.bind(null, groupId, s.id)} success="Sugestão retirada">
-                    Retirar
-                  </ActionButton>
-                )}
-                {!suggesting && (
-                  <ActionButton
-                    size="sm"
-                    variant="outline"
-                    aria-pressed={voted}
-                    disabled={voted}
-                    className={cn("w-full", voted && "border-watched bg-watched text-background disabled:opacity-100")}
-                    action={a.voteAction.bind(null, groupId, s.id)}
-                    success="Voto registrado"
-                  >
-                    {voted ? <><Check aria-hidden /> Seu voto</> : "Votar"}
-                  </ActionButton>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <SuggestionGrid
+          groupId={groupId}
+          voting={!suggesting}
+          myVote={round.myVote}
+          suggestions={round.suggestions.map((s) => ({ id: s.id, title: s.media.title, posterPath: s.media.posterPath, href: titleHref(s.media), by: s.mine ? "você" : s.by.split(" ")[0], mine: s.mine }))}
+        />
       )}
 
       <div className="flex flex-wrap items-center gap-2">
@@ -227,15 +201,7 @@ function Pick({ groupId, round, canOpen }: { groupId: string; round: RoundView; 
           <p className="text-xs text-muted-foreground">Sugerido por {pick.by.split(" ")[0]} · escolhido em {fmt(round.closedAt)}</p>
           {pick.media.overview && <p className="line-clamp-3 text-sm text-muted-foreground">{pick.media.overview}</p>}
           <div className="pt-1">
-            {pick.iWatched ? (
-              <ActionButton size="sm" variant="outline" className="border-watched bg-watched text-background hover:bg-watched/85" action={a.pickWatchedAction.bind(null, groupId, pick.id, false)} success="Registro desfeito">
-                <Check aria-hidden /> Você já viu
-              </ActionButton>
-            ) : (
-              <ActionButton size="sm" variant="outline" action={a.pickWatchedAction.bind(null, groupId, pick.id, true)} success="Registrado">
-                Marcar que já vi
-              </ActionButton>
-            )}
+            <PickWatchedButton groupId={groupId} pickId={pick.id} watched={pick.iWatched} />
           </div>
         </div>
       </div>

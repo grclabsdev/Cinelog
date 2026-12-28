@@ -1,10 +1,11 @@
 "use client";
 
-import { Copy, Ellipsis, Loader2, LogOut, Pencil, Plus, Search, UserPlus, Users } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { Check, Copy, Ellipsis, Loader2, LogOut, Pencil, Plus, Search, UserPlus, Users } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useOptimistic, useState } from "react";
 import { toast } from "sonner";
-import { isNextControlFlow } from "@/lib/utils";
+import { DismissButton } from "@/components/layout/dismiss-button";
+import { Poster } from "@/components/media/poster";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -12,26 +13,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { searchAction } from "@/features/library/actions";
-import { addSuggestionAction, createGroupAction, createInviteAction, leaveGroupAction, removeMemberAction, revokeInviteAction, updateGroupAction } from "./actions";
-
-type Result = { ok: true; data?: unknown } | { ok: false; error: string };
-
-function useRun() {
-  const [pending, start] = useTransition();
-  const router = useRouter();
-  const run = (fn: () => Promise<Result | void>, success?: string, after?: () => void) =>
-    start(async () => {
-      const r = await fn().catch((e): Result => {
-        if (isNextControlFlow(e)) throw e;
-        return { ok: false, error: "Sem conexão com o servidor. Tente de novo." };
-      });
-      if (r && !r.ok) return void toast.error(r.error);
-      if (success) toast.success(success);
-      after?.();
-      router.refresh();
-    });
-  return { pending, run };
-}
+import { type ActionResult, useAction } from "@/lib/use-action";
+import { cn } from "@/lib/utils";
+import { addSuggestionAction, createGroupAction, createInviteAction, leaveGroupAction, pickWatchedAction, removeMemberAction, revokeInviteAction, updateGroupAction, voteAction, withdrawSuggestionAction } from "./actions";
 
 /** Botão para uma server action já vinculada aos argumentos; `confirm` pede confirmação antes. */
 export function ActionButton({
@@ -40,13 +24,16 @@ export function ActionButton({
   confirm,
   children,
   ...props
-}: { action: () => Promise<Result>; success?: string; confirm?: string } & Omit<React.ComponentProps<typeof Button>, "action" | "onClick">) {
-  const { pending, run } = useRun();
+}: { action: () => Promise<ActionResult>; success?: string; confirm?: string } & Omit<React.ComponentProps<typeof Button>, "action" | "onClick">) {
+  const { pending, run } = useAction();
   const [open, setOpen] = useState(false);
-  const go = () => run(action, success, () => setOpen(false));
+  const go = () => {
+    setOpen(false);
+    run(action, { success });
+  };
   return (
     <>
-      <Button {...props} loading={pending && !open} disabled={pending || props.disabled} onClick={() => (confirm ? setOpen(true) : go())}>
+      <Button {...props} loading={pending} disabled={pending || props.disabled} onClick={() => (confirm ? setOpen(true) : go())}>
         {children}
       </Button>
       {confirm && (
@@ -58,7 +45,7 @@ export function ActionButton({
             </DialogHeader>
             <DialogFooter>
               <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-              <Button loading={pending} disabled={pending} onClick={go}>Confirmar</Button>
+              <Button onClick={go}>Confirmar</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -67,17 +54,74 @@ export function ActionButton({
   );
 }
 
+type Suggestion = { id: string; title: string; posterPath: string | null; href: string; by: string; mine: boolean };
+
+/** Sugestões da rodada. O voto é um estado do conjunto: ao tocar em outro título, a marca muda de lugar na hora. */
+export function SuggestionGrid({ groupId, suggestions, myVote, voting }: { groupId: string; suggestions: Suggestion[]; myVote: string | null; voting: boolean }) {
+  const { pending, run } = useAction();
+  const [vote, setVote] = useOptimistic(myVote);
+  return (
+    <ul className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-4">
+      {suggestions.map((s) => {
+        const voted = vote === s.id;
+        return (
+          <li key={s.id} className="flex flex-col gap-2 has-data-dismissed:hidden">
+            <Link href={s.href} className={cn("block rounded-sm", voted && "ring-2 ring-watched ring-offset-2 ring-offset-background")}>
+              <Poster path={s.posterPath} title={s.title} sizes="(min-width: 640px) 160px, 30vw" />
+            </Link>
+            <span className="line-clamp-2 text-xs font-medium">{s.title}</span>
+            <span className="text-xs text-muted-foreground">por {s.by}</span>
+            {!voting && s.mine && (
+              <DismissButton size="sm" variant="ghost" className="-ml-2 self-start" action={() => withdrawSuggestionAction(groupId, s.id)} success="Sugestão retirada">
+                Retirar
+              </DismissButton>
+            )}
+            {voting && (
+              <Button
+                size="sm"
+                variant="outline"
+                aria-pressed={voted}
+                aria-label={voted ? `Seu voto: ${s.title}` : `Votar em ${s.title}`}
+                className={cn("w-full", voted && "border-watched bg-watched text-background hover:bg-watched hover:text-background")}
+                onClick={() => !pending && !voted && run(() => voteAction(groupId, s.id), { success: "Voto registrado", optimistic: () => setVote(s.id) })}
+              >
+                {voted ? <><Check aria-hidden /> Seu voto</> : "Votar"}
+              </Button>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function PickWatchedButton({ groupId, pickId, watched: saved }: { groupId: string; pickId: string; watched: boolean }) {
+  const { pending, run } = useAction();
+  const [watched, setWatched] = useOptimistic(saved);
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      aria-pressed={watched}
+      className={cn(watched && "border-watched bg-watched text-background hover:bg-watched/85 hover:text-background")}
+      onClick={() => !pending && run(() => pickWatchedAction(groupId, pickId, !watched), { success: watched ? "Registro desfeito" : "Registrado", optimistic: () => setWatched(!watched) })}
+    >
+      {watched ? <><Check aria-hidden /> Você já viu</> : "Marcar que já vi"}
+    </Button>
+  );
+}
+
 /** Criar grupo (sem groupId) ou editar nome e descrição. */
 export function GroupForm({ groupId, initial, onDone }: { groupId?: string; initial?: { name: string; description: string | null }; onDone?: () => void }) {
   const [name, setName] = useState(initial?.name ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
-  const { pending, run } = useRun();
+  const { pending, run } = useAction();
   return (
     <form
       className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
-        run(() => (groupId ? updateGroupAction(groupId, { name, description }) : createGroupAction({ name, description })), groupId ? "Grupo atualizado" : undefined, onDone);
+        run(() => (groupId ? updateGroupAction(groupId, { name, description }) : createGroupAction({ name, description })), { success: groupId ? "Grupo atualizado" : undefined, after: onDone });
       }}
     >
       <div className="space-y-2">
@@ -100,8 +144,7 @@ export function SuggestPicker({ groupId, onDone }: { groupId: string; onDone?: (
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
   const [searching, setSearching] = useState(false);
-  const [adding, setAdding] = useState<string | null>(null);
-  const { pending, run } = useRun();
+  const { run } = useAction();
   const query = q.trim();
 
   useEffect(() => {
@@ -145,14 +188,9 @@ export function SuggestPicker({ groupId, onDone }: { groupId: string; onDone?: (
               <Button
                 size="sm"
                 variant="outline"
-                loading={pending && adding === `${h.mediaType}-${h.id}`}
-                disabled={pending}
                 onClick={() => {
-                  setAdding(`${h.mediaType}-${h.id}`);
-                  run(() => addSuggestionAction(groupId, { kind: h.mediaType, tmdbId: h.id }), "Sugestão adicionada", () => {
-                    setQ("");
-                    onDone?.();
-                  });
+                  onDone?.(); // fecha já: o aviso confirma, e um alerta aparece se o servidor recusar
+                  run(() => addSuggestionAction(groupId, { kind: h.mediaType, tmdbId: h.id }), { success: "Sugestão adicionada", optimistic: () => {} });
                 }}
               >
                 Sugerir
@@ -168,7 +206,7 @@ export function SuggestPicker({ groupId, onDone }: { groupId: string; onDone?: (
 export function InviteCreator({ groupId }: { groupId: string }) {
   const [expiry, setExpiry] = useState<"7" | "30" | "none">("7");
   const [url, setUrl] = useState<string | null>(null);
-  const { pending, run } = useRun();
+  const { pending, run } = useAction();
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -267,7 +305,7 @@ export function GroupMenu({
   initial: { name: string; description: string | null };
 }) {
   const [open, setOpen] = useState<null | "invite" | "members" | "edit" | "leave">(null);
-  const { pending, run } = useRun();
+  const { pending, run } = useAction();
   const close = (o: boolean) => !o && setOpen(null);
   return (
     <div className="flex items-center gap-1">
@@ -308,11 +346,11 @@ export function GroupMenu({
               <summary className="cursor-pointer text-muted-foreground">Convites ativos ({invites.length})</summary>
               <ul className="mt-2 divide-y divide-subtle">
                 {invites.map((i) => (
-                  <li key={i.id} className="flex items-center justify-between gap-2 py-2">
+                  <li key={i.id} className="has-data-dismissed:hidden flex items-center justify-between gap-2 py-2">
                     <span className="text-xs text-muted-foreground">{i.label}</span>
-                    <Button size="sm" variant="ghost" disabled={pending} onClick={() => run(() => revokeInviteAction(groupId, i.id), "Convite revogado")} aria-busy={pending}>
+                    <DismissButton size="sm" variant="ghost" action={() => revokeInviteAction(groupId, i.id)} success="Convite revogado">
                       Revogar
-                    </Button>
+                    </DismissButton>
                   </li>
                 ))}
               </ul>
