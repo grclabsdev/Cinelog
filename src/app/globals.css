@@ -147,6 +147,10 @@
   html {
     scrollbar-color: var(--border-subtle) transparent;
   }
+  /* O efeito de borracha é nosso: sem o elástico e o puxar-para-recarregar do navegador por cima. */
+  html:has([data-rubber-band]) {
+    overscroll-behavior-y: none;
+  }
 }
 
 /*
