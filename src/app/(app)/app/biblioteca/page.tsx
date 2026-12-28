@@ -44,7 +44,7 @@ export default async function Biblioteca({ searchParams }: PageProps<"/app/bibli
       <form role="search" className="flex gap-2">
         <input type="hidden" name="tipo" value={key} />
         <label className="sr-only" htmlFor="q">Pesquisar na biblioteca</label>
-        <Input id="q" name="q" type="search" enterKeyHint="search" defaultValue={q} placeholder="Pesquisar na biblioteca…" className="flex-1" />
+        <Input key={q} id="q" name="q" type="search" enterKeyHint="search" defaultValue={q} placeholder="Pesquisar na biblioteca…" className="flex-1" />
         <button className={buttonVariants({ variant: "outline" })}>Pesquisar</button>
       </form>
       <FilterLinks
