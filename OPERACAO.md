@@ -49,7 +49,7 @@ Env faltando ou inválida aparece nos logs como `Configuração inválida do Cin
 
 - `pnpm test` — regras de negócio (Vitest): notas, código de acesso, episódios, recomendações, Top 10/retrospectiva, privacidade de links, Clube.
 - `pnpm test:e2e` — Playwright no Chrome instalado contra `next start` (rode `pnpm build` antes): páginas públicas, proteção de rotas, convite após login, acessibilidade básica, PWA, headers, desktop e mobile.
-- Não cobertos por automação (precisam de banco + Google de teste): fluxos logados. Roteiro manual antes de cada release grande:
+- Não cobertos por automação: fluxos logados. Dá para percorrê-los sem Google com `pnpm dev:local` (contas Admin, Ana e Beto). Roteiro manual antes de cada release grande:
   1. Solicitar acesso → aprovar no admin → entrar com Google → ativar código → configurar.
   2. Registrar filme com nota e comentário; marcar episódios; ver Próximos e média da série.
   3. Top 10 da vida (adicionar, reordenar) e do ano; criar link com e sem nota; abrir em aba anônima; revogar.

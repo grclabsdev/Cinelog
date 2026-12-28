@@ -26,6 +26,17 @@ pnpm db:migrate         # aplica prisma/migrations no Neon (usa DATABASE_URL_UNP
 pnpm dev
 ```
 
+### Ambiente de teste, sem Google nem Neon
+
+Com o Docker aberto e só `TMDB_API_READ_ACCESS_TOKEN` preenchido no `.env`:
+
+```bash
+pnpm dev:local               # sobe o Postgres (localhost:5433), aplica as migrations e abre o app
+docker compose down          # desliga o banco (com -v, apaga também os dados)
+```
+
+Em `/entrar` aparecem três contas de teste no lugar do Google: Admin, Ana e Beto. Os valores vêm de `.env.docker`, por cima do `.env`; nenhum e-mail real é enviado. O login de teste só existe com `next dev` **e** banco nesta máquina (`src/lib/auth/dev-login.ts`): não entra no build de produção nem funciona contra o Neon. `pnpm dev` continua usando o `.env` com Google.
+
 Primeiro admin: coloque seu e-mail em `ADMIN_BOOTSTRAP_EMAILS` e entre com Google em `/entrar` — a conta nasce `ADMIN` (hook de cadastro do Better Auth). Para promover uma conta que já existia: `pnpm db:seed`. O papel nunca é definido por formulário (BR-029).
 
 Scripts: `pnpm test` (Vitest), `pnpm test:e2e` (Playwright, após `pnpm build`), `pnpm typecheck`, `pnpm lint`, `pnpm build`. Operação, monitoramento e backup: [OPERACAO.md](OPERACAO.md).

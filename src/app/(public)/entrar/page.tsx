@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { DEV_USERS, devLoginEnabled } from "@/lib/auth/dev-login";
 import { GoogleSignIn } from "./google-button";
 
 export const metadata: Metadata = { title: "Entrar" };
@@ -13,7 +14,7 @@ export default function Entrar() {
         <p className="text-muted-foreground">Use a conta Google do e-mail aprovado. No primeiro acesso, o app pede o código que chegou por e-mail.</p>
       </div>
       <Suspense>
-        <GoogleSignIn />
+        <GoogleSignIn devUsers={devLoginEnabled() ? DEV_USERS.map(({ id, name }) => ({ id, name })) : undefined} />
       </Suspense>
       <p className="text-sm text-muted-foreground">
         Ainda não tem acesso?{" "}
