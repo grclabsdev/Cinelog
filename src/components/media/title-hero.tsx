@@ -18,7 +18,7 @@ export function TitleHero({
 }) {
   return (
     // As margens negativas anulam as do <main> (AppShell) e o espaço do botão Voltar.
-    <header className="relative isolate -mt-[calc(5rem+var(--safe-top))] -mr-[calc(1rem+var(--safe-right))] -ml-[calc(1rem+var(--safe-left))] flex min-h-[72svh] flex-col justify-end overflow-hidden md:-mt-[calc(5.5rem+var(--safe-top))] md:-mr-[calc(2rem+var(--safe-right))] md:-ml-8">
+    <header className="relative isolate -mt-[calc(4.25rem+var(--safe-top))] -mr-[calc(1rem+var(--safe-right))] -ml-[calc(1rem+var(--safe-left))] flex min-h-[72svh] flex-col justify-end overflow-hidden md:-mt-[calc(4.75rem+var(--safe-top))] md:-mr-[calc(2rem+var(--safe-right))] md:-ml-8">
       <div aria-hidden className="absolute inset-0 -z-10">
         {/* Sem imagem de fundo (ou antes de ela chegar), o próprio pôster desfocado preenche a cena. */}
         {posterPath && <TmdbImage kind="poster" src={posterPath} alt="" fill sizes="64px" className="scale-125 object-cover opacity-50 blur-2xl" />}
@@ -36,7 +36,7 @@ export function TitleHero({
             </div>
           </ExpandTarget>
           <div className="min-w-0 flex-1 space-y-2">
-            <h1 className="text-4xl font-extrabold text-shadow-lg/40">{title}</h1>
+            <h1 data-poster={posterPath ?? undefined} className="text-4xl font-extrabold text-shadow-lg/40">{title}</h1>
             {children}
           </div>
         </div>
