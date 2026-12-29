@@ -5,17 +5,17 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 
-// `tab`: entra na barra inferior do celular. Quatro abas; o resto entra pelo Início, pela Biblioteca e pelo avatar (Perfil).
+// `motion`: gesto do ícone ao ser selecionado (globals.css). `tab`: entra na barra inferior do celular. Quatro abas; o resto entra pelo Início, pela Biblioteca e pelo avatar (Perfil).
 const ITEMS = [
-  { href: "/app", label: "Início", icon: Home, exact: true, tab: true },
-  { href: "/app/buscar", label: "Buscar", icon: Search, tab: true },
-  { href: "/app/proximos-episodios", label: "Próximos", icon: ListVideo },
-  { href: "/app/biblioteca", label: "Biblioteca", icon: Library, tab: true },
-  { href: "/app/lista-desejos", label: "Quero ver", icon: Bookmark },
-  { href: "/app/recomendacoes", label: "Para você", icon: Sparkles },
-  { href: "/app/top-10", label: "Top 10", icon: Trophy },
-  { href: "/app/clube", label: "Clube", icon: Popcorn, tab: true },
-  { href: "/app/perfil", label: "Perfil", icon: User },
+  { href: "/app", label: "Início", motion: "nav-hop", icon: Home, exact: true, tab: true },
+  { href: "/app/buscar", label: "Buscar", motion: "nav-sweep", icon: Search, tab: true },
+  { href: "/app/proximos-episodios", label: "Próximos", motion: "nav-hop", icon: ListVideo },
+  { href: "/app/biblioteca", label: "Biblioteca", motion: "nav-lean", icon: Library, tab: true },
+  { href: "/app/lista-desejos", label: "Quero ver", motion: "nav-hop", icon: Bookmark },
+  { href: "/app/recomendacoes", label: "Para você", motion: "nav-sweep", icon: Sparkles },
+  { href: "/app/top-10", label: "Top 10", motion: "nav-hop", icon: Trophy },
+  { href: "/app/clube", label: "Clube", motion: "nav-shake", icon: Popcorn, tab: true },
+  { href: "/app/perfil", label: "Perfil", motion: "nav-hop", icon: User },
 ];
 const TABS = ITEMS.filter((i) => i.tab);
 
@@ -83,7 +83,7 @@ function SidebarView({ isActive, onReset, onTap }: ViewProps) {
       <Link href="/app" className="t-title mb-8 px-2 text-2xl">
         Cinelog
       </Link>
-      {ITEMS.map(({ href, label, icon: Icon, exact }) => (
+      {ITEMS.map(({ href, label, motion, icon: Icon, exact }) => (
         <NavItem
           key={href}
           href={href}
@@ -92,7 +92,7 @@ function SidebarView({ isActive, onReset, onTap }: ViewProps) {
           onTap={onTap}
           className="flex items-center gap-4 px-2 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-rating"
         >
-          <Icon aria-hidden className="size-4" />
+          <Icon aria-hidden data-nav-icon={motion} className="size-4" />
           {label}
         </NavItem>
       ))}
@@ -126,7 +126,7 @@ function BottomNavView({ isActive, onReset, onTap }: ViewProps) {
       aria-label="Principal"
       data-compact={compact || undefined}
       // Flutua sobre o conteúdo, com folga das bordas e do indicador de início do aparelho.
-      className="fixed right-[calc(1rem+var(--safe-right))] bottom-[max(0.75rem,calc(var(--safe-bottom)-0.5rem))] left-[calc(1rem+var(--safe-left))] z-40 mx-auto grid max-w-sm grid-cols-4 group/bar origin-bottom rounded-full border glass p-1 shadow-[0_8px_32px_rgb(0_0_0/0.5)] transition-transform duration-400 ease-spring focus-within:scale-100 data-compact:scale-[0.8] md:hidden"
+      className="fixed right-[calc(1rem+var(--safe-right))] bottom-[max(0.75rem,calc(var(--safe-bottom)-0.5rem))] left-[calc(1rem+var(--safe-left))] z-40 mx-auto grid max-w-sm grid-cols-4 group/bar origin-bottom rounded-full border glass p-1 shadow-[0_8px_32px_rgb(0_0_0/0.5)] transition-transform duration-400 ease-spring has-focus-visible:scale-100 data-compact:scale-[0.8] md:hidden"
     >
       {/* Marcador que desliza até a aba ativa: o estado não depende só de cor. */}
       <span
@@ -134,7 +134,7 @@ function BottomNavView({ isActive, onReset, onTap }: ViewProps) {
         className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/4)] rounded-full bg-rating/12 transition-[translate,opacity] duration-400 ease-spring"
         style={{ translate: `${Math.max(index, 0) * 100}%`, opacity: index < 0 ? 0 : 1 }}
       />
-      {TABS.map(({ href, label, icon: Icon, exact }) => (
+      {TABS.map(({ href, label, motion, icon: Icon, exact }) => (
         <NavItem
           key={href}
           href={href}
@@ -143,7 +143,7 @@ function BottomNavView({ isActive, onReset, onTap }: ViewProps) {
           onTap={onTap}
           className="relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-full text-xs font-medium tracking-wide text-muted-foreground transition-colors aria-[current=page]:text-rating"
         >
-          <Icon aria-hidden className="size-5 transition-transform duration-400 ease-spring group-data-compact/bar:translate-y-2.5 group-data-compact/bar:scale-125" />
+          <Icon aria-hidden data-nav-icon={motion} className="size-5 transition-[translate,scale] duration-400 ease-spring group-data-compact/bar:translate-y-2.5 group-data-compact/bar:scale-125" />
           <span className="transition-opacity duration-200 group-data-compact/bar:opacity-0">{label}</span>
         </NavItem>
       ))}

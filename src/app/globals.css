@@ -256,6 +256,59 @@
   letter-spacing: 0;
 }
 
+/* Ícone da navegação ao ser selecionado: preenche e faz um gesto curto, próprio do desenho. Usa `transform`; o encolher da barra usa `translate` e `scale`. */
+[aria-current="page"] > [data-nav-icon] {
+  fill: color-mix(in srgb, currentColor 22%, transparent);
+  animation: 480ms var(--ease-spring);
+}
+[aria-current="page"] > [data-nav-icon="nav-hop"] {
+  animation-name: nav-hop;
+}
+[aria-current="page"] > [data-nav-icon="nav-sweep"] {
+  animation-name: nav-sweep;
+}
+[aria-current="page"] > [data-nav-icon="nav-lean"] {
+  animation-name: nav-lean;
+}
+[aria-current="page"] > [data-nav-icon="nav-shake"] {
+  animation-name: nav-shake;
+}
+@keyframes nav-hop {
+  30% {
+    transform: translateY(-5px) scale(1.12);
+  }
+  60% {
+    transform: translateY(1px) scale(1.04, 0.94);
+  }
+}
+@keyframes nav-sweep {
+  30% {
+    transform: rotate(-18deg) scale(1.15);
+  }
+  65% {
+    transform: rotate(12deg) scale(1.08);
+  }
+}
+@keyframes nav-lean {
+  35% {
+    transform: skewX(-12deg) scale(1.1);
+  }
+  70% {
+    transform: skewX(6deg);
+  }
+}
+@keyframes nav-shake {
+  20% {
+    transform: rotate(-12deg) translateY(-3px) scale(1.12);
+  }
+  45% {
+    transform: rotate(10deg) translateY(-2px);
+  }
+  70% {
+    transform: rotate(-5deg);
+  }
+}
+
 /* Expansão entre páginas: o item tocado cresce até o destino enquanto o resto troca por baixo. */
 ::view-transition {
   pointer-events: none;
