@@ -1,16 +1,14 @@
 "use client";
 
-import { Copy, Share2, Trash2 } from "lucide-react";
+import { Share2, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 import { DismissButton } from "@/components/layout/dismiss-button";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { Input } from "@/components/ui/input";
 import { formatRating } from "@/lib/domain/rating";
-import { useAction } from "@/lib/use-action";
 import { createShareAction, revokeShareAction } from "./actions";
+import { useShareLink } from "./native-share";
 
 type Props = {
   resourceType: "MOVIE" | "TV" | "TOP_YEARLY";
@@ -30,27 +28,24 @@ export function ShareButton({ resourceType, resourceId, preview }: Props) {
   const [rating, setRating] = useState(false);
   const [review, setReview] = useState(false);
   const [expiry, setExpiry] = useState<(typeof EXPIRY)[number]["value"]>("7");
-  const [url, setUrl] = useState<string | null>(null);
-  const { status, run } = useAction();
+  const { status, share, link, reset } = useShareLink({ title: preview.title, text: `${preview.title} no CineLog`, onShared: () => setOpen(false) });
   const canReview = resourceType === "MOVIE" && !!preview.review;
   const r = (h: number | null | undefined) => (rating && h != null ? ` · ${formatRating(h)}★` : "");
 
   const create = () =>
-    run(async () => {
-      const res = await createShareAction({
+    share(() =>
+      createShareAction({
         resourceType,
         resourceId,
         includeRating: rating,
         includeReview: canReview && review,
         expiresInDays: expiry === "none" ? null : (Number(expiry) as 7 | 30),
-      });
-      if (res.ok) setUrl(`${location.origin}${res.path}`);
-      return res;
-    });
+      }),
+    );
 
   return (
     <>
-      <Button variant="outline" onClick={() => { setUrl(null); setOpen(true); }}>
+      <Button variant="outline" onClick={() => { reset(); setOpen(true); }}>
         <Share2 aria-hidden /> Compartilhar
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -60,21 +55,11 @@ export function ShareButton({ resourceType, resourceId, preview }: Props) {
             <DialogDescription>Qualquer pessoa com o link verá o que está na pré-visualização. Nada da sua conta é incluído.</DialogDescription>
           </DialogHeader>
 
-          {url ? (
-            <div className="space-y-4">
-              <p className="text-sm">Link criado. Ele só aparece agora; guarde ou envie em seguida.</p>
-              <div className="flex gap-2">
-                <Input readOnly value={url} aria-label="Link de compartilhamento" onFocus={(e) => e.currentTarget.select()} />
-                <Button
-                  variant="outline"
-                  aria-label="Copiar link"
-                  onClick={() => navigator.clipboard.writeText(url).then(() => toast.success("Link copiado"), () => toast.error("Não foi possível copiar"))}
-                >
-                  <Copy aria-hidden />
-                </Button>
-              </div>
+          {link ? (
+            <>
+              {link}
               <p className="text-xs text-muted-foreground">Você pode revogar o link a qualquer momento no Perfil.</p>
-            </div>
+            </>
           ) : (
             <div className="space-y-4">
               <fieldset className="space-y-2 text-sm">
@@ -115,7 +100,7 @@ export function ShareButton({ resourceType, resourceId, preview }: Props) {
                 )}
               </section>
               <DialogFooter>
-                <SubmitButton status={status} onClick={create}>Criar link</SubmitButton>
+                <SubmitButton status={status} message="Compartilhado" onClick={create}><Share2 aria-hidden /> Compartilhar</SubmitButton>
               </DialogFooter>
             </div>
           )}

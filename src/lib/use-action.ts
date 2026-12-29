@@ -26,7 +26,7 @@ export function useAction() {
   const router = useRouter();
   const run = (
     fn: () => Promise<ActionResult | void>,
-    { success, optimistic, hold, after, onError }: { success?: string; optimistic?: () => void; hold?: boolean; after?: () => void; onError?: () => void } = {},
+    { success, optimistic, hold, after, onError }: { success?: string; optimistic?: () => void; hold?: boolean | (() => boolean); after?: () => void; onError?: () => void } = {},
   ) => {
     const early = optimistic && success ? toast.success(success) : null;
     setDone(false);
@@ -39,7 +39,7 @@ export function useAction() {
       };
       const res = await fn().catch(async (e): Promise<ActionResult> => {
         if (isNextControlFlow(e)) {
-          if (hold) await celebrate();
+          if (hold === true) await celebrate();
           throw e;
         }
         return { ok: false, error: "Sem conexão com o servidor. Nada foi salvo; tente de novo." };
@@ -50,10 +50,11 @@ export function useAction() {
         onError?.();
         return;
       }
-      if (hold) await celebrate();
+      const held = typeof hold === "function" ? hold() : hold;
+      if (held) await celebrate();
       else if (success && !early) toast.success(success);
       after?.();
-      if (hold) await wait(200); // saída do diálogo
+      if (held) await wait(200); // saída do diálogo
       router.refresh();
     });
   };

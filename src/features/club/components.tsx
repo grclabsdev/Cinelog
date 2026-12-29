@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Ellipsis, Loader2, LogOut, Pencil, Plus, Search, UserPlus, Users } from "lucide-react";
+import { Check, Ellipsis, Loader2, LogOut, Pencil, Plus, Search, Share2, UserPlus, Users } from "lucide-react";
 import { useEffect, useOptimistic, useState } from "react";
 import { toast } from "sonner";
 import { DismissButton } from "@/components/layout/dismiss-button";
@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Textarea } from "@/components/ui/textarea";
+import { useShareLink } from "@/features/share/native-share";
 import { searchAction } from "@/features/library/actions";
 import { type ActionResult, useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
@@ -207,12 +208,11 @@ export function SuggestPicker({ groupId, onDone }: { groupId: string; onDone?: (
   );
 }
 
-export function InviteCreator({ groupId }: { groupId: string }) {
+export function InviteCreator({ groupId, groupName, onDone }: { groupId: string; groupName: string; onDone: () => void }) {
   const [expiry, setExpiry] = useState<"7" | "30" | "none">("7");
-  const [url, setUrl] = useState<string | null>(null);
-  const { status, run } = useAction();
+  const { status, share, link } = useShareLink({ title: `Convite: ${groupName}`, text: `Entre no grupo ${groupName}, no Clube do Filme do CineLog`, onShared: onDone });
   return (
-    <div className="space-y-2">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <label htmlFor="inv-exp">Validade</label>
         <select id="inv-exp" value={expiry} onChange={(e) => setExpiry(e.target.value as typeof expiry)} className="h-10 rounded-md border border-input bg-transparent px-2">
@@ -223,28 +223,19 @@ export function InviteCreator({ groupId }: { groupId: string }) {
         <SubmitButton
           size="sm"
           status={status}
+          message="Convite enviado"
           onClick={() =>
-            run(async () => {
+            share(async () => {
               const r = await createInviteAction(groupId, expiry === "none" ? null : (Number(expiry) as 7 | 30));
-              if (r.ok) setUrl(`${location.origin}${r.data}`);
-              return r;
+              return r.ok ? { ok: true, path: r.data! } : r;
             })
           }
         >
-          Gerar link de convite
+          <Share2 aria-hidden /> Enviar convite
         </SubmitButton>
       </div>
-      {url && (
-        <div className="space-y-1">
-          <div className="flex gap-2">
-            <Input readOnly value={url} aria-label="Link de convite" onFocus={(e) => e.currentTarget.select()} />
-            <Button variant="outline" aria-label="Copiar convite" onClick={() => navigator.clipboard.writeText(url).then(() => toast.success("Convite copiado"), () => toast.error("Não foi possível copiar"))}>
-              <Copy aria-hidden />
-            </Button>
-          </div>
-          <p className="text-xs text-muted-foreground">O link aparece só agora. Só quem já tem acesso ao CineLog consegue entrar pelo convite.</p>
-        </div>
-      )}
+      {link}
+      <p className="text-xs text-muted-foreground">Só quem já tem acesso ao CineLog consegue entrar pelo convite.</p>
     </div>
   );
 }
@@ -341,9 +332,9 @@ export function GroupMenu({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Chamar mais gente</DialogTitle>
-            <DialogDescription>Gere um link e mande para quem já usa o CineLog.</DialogDescription>
+            <DialogDescription>Mande o convite para quem já usa o CineLog.</DialogDescription>
           </DialogHeader>
-          <InviteCreator groupId={groupId} />
+          <InviteCreator groupId={groupId} groupName={initial.name} onDone={() => setOpen(null)} />
           {invites.length > 0 && (
             <details className="text-sm">
               <summary className="cursor-pointer text-muted-foreground">Convites ativos ({invites.length})</summary>
