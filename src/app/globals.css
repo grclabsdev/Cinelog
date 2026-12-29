@@ -70,6 +70,8 @@
       transform: translate(var(--from-x, 0), var(--from-y, 0)) scale(var(--from-sx, 1), var(--from-sy, 1));
     }
   }
+  /* Mola com amortecimento crítico: chega rápido e assenta sem passar do ponto. */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);

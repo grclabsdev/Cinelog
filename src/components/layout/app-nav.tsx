@@ -90,19 +90,26 @@ function SidebarView({ isActive, onReset }: ViewProps) {
 }
 
 function BottomNavView({ isActive, onReset }: ViewProps) {
+  const index = TABS.findIndex((t) => isActive(t.href, t.exact));
   return (
     <nav
       aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t glass pr-(--safe-right) pb-(--safe-bottom) pl-(--safe-left) md:hidden"
+      // Flutua sobre o conteúdo, com folga das bordas e do indicador de início do aparelho.
+      className="fixed right-[calc(1rem+var(--safe-right))] bottom-[max(0.75rem,calc(var(--safe-bottom)-0.5rem))] left-[calc(1rem+var(--safe-left))] z-40 mx-auto grid max-w-sm grid-cols-4 rounded-full border glass p-1 shadow-[0_8px_32px_rgb(0_0_0/0.5)] md:hidden"
     >
+      {/* Marcador que desliza até a aba ativa: o estado não depende só de cor. */}
+      <span
+        aria-hidden
+        className="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/4)] rounded-full bg-rating/12 transition-[translate,opacity] duration-400 ease-spring"
+        style={{ translate: `${Math.max(index, 0) * 100}%`, opacity: index < 0 ? 0 : 1 }}
+      />
       {TABS.map(({ href, label, icon: Icon, exact }) => (
         <NavItem
           key={href}
           href={href}
           active={isActive(href, exact)}
           onReset={onReset}
-          // Traço acima da aba ativa, além da cor: o estado não depende só de cor.
-          className="relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium tracking-wide text-muted-foreground transition-colors before:absolute before:inset-x-6 before:top-0 before:h-0.5 before:bg-transparent aria-[current=page]:text-foreground aria-[current=page]:before:bg-foreground"
+          className="relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-full text-xs font-medium tracking-wide text-muted-foreground transition-colors"
         >
           <Icon aria-hidden className="size-5" />
           {label}
