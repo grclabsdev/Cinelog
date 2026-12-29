@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { auth } from "@/lib/auth/auth";
 import { normalizeEmail } from "@/lib/domain/access-code";
+import { accessDenial } from "@/lib/domain/access-denial";
 import { prisma } from "@/server/db";
 
 export type CurrentUser = { id: string; email: string; name: string; image: string | null; role: string };
@@ -34,7 +35,7 @@ export const requireActiveAccess = cache(async (): Promise<CurrentUser> => {
   if (req?.status === "ACTIVATED") return user;
   // Código vencido com sessão ainda válida: a tela de ativação explica que é preciso pedir outro.
   if (req?.status === "APPROVED" || req?.status === "EXPIRED") redirect("/ativar");
-  redirect("/entrar?erro=acesso");
+  redirect(`/acesso?error=${accessDenial(req?.status)}`);
 });
 
 export async function requireAdmin(): Promise<CurrentUser> {

@@ -58,7 +58,7 @@ Validadas em `src/lib/env/server.ts` na primeira requisição; o erro lista os n
 
 ```
 src/
-  app/(public)        landing, solicitar-acesso, entrar, ativar, creditos (estáticas)
+  app/(public)        landing, solicitar-acesso, entrar, acesso, ativar, creditos (estáticas)
   app/(app)/app       área do usuário (shell estático + conteúdo em streaming)
   app/admin           painel administrativo
   app/sw.ts           service worker (Serwist), servido em /serwist/sw.js
@@ -94,7 +94,7 @@ Sementes = até 6 títulos do próprio usuário com nota ≥ 4,0 (filmes) ou mé
 
 1. Visitante pede acesso em `/solicitar-acesso` → `AccessRequest PENDING`. Pode ativar push; um cookie assinado e httpOnly liga a inscrição à solicitação que esse navegador acabou de abrir. Se o e-mail já tinha solicitação, a resposta é igual e o push não é vinculado (não revela estado).
 2. Admin aprova em `/admin/solicitacoes`, escolhe canais (e-mail/push). O código aparece **uma vez** no diálogo para envio manual; no banco fica só o HMAC.
-3. Pessoa entra com Google → `/ativar` → código → configuração inicial em `/app/configurar`. O resgate é um `UPDATE … WHERE consumedAt IS NULL` dentro de transação: dois resgates simultâneos não consomem o mesmo código.
+3. Antes da aprovação, entrar com Google leva a `/acesso`, que explica se o pedido está em análise, o código venceu ou a conta não tem acesso. Depois dela, leva a `/ativar` → código → configuração inicial em `/app/configurar`. O resgate é um `UPDATE … WHERE consumedAt IS NULL` dentro de transação: dois resgates simultâneos não consomem o mesmo código.
 4. Revogar invalida códigos e apaga todas as sessões do usuário.
 
 Decisão: “reenviar” um código = **gerar um novo** (o anterior é invalidado), porque o código em claro não é guardado.

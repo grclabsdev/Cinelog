@@ -210,7 +210,7 @@ export function SuggestPicker({ groupId, onDone }: { groupId: string; onDone?: (
 
 export function InviteCreator({ groupId, groupName, onDone }: { groupId: string; groupName: string; onDone: () => void }) {
   const [expiry, setExpiry] = useState<"7" | "30" | "none">("7");
-  const { status, share, link } = useShareLink({ title: `Convite: ${groupName}`, text: `Entre no grupo ${groupName}, no Clube do Filme do CineLog`, onShared: onDone });
+  const { status, share, link, marker } = useShareLink({ title: `Convite: ${groupName}`, text: `Entre no grupo ${groupName}, no Clube do Filme do CineLog`, onShared: onDone });
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -223,7 +223,6 @@ export function InviteCreator({ groupId, groupName, onDone }: { groupId: string;
         <SubmitButton
           size="sm"
           status={status}
-          message="Convite enviado"
           onClick={() =>
             share(async () => {
               const r = await createInviteAction(groupId, expiry === "none" ? null : (Number(expiry) as 7 | 30));
@@ -234,6 +233,7 @@ export function InviteCreator({ groupId, groupName, onDone }: { groupId: string;
           <Share2 aria-hidden /> Enviar convite
         </SubmitButton>
       </div>
+      {marker}
       {link}
       <p className="text-xs text-muted-foreground">Só quem já tem acesso ao CineLog consegue entrar pelo convite.</p>
     </div>

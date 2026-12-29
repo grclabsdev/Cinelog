@@ -15,6 +15,18 @@ test("solicitação valida o e-mail no cliente", async ({ page }) => {
   await expect(page.getByRole("alert").filter({ hasText: "e-mail" })).toBeVisible();
 });
 
+test("login sem acesso explica a situação em vez de mostrar o código do erro", async ({ page }) => {
+  for (const [error, title] of [
+    ["access_pending", "Seu pedido está em análise"],
+    ["access_expired", "Seu código venceu"],
+    ["access_not_granted", "Esta conta ainda não tem acesso"],
+    ["access_denied", "Não foi possível entrar"],
+  ]) {
+    await page.goto(`/acesso?error=${error}`);
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  }
+});
+
 test("áreas privadas exigem login", async ({ page }) => {
   for (const path of ["/app", "/app/biblioteca", "/admin"]) {
     await page.goto(path);
@@ -45,7 +57,7 @@ test("404 em português", async ({ page }) => {
 });
 
 test("sem rolagem horizontal nas páginas públicas", async ({ page }) => {
-  for (const path of ["/", "/solicitar-acesso", "/entrar", "/creditos"]) {
+  for (const path of ["/", "/solicitar-acesso", "/entrar", "/acesso?error=access_pending", "/creditos"]) {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);

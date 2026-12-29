@@ -2,6 +2,8 @@
 export function parentPath(path: string, home: string) {
   if (path.startsWith("/app/clube/")) return "/app/clube";
   if (path.startsWith("/admin/")) return "/admin";
+  const series = path.match(/^(\/app\/titulo\/tv\/\d+)\/\d+\/\d+$/); // episódio sobe para a série
+  if (series) return series[1];
   return home;
 }
 

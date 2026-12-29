@@ -3,6 +3,7 @@
 import { BellRing } from "lucide-react";
 import { useState, useSyncExternalStore, useTransition } from "react";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { untilLeaving } from "@/lib/leaving";
 import { savePushSubscriptionAction } from "@/features/access/actions";
 
 const VAPID = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -32,27 +33,27 @@ export function PushOptIn({ variant }: { variant: "prelogin" | "user" }) {
   const [consent, setConsent] = useState(false);
   const [pending, start] = useTransition();
 
-  const enable = () =>
-    start(async () => {
-      try {
-        const permission = await Notification.requestPermission();
-        if (permission !== "granted") return setState("denied");
-        const reg = await navigator.serviceWorker.ready;
-        const sub =
-          (await reg.pushManager.getSubscription()) ??
-          (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToBytes(VAPID!) }));
-        const json = sub.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } };
-        const res = await savePushSubscriptionAction({
-          endpoint: json.endpoint,
-          keys: json.keys,
-          consentCodeInNotification: variant === "prelogin" && consent,
-          userAgent: navigator.userAgent.slice(0, 300),
-        });
-        setState(res.ok ? "done" : "error");
-      } catch {
-        setState("error");
-      }
-    });
+  const subscribe = async () => {
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") return setState("denied");
+      const reg = await navigator.serviceWorker.ready;
+      const sub =
+        (await reg.pushManager.getSubscription()) ??
+        (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToBytes(VAPID!) }));
+      const json = sub.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } };
+      const res = await savePushSubscriptionAction({
+        endpoint: json.endpoint,
+        keys: json.keys,
+        consentCodeInNotification: variant === "prelogin" && consent,
+        userAgent: navigator.userAgent.slice(0, 300),
+      });
+      setState(res.ok ? "done" : "error");
+    } catch {
+      setState("error");
+    }
+  };
+  const enable = () => start(() => untilLeaving(subscribe()));
 
   if (state === "checking") return null;
   if (state === "unsupported")

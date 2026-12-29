@@ -19,14 +19,14 @@ const toDateInput = (iso: string | null | undefined) => (iso ? new Date(iso).toL
 // Meio-dia local: a data escolhida não "vira" o dia ao converter para UTC.
 const fromDateInput = (d: string) => new Date(`${d}T12:00:00`).toISOString();
 
-type SavedRecord = { watchedAt: string | null; ratingHalfSteps: number | null; review: string | null };
+export type SavedRecord = { watchedAt: string | null; ratingHalfSteps: number | null; review: string | null };
 type RecordInput = { watchedAt: string; rating: number | null; review: string | null };
 
 const toInput = (r: SavedRecord | null) => ({ watchedAt: r?.watchedAt, rating: r?.ratingHalfSteps != null ? r.ratingHalfSteps / 2 : null, review: r?.review ?? null });
-const toSaved = (v: RecordInput): SavedRecord => ({ watchedAt: v.watchedAt, ratingHalfSteps: v.rating === null ? null : v.rating * 2, review: v.review });
+export const toSaved = (v: RecordInput): SavedRecord => ({ watchedAt: v.watchedAt, ratingHalfSteps: v.rating === null ? null : v.rating * 2, review: v.review });
 
 /** Abre e fecha o registro. O diálogo fecha ao salvar, sem esperar o servidor; se falhar, reabre com o que a pessoa escreveu. */
-function useRecordDialog(record: SavedRecord | null) {
+export function useRecordDialog(record: SavedRecord | null) {
   const [state, setState] = useState<"closed" | "open" | "closing">("closed");
   const [draft, setDraft] = useState<RecordInput | null>(null);
   return {
@@ -52,7 +52,7 @@ function useRecordDialog(record: SavedRecord | null) {
 }
 
 /** Formulário de registro (filme ou episódio): data, nota e comentário privado. */
-function RecordDialog({
+export function RecordDialog({
   open,
   onOpenChange,
   onClosed,
@@ -130,19 +130,22 @@ function ConfirmRemove({ label, onConfirm }: { label: string; onConfirm: () => v
   );
 }
 
-export function WatchlistButton({ kind, tmdbId, active }: { kind: "movie" | "tv"; tmdbId: number; active: boolean }) {
+export function WatchlistButton({ kind, tmdbId, active, iconOnly = false }: { kind: "movie" | "tv"; tmdbId: number; active: boolean; iconOnly?: boolean }) {
   const { pending, run } = useAction();
   const [on, setOn] = useOptimistic(active);
+  const label = on ? "Na lista de desejos" : "Quero assistir";
   return (
     <Button
       variant="outline"
+      size={iconOnly ? "icon" : "default"}
+      aria-label={iconOnly ? label : undefined}
       aria-pressed={on}
       // Sem spinner nem `disabled`: o botão já mostra o novo estado; cliques durante o envio são só ignorados.
       onClick={() => !pending && run(() => actions.watchlistAction({ kind, tmdbId, on: !on }), { optimistic: () => setOn(!on) })}
       className={cn(on && "border-watchlist bg-watchlist/10 text-watchlist hover:bg-watchlist/20")}
     >
       {on ? <BookmarkCheck aria-hidden /> : <Bookmark aria-hidden />}
-      {on ? "Na lista de desejos" : "Quero assistir"}
+      {!iconOnly && label}
     </Button>
   );
 }
@@ -250,14 +253,11 @@ export function SeriesActions({
   };
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        {hasMore && (
-          <Button variant="outline" onClick={() => !pending && setConfirmAll(true)}>
-            <ListChecks aria-hidden /> Já vi a série toda
-          </Button>
-        )}
-        {!tracking && <WatchlistButton kind="tv" tmdbId={tmdbId} active={status === "WANT_TO_WATCH"} />}
-      </div>
+      {hasMore && (
+        <Button variant="outline" onClick={() => !pending && setConfirmAll(true)}>
+          <ListChecks aria-hidden /> Já vi a série toda
+        </Button>
+      )}
       {tracking && (
         <div role="group" aria-label="Status da série" className="flex flex-wrap items-center gap-2">
           {SERIES_STATUS.map((s) => {

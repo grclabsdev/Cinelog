@@ -12,7 +12,7 @@ export type NextEpisode<E extends EpisodeRef> =
 export const episodeKey = (e: { seasonNumber: number; episodeNumber: number }) =>
   `${e.seasonNumber}x${e.episodeNumber}`;
 
-function isReleased(e: EpisodeRef, now: Date) {
+export function isReleased(e: Pick<EpisodeRef, "airDate">, now = new Date()) {
   return e.airDate !== null && new Date(`${e.airDate}T00:00:00Z`).getTime() <= now.getTime();
 }
 

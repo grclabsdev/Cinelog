@@ -28,7 +28,7 @@ export function ShareButton({ resourceType, resourceId, preview }: Props) {
   const [rating, setRating] = useState(false);
   const [review, setReview] = useState(false);
   const [expiry, setExpiry] = useState<(typeof EXPIRY)[number]["value"]>("7");
-  const { status, share, link, reset } = useShareLink({ title: preview.title, text: `${preview.title} no CineLog`, onShared: () => setOpen(false) });
+  const { status, share, link, marker, reset } = useShareLink({ title: preview.title, text: `${preview.title} no CineLog`, onShared: () => setOpen(false) });
   const canReview = resourceType === "MOVIE" && !!preview.review;
   const r = (h: number | null | undefined) => (rating && h != null ? ` · ${formatRating(h)}★` : "");
 
@@ -55,6 +55,7 @@ export function ShareButton({ resourceType, resourceId, preview }: Props) {
             <DialogDescription>Qualquer pessoa com o link verá o que está na pré-visualização. Nada da sua conta é incluído.</DialogDescription>
           </DialogHeader>
 
+          {marker}
           {link ? (
             <>
               {link}
@@ -100,7 +101,7 @@ export function ShareButton({ resourceType, resourceId, preview }: Props) {
                 )}
               </section>
               <DialogFooter>
-                <SubmitButton status={status} message="Compartilhado" onClick={create}><Share2 aria-hidden /> Compartilhar</SubmitButton>
+                <SubmitButton status={status} onClick={create}><Share2 aria-hidden /> Compartilhar</SubmitButton>
               </DialogFooter>
             </div>
           )}
