@@ -52,7 +52,9 @@ export default async function ProximosEpisodios() {
               {next?.kind === "available" && (
                 <>
                   <p className="text-sm">
-                    <span className="t-num">{epCode(next.episode.seasonNumber, next.episode.episodeNumber)}</span> {next.episode.name}
+                    <Link prefetch href={`/app/titulo/tv/${media.tmdbId}/${next.episode.seasonNumber}/${next.episode.episodeNumber}`} className="underline-offset-4 hover:underline">
+                      <span className="t-num">{epCode(next.episode.seasonNumber, next.episode.episodeNumber)}</span> {next.episode.name}
+                    </Link>
                     {next.episode.airDate && <span className="t-num text-xs text-muted-foreground"> · {airDate(next.episode.airDate)}</span>}
                   </p>
                   <EpisodeControls

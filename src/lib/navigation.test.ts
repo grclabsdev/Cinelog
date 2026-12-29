@@ -7,6 +7,8 @@ describe("parentPath", () => {
     expect(parentPath("/app/clube/convite/tok", "/app")).toBe("/app/clube");
     expect(parentPath("/app/clube", "/app")).toBe("/app");
     expect(parentPath("/app/titulo/movie/1", "/app")).toBe("/app");
+    expect(parentPath("/app/titulo/tv/1396/1/3", "/app")).toBe("/app/titulo/tv/1396");
+    expect(parentPath("/app/titulo/tv/1396", "/app")).toBe("/app");
     expect(parentPath("/admin/usuarios", "/app")).toBe("/admin");
     expect(parentPath("/admin", "/app")).toBe("/app");
     expect(parentPath("/entrar", "/")).toBe("/");

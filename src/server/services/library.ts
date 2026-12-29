@@ -56,6 +56,10 @@ export async function getPersonalState(userId: string, kind: MediaKind, tmdbId: 
   return { media, entry, watches };
 }
 
+export function getEpisodeWatch(userId: string, tvId: number, seasonNumber: number, episodeNumber: number) {
+  return prisma.episodeWatch.findFirst({ where: { userId, episode: { seasonNumber, episodeNumber, series: { mediaType: "TV", tmdbId: tvId } } } });
+}
+
 export async function saveMovieRecord(
   userId: string,
   tmdbId: number,
