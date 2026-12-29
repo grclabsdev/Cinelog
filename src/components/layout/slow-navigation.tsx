@@ -35,6 +35,7 @@ function Waiting() {
       document.removeEventListener("click", onClick);
       clearTimeout(show);
       clearTimeout(hide);
+      setFrom(null); // chegou: sem isto o esqueleto reapareceria ao voltar para a página de origem
     };
   }, [path]);
   if (from !== path) return null; // já chegou
