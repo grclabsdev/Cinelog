@@ -57,7 +57,8 @@ export function authorizedPersonal(
 
 // ───────── Retrospectiva anual (PRD §13.4) ─────────
 
-type Watched = Rated & { genres: string[] };
+/** `minutes`: duração do filme ou do episódio; null quando o catálogo não informa. */
+type Watched = Rated & { genres: string[]; minutes: number | null };
 
 /** Números do ano no fuso do perfil. Média = todas as notas dadas no ano (filmes e episódios). */
 export function yearReview(input: { movies: Watched[]; episodes: Watched[]; completedSeriesAt: Date[] }, year: number, timeZone: string) {
@@ -70,11 +71,15 @@ export function yearReview(input: { movies: Watched[]; episodes: Watched[]; comp
   for (const t of new Map([...movies, ...episodes].map((t) => [t.key, t])).values())
     for (const g of t.genres) genreCount.set(g, (genreCount.get(g) ?? 0) + 1);
   const topGenre = [...genreCount].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR"))[0]?.[0] ?? null;
+  const minutes = [...movies, ...episodes].map((t) => t.minutes);
   return {
     moviesWatched: movies.length,
+    seriesWatched: [...new Set(episodes.map((e) => e.key))],
+    minutesWatched: minutes.reduce<number>((a, b) => a + (b ?? 0), 0),
+    withoutDuration: minutes.filter((m) => m === null).length,
     episodesWatched: episodes.length,
     seriesCompleted: input.completedSeriesAt.filter(inYear).length,
-    topTitle: rankYear(input.movies, input.episodes, year, timeZone)[0] ?? null,
+    topSeries: rankYear([], input.episodes, year, timeZone)[0] ?? null,
     topGenre,
     averageRating: ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length / 2 : null,
   };

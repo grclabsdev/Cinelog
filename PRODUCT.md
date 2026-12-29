@@ -30,7 +30,7 @@ Installed as a PWA on the phone (bottom navigation, push notifications where sup
 
 - Stack is fixed by the PRD and implemented: Next.js 16 App Router (Cache Components), Prisma 7 + Neon, Better Auth (Google only), shadcn/ui on Base UI, Tailwind 4, Serwist, Resend, Vercel.
 - Ratings go from 0 to 5 in half steps. A series rating is the average of its rated episodes. The TMDB rating and the personal rating are always shown separately.
-- Terminology (pt-BR): Biblioteca, Lista de desejos / Quero ver, Próximos episódios, Para você, Top 10 (da vida, do ano), Clube do Filme, rodada, sugestão, votação, Perfil.
+- Terminology (pt-BR): Biblioteca, Lista de desejos / Quero ver, Próximos episódios, Para você, Top 10 (do ano), Clube do Filme, rodada, sugestão, votação, Perfil.
 - TMDB attribution is required (Créditos page).
 - Out of scope (PRD §1.5): social features, password login, monetization.
 

@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  cacheLife: {
+    // Telas logadas ("use cache: private"): 1 h na memória do navegador, nunca no servidor. Toda ação que grava revalida antes disso.
+    app: { stale: 3600, revalidate: 900, expire: 86_400 },
+  },
   images: {
     remotePatterns: [{ protocol: "https", hostname: "image.tmdb.org", pathname: "/t/p/**" }],
   },

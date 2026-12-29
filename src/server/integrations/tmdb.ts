@@ -205,6 +205,8 @@ export type TmdbEpisode = {
   stillPath: string | null;
   voteAverage: number;
   voteCount: number;
+  /** Minutos. */
+  runtime: number | null;
 };
 
 export async function getSeason(tvId: number, seasonNumber: number): Promise<{ id: number; name: string; airDate: string | null; episodes: TmdbEpisode[] }> {
@@ -215,7 +217,7 @@ export async function getSeason(tvId: number, seasonNumber: number): Promise<{ i
     id: number;
     name: string;
     air_date: string | null;
-    episodes: { id: number; season_number: number; episode_number: number; name: string; overview: string; air_date: string | null; still_path: string | null; vote_average: number; vote_count: number }[];
+    episodes: { id: number; season_number: number; episode_number: number; name: string; overview: string; air_date: string | null; still_path: string | null; vote_average: number; vote_count: number; runtime?: number | null }[];
   }>(`/tv/${tvId}/season/${seasonNumber}`);
   return {
     id: s.id,
@@ -231,6 +233,7 @@ export async function getSeason(tvId: number, seasonNumber: number): Promise<{ i
       stillPath: e.still_path,
       voteAverage: e.vote_average,
       voteCount: e.vote_count,
+      runtime: e.runtime ?? null,
     })),
   };
 }

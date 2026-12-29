@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -44,6 +45,7 @@ export async function savePushSubscriptionAction(input: z.infer<typeof pushSubsc
     create: { endpoint, p256dh: keys.p256dh, auth: keys.auth, consentCodeInNotification, userAgent, ...owner },
     update: { p256dh: keys.p256dh, auth: keys.auth, consentCodeInNotification, userAgent, revokedAt: null, ...owner },
   });
+  if (user) revalidatePath("/app/perfil");
   return { ok: true };
 }
 

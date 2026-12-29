@@ -2,7 +2,7 @@
 
 import { BellRing } from "lucide-react";
 import { useState, useSyncExternalStore, useTransition } from "react";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { savePushSubscriptionAction } from "@/features/access/actions";
 
 const VAPID = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -79,9 +79,9 @@ export function PushOptIn({ variant }: { variant: "prelogin" | "user" }) {
           </label>
         </>
       )}
-      <Button onClick={enable} loading={pending} disabled={pending} variant="outline" className="w-full sm:w-auto">
+      <SubmitButton onClick={enable} status={pending ? "pending" : undefined} variant="outline" className="w-full sm:w-auto">
         <BellRing aria-hidden /> {variant === "prelogin" ? "Ativar notificações para receber meu código" : "Ativar notificações neste dispositivo"}
-      </Button>
+      </SubmitButton>
       {state === "error" && <p role="alert" className="text-sm text-danger">Não foi possível ativar agora. Tente de novo mais tarde.</p>}
     </div>
   );

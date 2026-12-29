@@ -1,7 +1,6 @@
 "use client";
 
 import { LogOut, Trash2 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useOptimistic, useState } from "react";
 import { DismissButton } from "@/components/layout/dismiss-button";
 import { Button } from "@/components/ui/button";
@@ -41,9 +40,9 @@ export function RemoveDeviceButton({ id }: { id: string }) {
 }
 
 export function SignOutButton() {
-  const router = useRouter();
+  // Navegação completa: descarta da memória as telas desta conta antes que outra pessoa entre.
   return (
-    <Button variant="outline" onClick={async () => { await authClient.signOut(); router.replace("/"); }}>
+    <Button variant="outline" onClick={async () => { await authClient.signOut(); location.replace("/"); }}>
       <LogOut aria-hidden /> Sair
     </Button>
   );

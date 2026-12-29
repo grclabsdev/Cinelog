@@ -32,5 +32,6 @@ export async function savePreferencesAction(input: z.input<typeof schema>): Prom
 export async function skipOnboardingAction() {
   const user = await requireActiveAccess();
   await skipOnboarding(user.id);
+  revalidatePath("/app");
   redirect("/app");
 }

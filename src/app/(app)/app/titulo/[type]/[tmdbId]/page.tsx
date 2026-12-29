@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { ExternalLink } from "lucide-react";
 import { TmdbImage } from "@/components/media/tmdb-image";
 import { notFound } from "next/navigation";
@@ -23,6 +24,8 @@ const epCode = (s: number, e: number) => `T${s}E${String(e).padStart(2, "0")}`;
 const fmtDate = (d: string | null) => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString("pt-BR") : null);
 
 export default async function TitlePage({ params }: PageProps<"/app/titulo/[type]/[tmdbId]">) {
+  "use cache: private";
+  cacheLife("app");
   const { type, tmdbId: rawId } = await params;
   const tmdbId = Number(rawId);
   if ((type !== "movie" && type !== "tv") || !Number.isInteger(tmdbId) || tmdbId <= 0) notFound();

@@ -36,6 +36,7 @@ export async function createGroupAction(input: { name: string; description: stri
   const d = groupData.safeParse(input);
   if (!d.success) return { ok: false, error: d.error.issues[0].message };
   const groupId = await club.createGroup(user.id, d.data);
+  revalidatePath("/app/clube");
   redirect(`/app/clube/${groupId}`);
 }
 
@@ -66,6 +67,7 @@ export async function acceptInviteAction(token: string): Promise<Result> {
     if (e instanceof UserError) return { ok: false, error: e.message };
     throw e;
   }
+  revalidatePath("/app/clube");
   redirect(`/app/clube/${groupId}`);
 }
 

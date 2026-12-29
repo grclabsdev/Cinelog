@@ -59,7 +59,6 @@ function RecordDialog({
   title,
   initial,
   onSave,
-  pending,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -67,7 +66,6 @@ function RecordDialog({
   title: string;
   initial: { watchedAt?: string | null; rating: number | null; review: string | null };
   onSave: (v: RecordInput) => void;
-  pending: boolean;
 }) {
   const [date, setDate] = useState(toDateInput(initial.watchedAt));
   const [rating, setRating] = useState<number | null>(initial.rating);
@@ -97,7 +95,7 @@ function RecordDialog({
             <Textarea id="review" maxLength={5000} rows={4} value={review} onChange={(e) => setReview(e.target.value)} />
           </div>
           <DialogFooter>
-            <Button type="submit" size="lg" disabled={pending} className="w-full bg-watched text-background hover:bg-watched/85 sm:w-auto">
+            <Button type="submit" size="lg" className="w-full bg-watched text-background hover:bg-watched/85 sm:w-auto">
               <Check aria-hidden /> Salvar registro
             </Button>
           </DialogFooter>
@@ -107,7 +105,7 @@ function RecordDialog({
   );
 }
 
-function ConfirmRemove({ label, onConfirm, pending }: { label: string; onConfirm: () => void; pending: boolean }) {
+function ConfirmRemove({ label, onConfirm }: { label: string; onConfirm: () => void }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -122,7 +120,7 @@ function ConfirmRemove({ label, onConfirm, pending }: { label: string; onConfirm
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button className="bg-danger text-background hover:bg-danger/85" disabled={pending} onClick={() => { onConfirm(); setOpen(false); }}>
+            <Button className="bg-danger text-background hover:bg-danger/85" onClick={() => { onConfirm(); setOpen(false); }}>
               Remover
             </Button>
           </DialogFooter>
@@ -139,8 +137,7 @@ export function WatchlistButton({ kind, tmdbId, active }: { kind: "movie" | "tv"
     <Button
       variant="outline"
       aria-pressed={on}
-      aria-busy={pending}
-      // Sem `disabled`: o botão já mostra o novo estado; cliques durante o envio são só ignorados.
+      // Sem spinner nem `disabled`: o botão já mostra o novo estado; cliques durante o envio são só ignorados.
       onClick={() => !pending && run(() => actions.watchlistAction({ kind, tmdbId, on: !on }), { optimistic: () => setOn(!on) })}
       className={cn(on && "border-watchlist bg-watchlist/10 text-watchlist hover:bg-watchlist/20")}
     >
@@ -170,7 +167,6 @@ export function MovieActions({
       <div className="flex flex-wrap gap-2">
         <Button
           aria-pressed={watched}
-          aria-busy={pending}
           onClick={() => !pending && dialog.show()}
           variant="outline"
           aria-label={watched ? "Assistido. Editar registro" : undefined}
@@ -184,7 +180,6 @@ export function MovieActions({
         {watched && (
           <ConfirmRemove
             label={`O registro, a nota e o comentário de “${title}” serão apagados.`}
-            pending={pending}
             onConfirm={() => run(() => actions.removeRecordAction({ kind: "movie", tmdbId }), { success: "Registro removido", optimistic: () => setShown(null) })}
           />
         )}
@@ -192,7 +187,6 @@ export function MovieActions({
           <RecordDialog
             {...dialog.props}
             title={title}
-            pending={pending}
             onSave={(v) => {
               dialog.submit(v);
               run(() => actions.saveMovieAction({ tmdbId, ...v }), { success: "Registro salvo", optimistic: () => setShown(toSaved(v)), after: dialog.saved, onError: dialog.failed });
@@ -239,12 +233,10 @@ export function SeriesActions({
   const [status, setStatus] = useOptimistic(saved);
   const [hasMore, setHasMore] = useOptimistic(!!lastReleased);
   const [confirmAll, setConfirmAll] = useState(false);
-  const [last, setLast] = useState<string | null>(null); // só o botão tocado mostra o spinner
   const tracking = status !== null && status !== "WANT_TO_WATCH";
   const markAll = () => {
     setConfirmAll(false);
     if (!lastReleased) return;
-    setLast("all");
     run(async () => {
       const r = await actions.markUpToAction({ tvId: tmdbId, ...lastReleased });
       if (r.ok) toast.success(r.count === 1 ? "1 episódio marcado" : `${r.count} episódios marcados`);
@@ -260,7 +252,7 @@ export function SeriesActions({
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
         {hasMore && (
-          <Button variant="outline" aria-busy={pending && last === "all"} onClick={() => !pending && setConfirmAll(true)}>
+          <Button variant="outline" onClick={() => !pending && setConfirmAll(true)}>
             <ListChecks aria-hidden /> Já vi a série toda
           </Button>
         )}
@@ -276,9 +268,8 @@ export function SeriesActions({
                 variant="ghost"
                 size="sm"
                 aria-pressed={on}
-                aria-busy={pending && last === s.value}
                 // Tocar de novo desfaz: a série volta a "Assistindo".
-                onClick={() => !pending && (setLast(s.value), run(() => actions.seriesStatusAction({ tmdbId, status: on ? "WATCHING" : s.value }), { optimistic: () => setStatus(on ? "WATCHING" : s.value) }))}
+                onClick={() => !pending && run(() => actions.seriesStatusAction({ tmdbId, status: on ? "WATCHING" : s.value }), { optimistic: () => setStatus(on ? "WATCHING" : s.value) })}
                 className={cn(on && "bg-elevated text-foreground")}
               >
                 {on && <Check aria-hidden />} {s.label}
@@ -287,7 +278,6 @@ export function SeriesActions({
           })}
           <ConfirmRemove
             label={`A série “${title}” e todos os episódios registrados (com notas e comentários) serão removidos da sua biblioteca.`}
-            pending={pending}
             onConfirm={() => run(() => actions.removeRecordAction({ kind: "tv", tmdbId }), { success: "Série removida", optimistic: () => setStatus(null) })}
           />
         </div>
@@ -355,7 +345,6 @@ export function EpisodeControls({
           size="sm"
           variant="outline"
           aria-pressed={watched}
-          aria-busy={pending}
           aria-label={watched ? `${label}: visto. Desmarcar` : `Marcar ${label} como visto`}
           onClick={toggle}
           className={cn(watched && "border-watched bg-watched text-background hover:bg-watched/85 hover:text-background")}
@@ -385,7 +374,6 @@ export function EpisodeControls({
           <RecordDialog
             {...dialog.props}
             title={label}
-            pending={pending}
             onSave={(v) => {
               dialog.submit(v);
               run(() => actions.saveEpisodeAction({ ...ref, ...v }), { success: "Episódio salvo", optimistic: () => setShown(toSaved(v)), after: dialog.saved, onError: dialog.failed });

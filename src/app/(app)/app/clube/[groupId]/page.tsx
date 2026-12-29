@@ -1,7 +1,9 @@
 import { Check } from "lucide-react";
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import { EmptyState } from "@/components/layout/page-header";
+import { RefreshOnVisit } from "@/components/layout/refresh-on-visit";
 import { ExpandLink, ExpandTarget } from "@/components/media/expand";
 import { Poster } from "@/components/media/poster";
 import { PersonalRating } from "@/components/rating/stars";
@@ -21,6 +23,8 @@ const fmt = (d: Date | null) => d?.toLocaleDateString("pt-BR") ?? "";
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export default async function Grupo({ params }: PageProps<"/app/clube/[groupId]">) {
+  "use cache: private";
+  cacheLife("app");
   const { groupId } = await params;
   const user = await requireActiveAccess();
   const v = await getGroupView(user.id, groupId).catch((e) => {
@@ -33,6 +37,7 @@ export default async function Grupo({ params }: PageProps<"/app/clube/[groupId]"
 
   return (
     <div className="mx-auto max-w-2xl space-y-10">
+      <RefreshOnVisit />
       <ExpandTarget>
         <header className="space-y-4">
           <div className="flex items-start justify-between gap-4">

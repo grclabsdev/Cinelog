@@ -124,7 +124,7 @@ O sistema recusa de propósito quatro caras: rede social (sem feed, curtidas ou 
 Paleta de sala de cinema: um preto quente, um marfim de papel e quatro cores que só aparecem quando carregam significado.
 
 ### Primary
-- **Cédula dourada** (#F2C230): só para a nota. Aparece no preenchimento da cédula, no valor em mono, no ranking do Top 10, na seleção de texto e no cursor de digitação.
+- **Cédula dourada** (#F2C230): nota e aba ativa da navegação. Aparece no preenchimento da cédula, no valor em mono, no ranking do Top 10, na seleção de texto e no cursor de digitação.
 
 ### Secondary
 - **Visto verde** (#2BD46A): assistido. Usado no botão Assisti, no carimbo VISTO/VENDO, no rótulo Continuar e na barra de progresso.
@@ -166,7 +166,7 @@ Grid de 8pt: espaços entre blocos em múltiplos de 8 (8, 16, 24, 32, 40), com m
 
 Coluna única de leitura com no máximo 672px (`max-w-2xl`) nas listas e 1024px no detalhe do título. As margens laterais são 16px no celular e 32px a partir de 768px, sempre somadas à área segura (`--safe-top`, `--safe-right`, `--safe-bottom`, `--safe-left`; `px-safe` nas páginas públicas e no admin).
 
-No celular há uma barra inferior fixa de 64px com 4 abas (Início, Buscar, Biblioteca, Clube). A partir de 768px ela dá lugar a uma barra lateral de 224px com todos os destinos. Todas as páginas, menos as raízes, têm o botão Voltar no topo.
+No celular há uma barra inferior flutuante, em forma de pílula e solta das bordas, com 4 abas (Início, Buscar, Biblioteca, Clube). A partir de 768px ela dá lugar a uma barra lateral de 224px com todos os destinos. Todas as páginas, menos as raízes, têm o botão Voltar no topo (36px à vista, 48px de toque).
 
 ## Elevation & Depth
 Vidro em três camadas, sobre uma luz quente e fraca no fundo:
@@ -174,18 +174,21 @@ Vidro em três camadas, sobre uma luz quente e fraca no fundo:
 - **glass:** barras fixas e o botão Voltar. Desfoque de 20px.
 - **glass-raised:** diálogos, menus e avisos. Desfoque de 32px e a única sombra larga do sistema.
 
-Com `prefers-reduced-transparency`, as camadas ficam opacas. As listas continuam separadas por fios, sem vidro.
+Com `prefers-reduced-transparency` ou `prefers-contrast: more`, as camadas ficam opacas; no contraste alto, as bordas também ficam mais claras. As listas continuam separadas por fios, sem vidro.
 
 ## Motion
 - **Pulso:** todo botão afunda ao toque e pulsa ao clique (320ms).
 - **Expansão:** o pôster ou cartão tocado cresce até a página de destino (420ms), e o diálogo cresce do botão que o abriu (320ms).
 - **Borracha:** no topo, puxar estica o conteúdo com resistência; ao soltar, ele volta com mola (480ms).
-- **Otimismo:** o estado muda no toque. Se o servidor falhar, volta e um alerta explica.
+- **Deslize:** trocar de aba leva a página para o lado da aba tocada; as barras ficam paradas. Voltar traz a página pela esquerda.
+- **Barra:** encolhe ao rolar para baixo e volta ao rolar para cima. O ícone selecionado preenche e faz um gesto curto, próprio do desenho.
+- **Envio que precisa esperar:** o botão recolhe até um círculo com o ícone de carregamento, fica verde com um check e a mensagem, e só então o diálogo fecha (`SubmitButton`).
+- **Otimismo:** o estado muda no toque, sem spinner. Se o servidor falhar, volta e um alerta explica.
 - **Reset:** tocar na aba atual zera a página.
 - Com `prefers-reduced-motion`, tudo acontece sem animação.
 
 ## Shapes
-Cantos quase retos. O carimbo usa 2px, o pôster 3.6px com anel interno de 1px, a casa da cédula 4px e botões e campos 6px. O único elemento redondo é o avatar. A folha inferior do diálogo tem 4.8px só nos cantos de cima. Badges são etiquetas retangulares em caixa-alta, não pílulas.
+Cantos quase retos. O carimbo usa 2px, o pôster 3.6px com anel interno de 1px, a casa da cédula 4px e botões e campos 6px. Redondos são só o avatar, a barra inferior, o botão Voltar e o botão durante o envio. Os cartões da retrospectiva usam 16px. A folha inferior do diálogo tem 4.8px só nos cantos de cima. Badges são etiquetas retangulares em caixa-alta, não pílulas.
 
 ## Components
 
@@ -204,7 +207,7 @@ Cantos quase retos. O carimbo usa 2px, o pôster 3.6px com anel interno de 1px, 
 - **Contornado:** borda marfim a 30% que vai a 60% no hover.
 - **Fantasma:** para ações secundárias, como Até aqui e Avaliar.
 - **Medidas:** 48px de altura em telas de toque e 6px de raio. O foco mostra um anel azul de 3px a 50%.
-- **Durante o envio:** o botão fica `aria-busy` e ignora cliques sem se desabilitar, porque a mudança otimista já aparece na tela.
+- **Durante o envio:** o botão otimista não muda, porque o novo estado já aparece na tela. O que espera o servidor usa `SubmitButton`, fica `aria-busy` e ignora novos cliques.
 
 ### Inputs
 A busca tem 48px de altura, ícone de lupa e texto de 16px, e o campo Ano fica em mono. Os campos usam borda de fio, raio de 6px e cursor dourado.
@@ -216,7 +219,7 @@ A busca tem 48px de altura, ícone de lupa e texto de 16px, e o campo Ano fica e
 Ocupa 72% da altura, de ponta a ponta, por baixo da barra de status. A arte some num degradê até a sala, e o pôster, o título e os metadados ficam no pé. Sem arte, o pôster desfocado preenche a cena.
 
 ### Navigation
-Barra inferior com 4 abas. A aba ativa tem marfim no texto e no ícone e um traço de 2px acima, então o estado não depende só de cor. Os filtros são abas de índice com sublinhado de 2px no item ativo e rolagem horizontal no celular.
+Barra inferior com 4 abas. A aba ativa fica amarela sobre uma pílula que desliza até ela, com o ícone preenchido, então o estado não depende só de cor. Ao rolar, o topo mostra o pôster e o título da página sobre desfoque. Os filtros são abas de índice com sublinhado de 2px no item ativo e rolagem horizontal no celular.
 
 ## Do's and Don'ts
 

@@ -387,7 +387,7 @@ model UserNotInterested {
 // ───────────── Rankings (PRD §13, §19.7) ─────────────
 
 enum TopListType {
-  LIFETIME
+  LIFETIME // recurso retirado do app; as listas salvas ficam só para a exportação
   YEARLY
 }
 
@@ -545,7 +545,7 @@ enum ShareResourceType {
   MOVIE
   TV
   EPISODE
-  TOP_LIFETIME
+  TOP_LIFETIME // retirado: links antigos não abrem mais
   TOP_YEARLY
 }
 

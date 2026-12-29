@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { EmptyState, PageHeader } from "@/components/layout/page-header";
+import { RefreshOnVisit } from "@/components/layout/refresh-on-visit";
 import { ExpandLink, ExpandTarget } from "@/components/media/expand";
 import { Avatars } from "@/features/club/avatars";
 import { CreateGroupButton } from "@/features/club/components";
@@ -15,10 +17,13 @@ const ROUND: Record<string, { label: string }> = {
 };
 
 export default async function Clube() {
+  "use cache: private";
+  cacheLife("app");
   const user = await requireActiveAccess();
   const groups = await listMyGroups(user.id);
   return (
     <div className="mx-auto max-w-2xl">
+      <RefreshOnVisit />
       <PageHeader title="Clube do Filme" description="Escolham juntos, por votação, o próximo filme ou série da turma.">
         {groups.length > 0 && <CreateGroupButton variant="outline" />}
       </PageHeader>

@@ -8,7 +8,13 @@ export function SwUpdatePrompt() {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
     let reloading = false;
+    // Na primeira visita o SW só assume a página (clientsClaim): não é versão nova, e recarregar jogaria fora o que já foi pré-carregado.
+    let controlled = !!navigator.serviceWorker.controller;
     const onControllerChange = () => {
+      if (!controlled) {
+        controlled = true;
+        return;
+      }
       if (reloading) return;
       reloading = true;
       window.location.reload();

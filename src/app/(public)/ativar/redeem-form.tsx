@@ -3,8 +3,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Label } from "@/components/ui/label";
 import { redeemCodeAction } from "@/features/access/actions";
 import { redeemSchema } from "@/features/access/schemas";
@@ -43,9 +43,9 @@ export function RedeemForm() {
           <p id="code-hint" className="text-sm text-muted-foreground">Letras e números, sem diferença entre maiúsculas e minúsculas. Hífen e espaço são ignorados.</p>
         )}
       </div>
-      <Button type="submit" size="lg" className="h-12 w-full" disabled={form.formState.isSubmitting}>
-        {form.formState.isSubmitting ? "Verificando…" : "Ativar acesso"}
-      </Button>
+      <div className="flex justify-center">
+        <SubmitButton type="submit" size="lg" className="h-12 w-full" status={form.formState.isSubmitting ? "pending" : undefined}>Ativar acesso</SubmitButton>
+      </div>
     </form>
   );
 }

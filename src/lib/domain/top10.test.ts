@@ -76,7 +76,20 @@ describe("compartilhamento", () => {
 });
 
 describe("yearReview", () => {
-  const w = (key: string, h: number | null, iso: string, genres: string[] = []) => ({ key, title: key, ratingHalfSteps: h, watchedAt: d(iso), genres });
+  const w = (key: string, h: number | null, iso: string, genres: string[] = [], minutes: number | null = 60) => ({ key, title: key, ratingHalfSteps: h, watchedAt: d(iso), genres, minutes });
+  it("conta séries distintas e soma as horas, separando o que não tem duração", () => {
+    const r = yearReview(
+      {
+        movies: [w("m1", 10, "2025-03-01T12:00:00Z", [], 120), w("m2", 10, "2024-03-01T12:00:00Z", [], 500)],
+        episodes: [w("s1", 6, "2025-05-01T12:00:00Z", [], 45), w("s1", 8, "2025-05-02T12:00:00Z", [], 50), w("s2", 9, "2025-05-02T12:00:00Z", [], null), w("s3", 10, "2024-05-02T12:00:00Z")],
+        completedSeriesAt: [],
+      },
+      2025,
+      SP,
+    );
+    expect(r).toMatchObject({ seriesWatched: ["s1", "s2"], minutesWatched: 215, withoutDuration: 1 });
+    expect(r.topSeries?.key).toBe("s2"); // a melhor série, mesmo com um filme de nota maior
+  });
   it("conta só o ano local e calcula média, gênero e destaque", () => {
     const r = yearReview(
       {
@@ -88,9 +101,9 @@ describe("yearReview", () => {
       SP,
     );
     expect(r).toMatchObject({ moviesWatched: 2, episodesWatched: 2, seriesCompleted: 1, topGenre: "Comédia", averageRating: 10 / 3 });
-    expect(r.topTitle?.key).toBe("m1");
+    expect(r.topSeries?.key).toBe("s1");
   });
   it("ano vazio", () => {
-    expect(yearReview({ movies: [], episodes: [], completedSeriesAt: [] }, 2025, SP)).toMatchObject({ topTitle: null, topGenre: null, averageRating: null });
+    expect(yearReview({ movies: [], episodes: [], completedSeriesAt: [] }, 2025, SP)).toMatchObject({ topSeries: null, seriesWatched: [], minutesWatched: 0, topGenre: null, averageRating: null });
   });
 });

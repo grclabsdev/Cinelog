@@ -1,6 +1,5 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
-import { Loader2Icon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
@@ -44,22 +43,14 @@ function Button({
   className,
   variant = "default",
   size = "default",
-  loading = false,
-  children,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants> & { loading?: boolean }) {
-  // `loading` (ou aria-busy) troca o ícone por um spinner: quem tocou vê que a ação está em andamento.
-  const busy = loading || props["aria-busy"] === true || props["aria-busy"] === "true"
+}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
   return (
     <ButtonPrimitive
       data-slot="button"
-      aria-busy={busy || undefined}
-      className={cn(buttonVariants({ variant, size, className }), busy && "cursor-progress [&>svg:not([data-spinner])]:hidden")}
+      className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    >
-      {busy && <Loader2Icon data-spinner aria-hidden className="animate-spin" />}
-      {children}
-    </ButtonPrimitive>
+    />
   )
 }
 
