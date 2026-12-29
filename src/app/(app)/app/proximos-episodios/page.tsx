@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { EmptyState, PageHeader } from "@/components/layout/page-header";
 import { Ficha, FichaList } from "@/components/media/ficha";
@@ -13,6 +14,8 @@ const epCode = (s: number, e: number) => `T${s}E${String(e).padStart(2, "0")}`;
 const airDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("pt-BR");
 
 export default async function ProximosEpisodios() {
+  "use cache: private";
+  cacheLife("app");
   const user = await requireActiveAccess();
   const list = await nextEpisodes(user.id);
 

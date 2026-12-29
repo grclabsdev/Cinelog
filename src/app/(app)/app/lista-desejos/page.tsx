@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { FilterLinks } from "@/components/layout/filter-links";
 import { EmptyState, PageHeader } from "@/components/layout/page-header";
@@ -11,6 +12,8 @@ import { prisma } from "@/server/db";
 export const metadata: Metadata = { title: "Lista de desejos" };
 
 export default async function ListaDesejos({ searchParams }: PageProps<"/app/lista-desejos">) {
+  "use cache: private";
+  cacheLife("app");
   const user = await requireActiveAccess();
   const sp = await searchParams;
   const tipo = sp.tipo === "filme" || sp.tipo === "serie" ? sp.tipo : "todos";

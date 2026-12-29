@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
 import { PushOptIn } from "@/components/pwa/push-opt-in";
@@ -20,6 +21,8 @@ function deviceName(ua: string | null) {
 }
 
 export default async function Perfil() {
+  "use cache: private";
+  cacheLife("app");
   const user = await requireActiveAccess();
   const [devices, shares] = await Promise.all([
     prisma.pushSubscription.findMany({ where: { userId: user.id, revokedAt: null }, orderBy: { createdAt: "desc" } }),

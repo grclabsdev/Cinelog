@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { FilterLinks } from "@/components/layout/filter-links";
 import { EmptyState, PageHeader } from "@/components/layout/page-header";
@@ -33,6 +34,8 @@ type Row = {
 const num = (v: string | string[] | undefined) => (typeof v === "string" && /^\d+$/.test(v) ? Number(v) : undefined);
 
 export default async function Recomendacoes({ searchParams }: PageProps<"/app/recomendacoes">) {
+  "use cache: private";
+  cacheLife("app");
   const user = await requireActiveAccess();
   const sp = await searchParams;
   const filter: RecFilter = {

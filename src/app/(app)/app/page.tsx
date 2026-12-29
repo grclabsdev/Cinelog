@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -22,6 +23,8 @@ const fmtDate = (d: Date) => d.toLocaleDateString("pt-BR", { day: "2-digit", mon
 const epCode = (s: number, e: number) => `T${s}E${String(e).padStart(2, "0")}`;
 
 export default async function Inicio() {
+  "use cache: private";
+  cacheLife("app");
   const user = await requireActiveAccess();
   const diaryWhere = { userId: user.id, status: { not: "WANT_TO_WATCH" as const } };
   const [total, recent, pref] = await Promise.all([

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { EmptyState, PageHeader } from "@/components/layout/page-header";
 import { FilterLinks } from "@/components/layout/filter-links";
@@ -26,6 +27,8 @@ const FILTERS: Record<string, { label: string; type?: "MOVIE" | "TV"; status?: U
 const STATUS: Record<string, string> = { WATCHED: "Assistido", WATCHING: "Assistindo", PAUSED: "Pausada", COMPLETED: "Concluída", DROPPED: "Abandonada" };
 
 export default async function Biblioteca({ searchParams }: PageProps<"/app/biblioteca">) {
+  "use cache: private";
+  cacheLife("app");
   const user = await requireActiveAccess();
   const sp = await searchParams;
   const key = typeof sp.tipo === "string" && sp.tipo in FILTERS ? sp.tipo : "todos";

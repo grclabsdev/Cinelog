@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { FilterLinks } from "@/components/layout/filter-links";
 import { EmptyState, PageHeader } from "@/components/layout/page-header";
 import { Ficha, FichaList } from "@/components/media/ficha";
@@ -15,6 +16,8 @@ export const metadata: Metadata = { title: "Top 10" };
 const href = (m: { mediaType: string; tmdbId: number }) => `/app/titulo/${m.mediaType === "MOVIE" ? "movie" : "tv"}/${m.tmdbId}`;
 
 export default async function Top10({ searchParams }: PageProps<"/app/top-10">) {
+  "use cache: private";
+  cacheLife("app");
   const user = await requireActiveAccess();
   const sp = await searchParams;
   const tab = sp.aba === "ano" ? "ano" : "vida";
