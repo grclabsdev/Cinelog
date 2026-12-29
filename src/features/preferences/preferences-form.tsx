@@ -4,6 +4,7 @@ import { Check, X } from "lucide-react";
 import Image from "next/image";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Label } from "@/components/ui/label";
 import { logoLoader } from "@/lib/tmdb-image";
 import { useAction } from "@/lib/use-action";
@@ -35,7 +36,7 @@ export function PreferencesForm({
   const [genrePref, setGenrePref] = useState(new Map(initial.genres.map((g) => [g.genreId, g.type])));
   const [timezone, setTimezone] = useState(initial.timezone);
   const [showAll, setShowAll] = useState(false);
-  const { pending, run } = useAction();
+  const { pending, status, run } = useAction();
   const [skipping, startSkip] = useTransition();
 
   // Plataformas já escolhidas aparecem mesmo fora do destaque.
@@ -68,8 +69,8 @@ export function PreferencesForm({
         timezone,
         finishOnboarding: onboarding,
       }),
-      // No onboarding o sucesso é a ida para o Início; fora dele o aviso sai na hora.
-      onboarding ? {} : { success: "Preferências salvas", optimistic: () => {} },
+      // No onboarding o sucesso leva ao Início; fora dele o aviso sai na hora.
+      onboarding ? { hold: true } : { success: "Preferências salvas", optimistic: () => {} },
     );
 
   return (
@@ -191,16 +192,16 @@ export function PreferencesForm({
       {/* No onboarding a lista é longa: as ações ficam presas acima da barra inferior, sempre ao alcance. */}
       <div
         className={cn(
-          "flex flex-wrap gap-2",
+          "flex flex-wrap items-center justify-center gap-2 sm:justify-start",
           onboarding &&
             "sticky bottom-[calc(5.5rem+var(--safe-bottom))] z-30 -mx-2 rounded-2xl border glass p-2 max-sm:[&>*]:flex-1 md:bottom-4",
         )}
       >
-        <Button type="submit" loading={onboarding && pending} disabled={(onboarding && pending) || skipping}>{onboarding ? "Concluir configuração" : "Salvar preferências"}</Button>
-        {onboarding && (
-          <Button type="button" variant="ghost" loading={skipping} disabled={pending || skipping} onClick={() => startSkip(() => skipOnboardingAction())}>
+        <SubmitButton type="submit" status={onboarding ? status : undefined} message="Tudo pronto" disabled={skipping}>{onboarding ? "Concluir configuração" : "Salvar preferências"}</SubmitButton>
+        {onboarding && !status && (
+          <SubmitButton variant="ghost" status={skipping ? "pending" : undefined} onClick={() => startSkip(() => skipOnboardingAction())}>
             Pular por agora
-          </Button>
+          </SubmitButton>
         )}
       </div>
     </form>

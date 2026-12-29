@@ -7,8 +7,9 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { PushOptIn } from "@/components/pwa/push-opt-in";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Label } from "@/components/ui/label";
 import { requestAccessAction } from "@/features/access/actions";
 import { accessRequestSchema } from "@/features/access/schemas";
@@ -70,9 +71,9 @@ export function RequestAccessForm() {
           <p id="email-hint" className="text-sm text-muted-foreground">Use o mesmo e-mail da conta Google com que você vai entrar.</p>
         )}
       </div>
-      <Button type="submit" size="lg" className="h-12 w-full" disabled={form.formState.isSubmitting}>
-        {form.formState.isSubmitting ? "Enviando…" : "Solicitar acesso"}
-      </Button>
+      <div className="flex justify-center">
+        <SubmitButton type="submit" size="lg" className="h-12 w-full" status={form.formState.isSubmitting ? "pending" : undefined}>Solicitar acesso</SubmitButton>
+      </div>
     </form>
   );
 }

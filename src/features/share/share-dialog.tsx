@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { DismissButton } from "@/components/layout/dismiss-button";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Input } from "@/components/ui/input";
 import { formatRating } from "@/lib/domain/rating";
 import { useAction } from "@/lib/use-action";
@@ -30,7 +31,7 @@ export function ShareButton({ resourceType, resourceId, preview }: Props) {
   const [review, setReview] = useState(false);
   const [expiry, setExpiry] = useState<(typeof EXPIRY)[number]["value"]>("7");
   const [url, setUrl] = useState<string | null>(null);
-  const { pending, run } = useAction();
+  const { status, run } = useAction();
   const canReview = resourceType === "MOVIE" && !!preview.review;
   const r = (h: number | null | undefined) => (rating && h != null ? ` · ${formatRating(h)}★` : "");
 
@@ -114,7 +115,7 @@ export function ShareButton({ resourceType, resourceId, preview }: Props) {
                 )}
               </section>
               <DialogFooter>
-                <Button loading={pending} disabled={pending} onClick={create}>Criar link</Button>
+                <SubmitButton status={status} onClick={create}>Criar link</SubmitButton>
               </DialogFooter>
             </div>
           )}

@@ -24,7 +24,9 @@ export default async function Convite({ params }: PageProps<"/app/clube/convite/
       <h1 className="text-2xl font-bold">{group.name}</h1>
       {group.description && <p className="text-muted-foreground">{group.description}</p>}
       <p className="text-xs text-muted-foreground">No grupo, os participantes veem seu nome, suas sugestões e, depois que você registrar que assistiu ao escolhido, sua nota para ele.</p>
-      <ActionButton action={acceptInviteAction.bind(null, token)}>Entrar no grupo</ActionButton>
+      <div className="flex justify-center gap-4">
+        <ActionButton action={acceptInviteAction.bind(null, token)} success="Você entrou no grupo">Entrar no grupo</ActionButton>
+      </div>
     </div>
   );
 }

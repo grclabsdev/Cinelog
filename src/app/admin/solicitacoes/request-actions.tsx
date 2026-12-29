@@ -5,13 +5,14 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { useAction } from "@/lib/use-action";
 import { approveAction, rejectAction, revokeAction } from "@/features/admin/actions";
 
 type Status = "PENDING" | "APPROVED" | "ACTIVATED" | "EXPIRED" | "REJECTED" | "REVOKED";
 
 export function RequestActions({ id, email, status, hasPush }: { id: string; email: string; status: Status; hasPush: boolean }) {
-  const { pending, run } = useAction();
+  const { pending, status: sending, run } = useAction();
   const [approveOpen, setApproveOpen] = useState(false);
   const [confirm, setConfirm] = useState<"reject" | "revoke" | null>(null);
   const [channels, setChannels] = useState({ email: true, push: hasPush });
@@ -66,8 +67,8 @@ export function RequestActions({ id, email, status, hasPush }: { id: string; ema
             {issued ? (
               <Button onClick={() => setApproveOpen(false)}>Concluir</Button>
             ) : (
-              <Button
-                disabled={pending}
+              <SubmitButton
+                status={sending}
                 onClick={() =>
                   run(async () => {
                     const r = await approveAction({ requestId: id, ...channels });
@@ -76,8 +77,8 @@ export function RequestActions({ id, email, status, hasPush }: { id: string; ema
                   })
                 }
               >
-                {pending ? "Gerando…" : "Confirmar e gerar código"}
-              </Button>
+                Confirmar e gerar código
+              </SubmitButton>
             )}
           </DialogFooter>
         </DialogContent>

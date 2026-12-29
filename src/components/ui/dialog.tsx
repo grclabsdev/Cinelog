@@ -117,6 +117,8 @@ function DialogFooter({
       data-slot="dialog-footer"
       className={cn(
         "-mx-4 -mb-[max(1rem,var(--safe-bottom))] flex flex-col-reverse gap-2 border-t border-foreground/10 bg-foreground/5 p-4 pb-[max(1rem,var(--safe-bottom))] sm:-mb-4 sm:flex-row sm:justify-end sm:rounded-b-xl sm:pb-4",
+        // Enviando, o Cancelar se apaga; no sucesso, a mensagem ocupa o lugar dele.
+        "*:transition-opacity has-data-[status=pending]:*:not-data-status:pointer-events-none has-data-[status=pending]:*:not-data-status:opacity-0 has-data-[status=done]:*:data-[slot=button]:not-data-status:hidden *:data-submit-message:min-h-10 max-sm:*:data-submit-message:-order-1 sm:*:data-submit-message:-order-1",
         className
       )}
       {...props}

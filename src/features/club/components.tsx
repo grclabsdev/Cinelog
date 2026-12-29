@@ -11,6 +11,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Textarea } from "@/components/ui/textarea";
 import { searchAction } from "@/features/library/actions";
 import { type ActionResult, useAction } from "@/lib/use-action";
@@ -25,17 +26,16 @@ export function ActionButton({
   children,
   ...props
 }: { action: () => Promise<ActionResult>; success?: string; confirm?: string } & Omit<React.ComponentProps<typeof Button>, "action" | "onClick">) {
-  const { pending, run } = useAction();
+  const { status, run } = useAction();
   const [open, setOpen] = useState(false);
-  const go = () => {
-    setOpen(false);
-    run(action, { success });
-  };
+  const go = () => run(action, { hold: true, after: () => setOpen(false) });
   return (
     <>
-      <Button {...props} loading={pending} disabled={pending || props.disabled} onClick={() => (confirm ? setOpen(true) : go())}>
-        {children}
-      </Button>
+      {confirm ? (
+        <Button {...props} onClick={() => setOpen(true)}>{children}</Button>
+      ) : (
+        <SubmitButton {...props} status={status} message={success} onClick={go}>{children}</SubmitButton>
+      )}
       {confirm && (
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogContent>
@@ -45,7 +45,7 @@ export function ActionButton({
             </DialogHeader>
             <DialogFooter>
               <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-              <Button onClick={go}>Confirmar</Button>
+              <SubmitButton status={status} message={success} onClick={go}>Confirmar</SubmitButton>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -117,13 +117,13 @@ export function PickWatchedButton({ groupId, pickId, watched: saved }: { groupId
 export function GroupForm({ groupId, initial, onDone }: { groupId?: string; initial?: { name: string; description: string | null }; onDone?: () => void }) {
   const [name, setName] = useState(initial?.name ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
-  const { pending, run } = useAction();
+  const { status, run } = useAction();
   return (
     <form
       className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
-        run(() => (groupId ? updateGroupAction(groupId, { name, description }) : createGroupAction({ name, description })), { success: groupId ? "Grupo atualizado" : undefined, after: onDone });
+        if (!status) run(() => (groupId ? updateGroupAction(groupId, { name, description }) : createGroupAction({ name, description })), { hold: true, after: onDone });
       }}
     >
       <div className="space-y-2">
@@ -134,7 +134,9 @@ export function GroupForm({ groupId, initial, onDone }: { groupId?: string; init
         <Label htmlFor="g-desc">Descrição (opcional)</Label>
         <Textarea id="g-desc" maxLength={300} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
       </div>
-      <Button type="submit" loading={pending} disabled={pending}>{groupId ? "Salvar" : "Criar grupo"}</Button>
+      <div className="flex gap-4">
+        <SubmitButton type="submit" status={status} message={groupId ? "Grupo atualizado" : "Grupo criado"}>{groupId ? "Salvar" : "Criar grupo"}</SubmitButton>
+      </div>
     </form>
   );
 }
@@ -208,7 +210,7 @@ export function SuggestPicker({ groupId, onDone }: { groupId: string; onDone?: (
 export function InviteCreator({ groupId }: { groupId: string }) {
   const [expiry, setExpiry] = useState<"7" | "30" | "none">("7");
   const [url, setUrl] = useState<string | null>(null);
-  const { pending, run } = useAction();
+  const { status, run } = useAction();
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -218,10 +220,9 @@ export function InviteCreator({ groupId }: { groupId: string }) {
           <option value="30">30 dias</option>
           <option value="none">Sem prazo</option>
         </select>
-        <Button
+        <SubmitButton
           size="sm"
-          loading={pending}
-          disabled={pending}
+          status={status}
           onClick={() =>
             run(async () => {
               const r = await createInviteAction(groupId, expiry === "none" ? null : (Number(expiry) as 7 | 30));
@@ -231,7 +232,7 @@ export function InviteCreator({ groupId }: { groupId: string }) {
           }
         >
           Gerar link de convite
-        </Button>
+        </SubmitButton>
       </div>
       {url && (
         <div className="space-y-1">
@@ -307,7 +308,7 @@ export function GroupMenu({
   initial: { name: string; description: string | null };
 }) {
   const [open, setOpen] = useState<null | "invite" | "members" | "edit" | "leave">(null);
-  const { pending, run } = useAction();
+  const { status, run } = useAction();
   const close = (o: boolean) => !o && setOpen(null);
   return (
     <div className="flex items-center gap-1">
@@ -404,9 +405,9 @@ export function GroupMenu({
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(null)}>Ficar</Button>
-            <Button className="bg-danger text-background hover:bg-danger/85" loading={pending} disabled={pending} onClick={() => run(() => leaveGroupAction(groupId))}>
+            <SubmitButton status={status} message="Você saiu do grupo" className="bg-danger text-background hover:bg-danger/85" onClick={() => run(() => leaveGroupAction(groupId), { hold: true })}>
               Sair
-            </Button>
+            </SubmitButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>
