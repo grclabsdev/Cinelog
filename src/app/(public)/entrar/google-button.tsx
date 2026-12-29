@@ -9,7 +9,8 @@ const ERRORS: Record<string, string> = {
   acesso: "Esta conta Google não tem acesso liberado agora. Se você já pediu, aguarde a aprovação (ou peça um código novo, se o seu venceu). Se ainda não pediu, solicite acesso.",
 };
 
-export function GoogleSignIn() {
+/** Com `devUsers` (só no ambiente local), os botões de contas de teste ocupam o lugar do Google. */
+export function GoogleSignIn({ devUsers }: { devUsers?: { id: string; name: string }[] }) {
   const params = useSearchParams();
   const [loading, setLoading] = useState(false);
   const errorKey = params.get("erro") ?? (params.get("error") ? "acesso" : null);
@@ -18,12 +19,39 @@ export function GoogleSignIn() {
   const callbackURL = next && /^\/app\/clube\/convite\/[\w-]{20,100}$/.test(next) ? next : "/app";
   const error = errorKey ? (ERRORS[errorKey] ?? ERRORS.acesso) : null;
 
+  const alert = error && <p role="alert" className="rounded-lg border border-danger/30 bg-danger/10 p-4 text-sm">{error}</p>;
+
+  if (devUsers) {
+    return (
+      <div className="space-y-4">
+        {alert}
+        <p className="text-sm text-muted-foreground">Ambiente de teste: entre sem Google.</p>
+        {devUsers.map((u) => (
+          <Button
+            key={u.id}
+            size="lg"
+            variant="outline"
+            className="h-12 w-full"
+            disabled={loading}
+            onClick={async () => {
+              setLoading(true);
+              const { error: failed } = await authClient.$fetch("/dev/sign-in", { method: "POST", body: { user: u.id } });
+              window.location.assign(failed ? "/entrar?erro=acesso" : callbackURL);
+            }}
+          >
+            Entrar como {u.name}
+          </Button>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
-      {error && <p role="alert" className="rounded-lg border border-danger/30 bg-danger/10 p-3 text-sm">{error}</p>}
+      {alert}
       <Button
         size="lg"
-        className="h-11 w-full"
+        className="h-12 w-full"
         disabled={loading}
         onClick={async () => {
           setLoading(true);

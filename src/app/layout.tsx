@@ -1,6 +1,7 @@
 import { SerwistProvider } from "@serwist/turbopack/react";
 import type { Metadata, Viewport } from "next";
 import { Archivo, Geist, Geist_Mono } from "next/font/google";
+import { PressPulse } from "@/components/layout/press-pulse";
 import { DevSwCleanup } from "@/components/pwa/dev-sw-cleanup";
 import { SwUpdatePrompt } from "@/components/pwa/sw-update-prompt";
 import { Toaster } from "@/components/ui/sonner";
@@ -32,15 +33,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <a href="#conteudo" className="sr-only z-50 rounded-md bg-foreground px-3 py-2 text-background focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
+        <a href="#conteudo" className="sr-only z-50 rounded-md bg-foreground px-4 py-2 text-background focus:not-sr-only focus:fixed focus:top-[calc(0.5rem+var(--safe-top))] focus:left-[calc(0.5rem+var(--safe-left))]">
           Pular para o conteúdo
         </a>
         {/* cacheOnNavigation desligado: páginas autenticadas nunca entram no cache (PRD §3.5). Sem SW em dev. */}
         <SerwistProvider swUrl="/serwist/sw.js" reloadOnOnline={false} cacheOnNavigation={false} disable={isDev}>
           {isDev && <DevSwCleanup />}
           {children}
+          <PressPulse />
           <SwUpdatePrompt />
-          <Toaster position="top-center" richColors />
+          <Toaster position="top-center" richColors offset={{ top: "calc(1.5rem + var(--safe-top))" }} mobileOffset={{ top: "calc(1rem + var(--safe-top))" }} />
         </SerwistProvider>
       </body>
     </html>

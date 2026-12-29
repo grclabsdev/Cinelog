@@ -19,13 +19,13 @@ export function Avatars({ names, max = 5, className }: { names: string[]; max?: 
         <span
           key={i}
           aria-hidden
-          className="-ml-2 flex size-8 items-center justify-center rounded-full border-2 border-background bg-elevated text-[11px] font-semibold first:ml-0"
+          className="-ml-2 flex size-8 items-center justify-center rounded-full border-2 border-background bg-elevated text-xs font-semibold first:ml-0"
         >
           {initials(n)}
         </span>
       ))}
       {rest > 0 && (
-        <span aria-hidden className="-ml-2 flex size-8 items-center justify-center rounded-full border-2 border-background bg-surface text-[11px] text-muted-foreground tabular-nums">
+        <span aria-hidden className="-ml-2 flex size-8 items-center justify-center rounded-full border-2 border-background bg-surface text-xs text-muted-foreground tabular-nums">
           +{rest}
         </span>
       )}

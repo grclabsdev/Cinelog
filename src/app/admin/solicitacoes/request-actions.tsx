@@ -1,16 +1,17 @@
 "use client";
 
 import { Copy } from "lucide-react";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useAction } from "@/lib/use-action";
 import { approveAction, rejectAction, revokeAction } from "@/features/admin/actions";
 
 type Status = "PENDING" | "APPROVED" | "ACTIVATED" | "EXPIRED" | "REJECTED" | "REVOKED";
 
 export function RequestActions({ id, email, status, hasPush }: { id: string; email: string; status: Status; hasPush: boolean }) {
-  const [pending, start] = useTransition();
+  const { pending, run } = useAction();
   const [approveOpen, setApproveOpen] = useState(false);
   const [confirm, setConfirm] = useState<"reject" | "revoke" | null>(null);
   const [channels, setChannels] = useState({ email: true, push: hasPush });
@@ -22,7 +23,7 @@ export function RequestActions({ id, email, status, hasPush }: { id: string; ema
   const canRevoke = status === "APPROVED" || status === "ACTIVATED";
 
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="flex flex-wrap gap-2">
       {canApprove && (
         <Button size="xs" onClick={() => { setIssued(null); setApproveOpen(true); }}>{approveLabel}</Button>
       )}
@@ -38,9 +39,9 @@ export function RequestActions({ id, email, status, hasPush }: { id: string; ema
             </DialogDescription>
           </DialogHeader>
           {issued ? (
-            <div className="space-y-3">
+            <div className="space-y-4">
               <p className="text-sm text-muted-foreground">Código para envio manual — ele não será exibido de novo:</p>
-              <div className="flex items-center justify-between gap-2 rounded-lg border border-subtle bg-elevated p-3">
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-subtle bg-elevated p-4">
                 <code className="font-mono text-2xl tracking-[0.25em] text-rating">{issued.code}</code>
                 <Button size="sm" variant="outline" onClick={() => navigator.clipboard.writeText(issued.code).then(() => toast.success("Código copiado"))}>
                   <Copy aria-hidden /> Copiar
@@ -68,10 +69,10 @@ export function RequestActions({ id, email, status, hasPush }: { id: string; ema
               <Button
                 disabled={pending}
                 onClick={() =>
-                  start(async () => {
+                  run(async () => {
                     const r = await approveAction({ requestId: id, ...channels });
                     if (r.ok) setIssued({ code: r.code, expiresAt: r.expiresAt });
-                    else toast.error(r.error);
+                    return r;
                   })
                 }
               >
@@ -97,15 +98,11 @@ export function RequestActions({ id, email, status, hasPush }: { id: string; ema
             <Button
               className="bg-danger text-white hover:bg-danger/85"
               disabled={pending}
-              onClick={() =>
-                start(async () => {
-                  if (confirm === "revoke") {
-                    const r = await revokeAction(id);
-                    if (!r.ok) toast.error(r.error);
-                  } else await rejectAction(id);
-                  setConfirm(null);
-                })
-              }
+              onClick={() => {
+                const revoke = confirm === "revoke";
+                setConfirm(null);
+                run(() => (revoke ? revokeAction(id) : rejectAction(id)), { success: revoke ? "Acesso revogado" : "Solicitação rejeitada", optimistic: () => {} });
+              }}
             >
               {confirm === "revoke" ? "Revogar" : "Rejeitar"}
             </Button>

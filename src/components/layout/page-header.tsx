@@ -1,12 +1,23 @@
 import { EmptyArt, type EmptyArtKind } from "@/components/art/empty-art";
 
-export function PageHeader({ title, description, children }: { title: string; description?: string; children?: React.ReactNode }) {
+/** Número grande com rótulo pequeno: o dado que a pessoa procura primeiro. */
+export function Stat({ value, label, className }: { value: React.ReactNode; label: React.ReactNode; className?: string }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div className="space-y-1.5">
-        <h1 className="text-3xl font-extrabold sm:text-4xl">{title}</h1>
+    <p className={className}>
+      <span className="t-stat block">{value}</span>
+      <span className="text-xs text-muted-foreground">{label}</span>
+    </p>
+  );
+}
+
+export function PageHeader({ title, description, stat, children }: { title: string; description?: string; stat?: { value: number; label: string }; children?: React.ReactNode }) {
+  return (
+    <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
+      <div className="min-w-0 flex-1 space-y-2">
+        <h1 className="text-3xl font-extrabold">{title}</h1>
         {description && <p className="max-w-prose text-sm text-muted-foreground">{description}</p>}
       </div>
+      {stat && <Stat {...stat} className="text-right" />}
       {children}
     </header>
   );
@@ -14,7 +25,7 @@ export function PageHeader({ title, description, children }: { title: string; de
 
 export function EmptyState({ title, text, children, art }: { title: string; text: string; children?: React.ReactNode; art?: EmptyArtKind }) {
   return (
-    <div className="flex flex-col items-center gap-2.5 py-8 text-center">
+    <div className="flex flex-col items-center gap-2 py-8 text-center">
       {art && <EmptyArt kind={art} className="mb-1 w-28 sm:w-32" />}
       <h2 className="text-xl font-bold">{title}</h2>
       <p className="max-w-sm text-sm text-muted-foreground">{text}</p>

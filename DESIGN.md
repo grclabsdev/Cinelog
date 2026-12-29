@@ -16,7 +16,7 @@ colors:
 typography:
   display:
     fontFamily: "Archivo, sans-serif"
-    fontSize: "2.25rem"
+    fontSize: "clamp(2rem, 1.7rem + 1.3vw, 2.5rem)"
     fontWeight: 800
     lineHeight: 1.05
     letterSpacing: "0.01em"
@@ -42,10 +42,10 @@ typography:
     lineHeight: 1.5
   label:
     fontFamily: "Geist, sans-serif"
-    fontSize: "11px"
+    fontSize: "0.75rem"
     fontWeight: 600
     lineHeight: 1rem
-    letterSpacing: "0.14em"
+    letterSpacing: "0.1em"
   num:
     fontFamily: "Geist Mono, monospace"
     fontSize: "0.75rem"
@@ -61,24 +61,24 @@ spacing:
   gutter: "16px"
   gutter-md: "32px"
   ficha-y: "16px"
-  ficha-gap: "12px"
+  ficha-gap: "16px"
   section: "40px"
 components:
   button-primary:
     backgroundColor: "{colors.marfim}"
     textColor: "{colors.sala}"
     rounded: "{rounded.control}"
-    height: "44px"
+    height: "48px"
   button-watched:
     backgroundColor: "{colors.visto-verde}"
     textColor: "{colors.sala}"
     rounded: "{rounded.control}"
-    height: "44px"
+    height: "48px"
   button-outline:
     backgroundColor: "transparent"
     textColor: "{colors.marfim}"
     rounded: "{rounded.control}"
-    height: "44px"
+    height: "48px"
   ballot-cell:
     backgroundColor: "transparent"
     textColor: "{colors.marfim-secondary}"
@@ -111,7 +111,7 @@ components:
 
 O diário é um catálogo de festival que a própria pessoa escreve. Cada registro é uma ficha numerada, e a nota é a cédula de voto do público. A tela é uma sala escura depois dos créditos: fundo preto quente, texto marfim de papel e fios de 1px no lugar de caixas. O app é usado no celular, à noite, logo depois de assistir. A ordem de leitura vem do peso e da caixa-alta, não de cartões.
 
-O sistema recusa de propósito quatro caras: rede social (sem feed, curtidas ou avatares alheios), streaming (sem grade escura de pôsteres nem banners de fundo), painel SaaS (sem cards de métricas nem caixas arredondadas com sombra) e brilho ou neon.
+O sistema recusa de propósito quatro caras: rede social (sem feed, curtidas ou avatares alheios), streaming (sem grade escura de pôsteres; a arte de fundo só aparece no hero do detalhe), painel SaaS e brilho ou neon.
 
 **Key Characteristics:**
 - Listas de fichas separadas por fios, nunca grades de cards.
@@ -142,7 +142,7 @@ Paleta de sala de cinema: um preto quente, um marfim de papel e quatro cores que
 ### Named Rules
 **The Meaning-Only Color Rule.** Cada cor acesa tem um significado fixo. Uma tela sem nota, sem visto e sem lista de desejos fica inteiramente em marfim sobre sala.
 
-**The Hairline Rule.** As seções se separam por fios de 1px (#2E2A25), nunca por caixas preenchidas. Se uma área precisa de destaque, use um fio acima e outro abaixo, e não um fundo.
+**The Hairline Rule.** Fichas e seções se separam por fios de 1px (#2E2A25). Só números, notas e grupos ganham um bloco de vidro.
 
 ## Typography
 **Display Font:** Archivo (eixo variável de largura em 75%, peso 800, caixa-alta), com fallback sans-serif. É a voz dos títulos de catálogo.
@@ -150,23 +150,39 @@ Paleta de sala de cinema: um preto quente, um marfim de papel e quatro cores que
 **Label/Mono Font:** Geist Mono tabular, só para números: Nº do registro, datas no campo, código T2E05, a contagem do diário e a nota.
 
 ### Hierarchy
-- **Display** (800, 36–48px, altura de linha 1.05, caixa-alta, largura 75%): o h1 de cada página e o título da obra.
-- **Headline** (800, 24px, caixa-alta condensada): títulos de seção como "Seu diário".
+- **Display** (800, 28–40px fluidos, altura de linha 1.1, caixa-alta, largura 75%): o h1 de cada página e o título da obra.
+- **Headline** (800, 22–24px fluidos, caixa-alta condensada): títulos de seção como "Seu diário".
 - **Title** (800, 18px, caixa-alta condensada): o título de cada ficha.
 - **Body** (400, 14–16px, altura de linha 1.5, até cerca de 65 caracteres): sinopses e descrições.
-- **Label** (600, 11px, espaçamento 0.14em, caixa-alta, marfim secundário): nomes de seção como CONTINUAR, SINOPSE e ÍNDICE. Nunca vai acima de um título como "eyebrow".
+- **Stat** (Archivo 800 condensado, 28–32px, tabular): o número que importa na tela (contagem, nota, posição), com rótulo de 12px ao lado ou abaixo.
+- **Label** (600, 12px, espaçamento 0.1em, caixa-alta, marfim secundário): nomes de seção como DIREÇÃO, ELENCO e ÍNDICE. Nunca vai acima de um título como "eyebrow".
 - **Num** (Geist Mono, 12px, tabular): apenas dados numéricos.
 
 ### Named Rules
-**The Numbers-Only Mono Rule.** Mono serve só para números e códigos. Metadados que misturam palavras ("Filme · 2023 · 12/12/26") ficam em Geist com `tabular-nums`.
+**The Numbers-Only Mono Rule.** Mono serve só para números e códigos no meio do texto; números de destaque usam Stat. Metadados que misturam palavras ("Filme · 2023 · 12/12/26") ficam em Geist com `tabular-nums`.
 
 ## Layout
-Coluna única de leitura com no máximo 672px (`max-w-2xl`) em todas as telas logadas. As margens laterais são 16px no celular e 32px a partir de 768px. Cada ficha tem 16px de respiro vertical e 12px entre colunas: número (32px), pôster (56px, ou 64px a partir de 640px) e texto. As seções do Início ficam a 40px umas das outras.
+Grid de 8pt: espaços entre blocos em múltiplos de 8 (8, 16, 24, 32, 40), com meio passo de 4 só dentro de componentes. Alvos de toque têm 48px (40px nos botões pequenos).
 
-No celular há uma barra inferior fixa de 64px com 4 abas (Início, Buscar, Biblioteca, Clube), mais o safe-area. A partir de 768px ela dá lugar a uma barra lateral de 224px com todos os destinos. Perfil entra pelo avatar do cabeçalho do Início.
+Coluna única de leitura com no máximo 672px (`max-w-2xl`) nas listas e 1024px no detalhe do título. As margens laterais são 16px no celular e 32px a partir de 768px, sempre somadas à área segura (`--safe-top`, `--safe-right`, `--safe-bottom`, `--safe-left`; `px-safe` nas páginas públicas e no admin).
+
+No celular há uma barra inferior fixa de 64px com 4 abas (Início, Buscar, Biblioteca, Clube). A partir de 768px ela dá lugar a uma barra lateral de 224px com todos os destinos. Todas as páginas, menos as raízes, têm o botão Voltar no topo.
 
 ## Elevation & Depth
-Sem sombras. A profundidade vem só de tom e fio: o fundo é sala, o diálogo usa sala superfície com um anel de 1px, e o hover usa sala elevada ou troca a cor do texto. A barra inferior é opaca e não usa desfoque.
+Vidro em três camadas, sobre uma luz quente e fraca no fundo:
+- **glass-tile:** blocos no fluxo (notas, números, grupos). Sem desfoque, para não pesar em listas.
+- **glass:** barras fixas e o botão Voltar. Desfoque de 20px.
+- **glass-raised:** diálogos, menus e avisos. Desfoque de 32px e a única sombra larga do sistema.
+
+Com `prefers-reduced-transparency`, as camadas ficam opacas. As listas continuam separadas por fios, sem vidro.
+
+## Motion
+- **Pulso:** todo botão afunda ao toque e pulsa ao clique (320ms).
+- **Expansão:** o pôster ou cartão tocado cresce até a página de destino (420ms), e o diálogo cresce do botão que o abriu (320ms).
+- **Borracha:** no topo, puxar estica o conteúdo com resistência; ao soltar, ele volta com mola (480ms).
+- **Otimismo:** o estado muda no toque. Se o servidor falhar, volta e um alerta explica.
+- **Reset:** tocar na aba atual zera a página.
+- Com `prefers-reduced-motion`, tudo acontece sem animação.
 
 ## Shapes
 Cantos quase retos. O carimbo usa 2px, o pôster 3.6px com anel interno de 1px, a casa da cédula 4px e botões e campos 6px. O único elemento redondo é o avatar. A folha inferior do diálogo tem 4.8px só nos cantos de cima. Badges são etiquetas retangulares em caixa-alta, não pílulas.
@@ -187,7 +203,7 @@ Cantos quase retos. O carimbo usa 2px, o pôster 3.6px com anel interno de 1px, 
 - **Marcar como assistido / Marcar visto:** contornado com um círculo vazio enquanto não foi visto. Só depois de visto fica preenchido em verde ("Assistido", "Visto", com círculo marcado). Verde cheio é um estado, nunca um convite.
 - **Contornado:** borda marfim a 30% que vai a 60% no hover.
 - **Fantasma:** para ações secundárias, como Até aqui e Avaliar.
-- **Medidas:** 44px de altura em telas de toque e 6px de raio. O foco mostra um anel azul de 3px a 50%.
+- **Medidas:** 48px de altura em telas de toque e 6px de raio. O foco mostra um anel azul de 3px a 50%.
 - **Durante o envio:** o botão fica `aria-busy` e ignora cliques sem se desabilitar, porque a mudança otimista já aparece na tela.
 
 ### Inputs
@@ -195,6 +211,9 @@ A busca tem 48px de altura, ícone de lupa e texto de 16px, e o campo Ano fica e
 
 ### Estado vazio
 *A sala depois da sessão.* Ilustração vetorial centralizada (176px), título em display, texto curto e até duas ações. Não leva fios de moldura.
+
+### Hero do detalhe
+Ocupa 72% da altura, de ponta a ponta, por baixo da barra de status. A arte some num degradê até a sala, e o pôster, o título e os metadados ficam no pé. Sem arte, o pôster desfocado preenche a cena.
 
 ### Navigation
 Barra inferior com 4 abas. A aba ativa tem marfim no texto e no ícone e um traço de 2px acima, então o estado não depende só de cor. Os filtros são abas de índice com sublinhado de 2px no item ativo e rolagem horizontal no celular.
@@ -206,13 +225,13 @@ Barra inferior com 4 abas. A aba ativa tem marfim no texto e no ícone e um tra�
 - **Do** reservar o dourado (#F2C230) para a nota e o verde (#2BD46A) para o assistido.
 - **Do** mostrar o estado como carimbo no pôster e também em texto.
 - **Do** usar Geist Mono tabular só em números e códigos.
-- **Do** manter alvos de toque com pelo menos 44px.
+- **Do** manter alvos de toque com pelo menos 48px (40px nos botões pequenos).
 - **Do** ilustrar estados vazios com as cenas da sala (sala vazia, balde de pipoca vazio, refri derramado), em vetor geométrico de traço marfim secundário.
 
 ### Don't:
-- **Don't** usar grades de cards, caixas arredondadas preenchidas ou sombras.
+- **Don't** transformar listas de títulos em grades de cards. Blocos de vidro são para números, notas e grupos.
 - **Don't** pôr rótulos pequenos ("eyebrows") acima de títulos.
-- **Don't** usar desfoque ou vidro decorativo, nem brilho ou neon.
+- **Don't** usar desfoque dentro de listas, nem brilho ou neon.
 - **Don't** usar glifos unicode no lugar de ícones; os ícones vêm de lucide.
 - **Don't** usar uma barra lateral colorida em um bloco para dar destaque; use fios acima e abaixo.
 - **Don't** pôr mais de 4 abas na barra inferior.

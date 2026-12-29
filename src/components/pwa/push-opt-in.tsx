@@ -67,7 +67,7 @@ export function PushOptIn({ variant }: { variant: "prelogin" | "user" }) {
     );
 
   return (
-    <div className="space-y-3 border-y border-subtle py-4">
+    <div className="space-y-4 border-y border-subtle py-4">
       {variant === "prelogin" && (
         <>
           <p className="text-sm text-muted-foreground">

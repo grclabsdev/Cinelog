@@ -1,13 +1,14 @@
 "use client";
 
 import { Copy, Share2, Trash2 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
+import { DismissButton } from "@/components/layout/dismiss-button";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { formatRating } from "@/lib/domain/rating";
+import { useAction } from "@/lib/use-action";
 import { createShareAction, revokeShareAction } from "./actions";
 
 type Props = {
@@ -29,12 +30,12 @@ export function ShareButton({ resourceType, resourceId, preview }: Props) {
   const [review, setReview] = useState(false);
   const [expiry, setExpiry] = useState<(typeof EXPIRY)[number]["value"]>("7");
   const [url, setUrl] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const { pending, run } = useAction();
   const canReview = resourceType === "MOVIE" && !!preview.review;
   const r = (h: number | null | undefined) => (rating && h != null ? ` · ${formatRating(h)}★` : "");
 
   const create = () =>
-    start(async () => {
+    run(async () => {
       const res = await createShareAction({
         resourceType,
         resourceId,
@@ -42,8 +43,8 @@ export function ShareButton({ resourceType, resourceId, preview }: Props) {
         includeReview: canReview && review,
         expiresInDays: expiry === "none" ? null : (Number(expiry) as 7 | 30),
       });
-      if (!res.ok) return void toast.error(res.error);
-      setUrl(`${location.origin}${res.path}`);
+      if (res.ok) setUrl(`${location.origin}${res.path}`);
+      return res;
     });
 
   return (
@@ -59,7 +60,7 @@ export function ShareButton({ resourceType, resourceId, preview }: Props) {
           </DialogHeader>
 
           {url ? (
-            <div className="space-y-3">
+            <div className="space-y-4">
               <p className="text-sm">Link criado. Ele só aparece agora; guarde ou envie em seguida.</p>
               <div className="flex gap-2">
                 <Input readOnly value={url} aria-label="Link de compartilhamento" onFocus={(e) => e.currentTarget.select()} />
@@ -98,10 +99,10 @@ export function ShareButton({ resourceType, resourceId, preview }: Props) {
                 </label>
               </fieldset>
 
-              <section aria-label="Pré-visualização" className="space-y-1 border-y border-subtle py-3 text-sm">
+              <section aria-label="Pré-visualização" className="space-y-1 border-y border-subtle py-4 text-sm">
                 <p className="text-xs text-muted-foreground uppercase">Pré-visualização</p>
                 {preview.items ? (
-                  <ol className="list-decimal space-y-0.5 pl-5">
+                  <ol className="list-decimal space-y-0.5 pl-6">
                     {preview.items.map((i) => <li key={i.title}>{i.title}{r(i.ratingHalfSteps)}</li>)}
                   </ol>
                 ) : (
@@ -124,25 +125,9 @@ export function ShareButton({ resourceType, resourceId, preview }: Props) {
 }
 
 export function RevokeShareButton({ id, label }: { id: string; label: string }) {
-  const [pending, start] = useTransition();
-  const router = useRouter();
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      loading={pending}
-      disabled={pending}
-      aria-label={`Revogar link de ${label}`}
-      onClick={() =>
-        start(async () => {
-          const r = await revokeShareAction(id);
-          if (!r.ok) return void toast.error(r.error);
-          toast.success("Link revogado");
-          router.refresh();
-        })
-      }
-    >
+    <DismissButton variant="ghost" size="sm" aria-label={`Revogar link de ${label}`} action={() => revokeShareAction(id)} success="Link revogado">
       <Trash2 aria-hidden /> Revogar
-    </Button>
+    </DismissButton>
   );
 }

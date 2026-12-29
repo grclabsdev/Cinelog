@@ -73,3 +73,12 @@ test("headers de segurança e health check sem detalhes", async ({ request }) =>
   expect([200, 503]).toContain(health.status());
   expect(Object.keys(await health.json())).toEqual(["ok"]);
 });
+
+test("login de teste não existe no build de produção", async ({ page, request }) => {
+  await page.goto("/entrar");
+  await expect(page.getByRole("button", { name: "Entrar com Google" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Entrar como/ })).toHaveCount(0);
+  const res = await request.post("/api/auth/dev/sign-in", { data: { user: "admin" }, headers: { origin: "http://localhost:3100" } });
+  expect(res.ok()).toBe(false);
+  expect(res.headers()["set-cookie"]).toBeUndefined();
+});

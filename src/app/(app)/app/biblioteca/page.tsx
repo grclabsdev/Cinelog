@@ -34,9 +34,9 @@ export default async function Biblioteca({ searchParams }: PageProps<"/app/bibli
   const items = await listLibrary(user.id, { type: f.type, status: f.status, q: q || undefined });
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      <PageHeader title="Biblioteca" description={`${items.length} ${items.length === 1 ? "ficha" : "fichas"}. Tudo o que você já registrou.`}>
-        <nav aria-label="Outras listas" className="flex gap-4 text-sm font-medium">
+    <div className="mx-auto max-w-2xl space-y-6">
+      <PageHeader title="Biblioteca" description="Tudo o que você já registrou." stat={{ value: items.length, label: items.length === 1 ? "ficha" : "fichas" }}>
+        <nav aria-label="Outras listas" className="flex w-full gap-4 text-sm font-medium">
           <Link href="/app/lista-desejos" className="text-watchlist hover:underline">Quero ver</Link>
           <Link href="/app/top-10" className="text-rating hover:underline">Top 10</Link>
         </nav>
@@ -44,7 +44,7 @@ export default async function Biblioteca({ searchParams }: PageProps<"/app/bibli
       <form role="search" className="flex gap-2">
         <input type="hidden" name="tipo" value={key} />
         <label className="sr-only" htmlFor="q">Pesquisar na biblioteca</label>
-        <Input id="q" name="q" type="search" enterKeyHint="search" defaultValue={q} placeholder="Pesquisar na biblioteca…" className="flex-1" />
+        <Input key={q} id="q" name="q" type="search" enterKeyHint="search" defaultValue={q} placeholder="Pesquisar na biblioteca…" className="flex-1" />
         <button className={buttonVariants({ variant: "outline" })}>Pesquisar</button>
       </form>
       <FilterLinks

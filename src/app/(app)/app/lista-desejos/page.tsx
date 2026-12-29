@@ -24,9 +24,9 @@ export default async function ListaDesejos({ searchParams }: PageProps<"/app/lis
   const ordem = order === "asc" ? "antigos" : "recentes";
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      <PageHeader title="Quero ver" description={`${items.length} ${items.length === 1 ? "título" : "títulos"} para assistir depois.`} />
-      <div className="flex flex-wrap justify-between gap-3">
+    <div className="mx-auto max-w-2xl space-y-6">
+      <PageHeader title="Quero ver" description="Para assistir depois." stat={{ value: items.length, label: items.length === 1 ? "título" : "títulos" }} />
+      <div className="flex flex-wrap justify-between gap-4">
         <FilterLinks label="Tipo" current={tipo} options={[["todos", "Tudo"], ["filme", "Filmes"], ["serie", "Séries"]].map(([v, l]) => ({ value: v, label: l, href: qs(v, ordem) }))} />
         <FilterLinks label="Ordem" current={ordem} options={[["recentes", "Mais recentes"], ["antigos", "Mais antigos"]].map(([v, l]) => ({ value: v, label: l, href: qs(tipo, v) }))} />
       </div>

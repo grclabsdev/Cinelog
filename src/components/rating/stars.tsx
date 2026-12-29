@@ -24,13 +24,14 @@ export function Stars({ value, className, size = "sm" }: { value: number; classN
 
 const fmt = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-export function PersonalRating({ halfSteps, emptyLabel = "Ainda não avaliado" }: { halfSteps: number | null | undefined; emptyLabel?: string }) {
+export function PersonalRating({ halfSteps, emptyLabel = "Ainda não avaliado", size = "sm" }: { halfSteps: number | null | undefined; emptyLabel?: string; size?: "sm" | "md" }) {
   if (halfSteps === null || halfSteps === undefined) return <span className="text-sm text-muted-foreground">{emptyLabel}</span>;
   const v = halfSteps / 2;
   return (
     <span className="inline-flex items-center gap-2" aria-label={`Sua nota: ${fmt(v)} de 5`}>
-      <Stars value={v} />
-      <span className="t-num text-sm font-medium text-rating">{fmt(v)}</span>
+      {size === "md" && <span className="t-stat text-rating">{fmt(v)}</span>}
+      <Stars value={v} size={size} />
+      {size === "sm" && <span className="t-num text-base font-semibold text-rating">{fmt(v)}</span>}
     </span>
   );
 }
@@ -38,8 +39,11 @@ export function PersonalRating({ halfSteps, emptyLabel = "Ainda não avaliado" }
 export function TmdbRating({ average, count }: { average: number | null | undefined; count: number | null | undefined }) {
   if (!count) return <span className="text-sm text-muted-foreground">Sem nota TMDB</span>;
   return (
-    <span className="text-sm text-muted-foreground" aria-label={`Nota geral TMDB ${average?.toFixed(1)} de 10, ${count} votos`}>
-      <span className="t-num font-medium text-foreground">{average?.toFixed(1)}</span>/10 TMDB · <span className="t-num">{count.toLocaleString("pt-BR")}</span> votos
+    <span className="inline-flex items-baseline gap-2 text-sm text-muted-foreground" aria-label={`Nota geral TMDB ${average?.toFixed(1)} de 10, ${count} votos`}>
+      <span className="t-stat text-foreground">{average?.toFixed(1)}</span>
+      <span>
+        de 10 no TMDB · <span className="t-num text-xs">{count.toLocaleString("pt-BR")}</span> votos
+      </span>
     </span>
   );
 }

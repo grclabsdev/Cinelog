@@ -5,6 +5,7 @@ import { Ficha, FichaList } from "@/components/media/ficha";
 import { PersonalRating } from "@/components/rating/stars";
 import { ShareButton } from "@/features/share/share-dialog";
 import { LifetimeEditor } from "@/features/top10/lifetime-editor";
+import { cn } from "@/lib/utils";
 import { requireActiveAccess } from "@/server/authorization/guards";
 import { personalRating } from "@/server/services/share";
 import { availableYears, getLifetimeTop, getYearReview, getYearTop, lifetimeCandidates } from "@/server/services/top10";
@@ -19,7 +20,7 @@ export default async function Top10({ searchParams }: PageProps<"/app/top-10">) 
   const tab = sp.aba === "ano" ? "ano" : "vida";
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="mx-auto max-w-2xl space-y-6">
       <PageHeader title="Top 10" description="Sua lista da vida, em ordem manual, e o ranking de cada ano pelas suas notas." />
       <FilterLinks
         label="Tipo de Top 10"
@@ -59,7 +60,7 @@ async function Yearly({ userId, rawYear }: { userId: string; rawYear: string | s
     { label: "Filmes assistidos", value: review.moviesWatched },
     { label: "Episódios assistidos", value: review.episodesWatched },
     { label: "Séries concluídas", value: review.seriesCompleted },
-    { label: "Média das suas notas", value: review.averageRating === null ? "—" : review.averageRating.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) },
+    { label: "Média das suas notas", numeric: true, value: review.averageRating === null ? "—" : review.averageRating.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) },
     { label: "Gênero mais frequente", value: review.topGenre ?? "—" },
     { label: "Mais bem avaliado", value: review.topMedia?.title ?? "—" },
   ];
@@ -67,12 +68,12 @@ async function Yearly({ userId, rawYear }: { userId: string; rawYear: string | s
     <section className="space-y-4">
       <FilterLinks label="Ano" current={String(year)} options={years.map((y) => ({ value: String(y), label: String(y), href: `/app/top-10?aba=ano&ano=${y}` }))} />
       <section aria-label={`Retrospectiva ${year}`}>
-        <h2 className="t-label mb-2">Retrospectiva <span className="t-num">{year}</span></h2>
-        <dl className="grid grid-cols-2 border-t border-subtle sm:grid-cols-3">
+        <h2 className="mb-4 text-2xl font-extrabold">Retrospectiva {year}</h2>
+        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {stats.map((s) => (
-            <div key={s.label} className="border-b border-subtle py-3 pr-3">
+            <div key={s.label} className="flex flex-col-reverse justify-end gap-1 rounded-xl glass-tile p-4">
               <dt className="text-xs text-muted-foreground">{s.label}</dt>
-              <dd className="t-num truncate text-lg font-medium">{s.value}</dd>
+              <dd className={cn("truncate", typeof s.value === "number" || s.numeric ? "t-stat" : "t-title pt-1 text-xl")}>{s.value}</dd>
             </div>
           ))}
         </dl>
@@ -90,7 +91,7 @@ async function Yearly({ userId, rawYear }: { userId: string; rawYear: string | s
             {entries.map((e, i) => (
               <Ficha
                 key={e.key}
-                index={<span className="text-base font-semibold text-rating">{String(i + 1).padStart(2, "0")}</span>}
+                index={<span className="t-stat text-2xl text-rating">{String(i + 1).padStart(2, "0")}</span>}
                 href={href(e.media)}
                 title={e.media.title}
                 posterPath={e.media.posterPath}

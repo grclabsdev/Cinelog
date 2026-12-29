@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/layout/page-header";
+import { ExpandLink, ExpandTarget } from "@/components/media/expand";
 import { Ficha, FichaList } from "@/components/media/ficha";
 import { Poster, stampFor } from "@/components/media/poster";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -32,25 +33,25 @@ export default async function Inicio() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <header className="flex items-center justify-between gap-3 pb-5">
+      <header className="flex items-center justify-between gap-4 pb-6">
         <div>
           <p aria-hidden className="t-title text-3xl md:hidden">Cinelog</p>
-          <h1 className="sr-only md:not-sr-only md:text-4xl md:font-extrabold">Início</h1>
-          <p className="t-num text-xs text-muted-foreground">
-            {total} {total === 1 ? "registro" : "registros"} no diário
+          <h1 className="sr-only md:not-sr-only md:text-3xl md:font-extrabold">Início</h1>
+          <p className="mt-2 flex items-baseline gap-2 text-sm text-muted-foreground">
+            <span className="t-stat text-foreground">{total}</span> {total === 1 ? "registro" : "registros"} no diário
           </p>
         </div>
         <Link
           href="/app/perfil"
           aria-label={`Perfil de ${user.name}`}
-          className="flex size-11 items-center justify-center rounded-full border border-subtle text-sm font-semibold hover:border-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="flex size-12 items-center justify-center rounded-full border border-subtle text-sm font-semibold hover:border-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           {initials || "?"}
         </Link>
       </header>
 
       {!pref?.onboardingDoneAt && (
-        <Link href="/app/configurar" className="mb-5 flex min-h-12 items-center justify-between gap-3 border-y border-subtle py-3 text-sm hover:text-rating">
+        <Link href="/app/configurar" className="mb-6 flex min-h-12 items-center justify-between gap-4 border-y border-subtle py-4 text-sm hover:text-rating">
           <span>
             <span className="font-semibold">Termine a configuração.</span> Plataformas e gêneros deixam as indicações com a sua cara.
           </span>
@@ -65,7 +66,7 @@ export default async function Inicio() {
       </Suspense>
 
       <section aria-labelledby="diario" className="mt-10">
-        <div className="flex items-baseline justify-between pb-3">
+        <div className="flex items-baseline justify-between pb-4">
           <h2 id="diario" className="text-2xl font-extrabold">Seu diário</h2>
           {total > DIARY && (
             <Link href="/app/biblioteca" className="t-label hover:text-foreground">Ver tudo</Link>
@@ -124,7 +125,7 @@ async function Continuar({ userId }: { userId: string }) {
   return (
     <section aria-labelledby="continuar" className="mt-8">
       <div className="flex items-baseline justify-between pb-2">
-        <h2 id="continuar" className="t-label text-watched">Continuar</h2>
+        <h2 id="continuar" className="text-xl font-extrabold text-watched">Continuar</h2>
         <Link href="/app/proximos-episodios" className="t-label hover:text-foreground">Todas</Link>
       </div>
       <ul className="border-y border-subtle">
@@ -133,13 +134,15 @@ async function Continuar({ userId }: { userId: string }) {
           const { seasonNumber: s, episodeNumber: e, name } = next.episode;
           const href = `/app/titulo/tv/${media.tmdbId}`;
           return (
-            <li key={media.id} className="flex gap-3 border-b border-subtle py-3 last:border-b-0">
-              <Link href={href} tabIndex={-1} aria-hidden className="w-12 shrink-0">
-                <Poster path={media.posterPath} title={media.title} sizes="48px" />
-              </Link>
+            <li key={media.id} className="flex gap-4 border-b border-subtle py-4 last:border-b-0">
+              <ExpandTarget id={`continuar:${href}`}>
+                <ExpandLink id={`continuar:${href}`} href={href} title={media.title} posterPath={media.posterPath} tabIndex={-1} aria-hidden className="w-12 shrink-0 self-start">
+                  <Poster path={media.posterPath} title={media.title} sizes="64px" />
+                </ExpandLink>
+              </ExpandTarget>
               <div className="min-w-0 flex-1 space-y-2">
                 <div>
-                  <Link href={href} className="t-title block truncate text-lg hover:text-rating">{media.title}</Link>
+                  <ExpandLink id={`continuar:${href}`} href={href} title={media.title} posterPath={media.posterPath} className="t-title block truncate text-lg hover:text-rating">{media.title}</ExpandLink>
                   <p className="truncate text-xs text-muted-foreground">
                     <span className="t-num text-foreground">{epCode(s, e)}</span> {name}
                   </p>
@@ -157,8 +160,8 @@ async function Continuar({ userId }: { userId: string }) {
 function ContinuarSkeleton() {
   return (
     <div aria-busy="true" aria-label="Carregando séries em andamento" className="mt-8">
-      <Skeleton className="mb-3 h-3 w-24" />
-      <div className="flex gap-3 border-y border-subtle py-3">
+      <Skeleton className="mb-4 h-3 w-24" />
+      <div className="flex gap-4 border-y border-subtle py-4">
         <Skeleton className="aspect-[2/3] w-12 rounded-sm" />
         <div className="flex-1 space-y-2">
           <Skeleton className="h-5 w-1/2" />

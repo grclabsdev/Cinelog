@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ExpandLink, ExpandTarget } from "./expand";
 import { Poster, type PosterStamp } from "./poster";
 import { cn } from "@/lib/utils";
 
@@ -32,15 +32,17 @@ export function Ficha({
   aside?: React.ReactNode;
 }) {
   return (
-    <li className="flex gap-3 border-b border-subtle py-4">
+    <li className="flex gap-4 border-b border-subtle py-4 has-data-dismissed:hidden">
       {index !== undefined && <span className="t-num w-8 shrink-0 pt-0.5 text-xs text-muted-foreground">{index}</span>}
-      <Link href={href} tabIndex={-1} aria-hidden className="w-14 shrink-0 sm:w-16">
-        <Poster path={posterPath} title={title} sizes="64px" stamp={stamp} />
-      </Link>
-      <div className="min-w-0 flex-1 space-y-1.5">
-        <Link href={href} className="t-title block text-lg hover:text-rating focus-visible:underline focus-visible:outline-none">
+      <ExpandTarget id={href}>
+        <ExpandLink id={href} href={href} title={title} posterPath={posterPath} tabIndex={-1} aria-hidden className="w-14 shrink-0 self-start sm:w-16">
+          <Poster path={posterPath} title={title} sizes="64px" stamp={stamp} />
+        </ExpandLink>
+      </ExpandTarget>
+      <div className="min-w-0 flex-1 space-y-2">
+        <ExpandLink id={href} href={href} title={title} posterPath={posterPath} className="t-title block text-lg hover:text-rating focus-visible:underline focus-visible:outline-none">
           {title}
-        </Link>
+        </ExpandLink>
         {meta && <div className="text-xs text-muted-foreground tabular-nums">{meta}</div>}
         {children}
       </div>

@@ -69,13 +69,13 @@ export default async function Solicitacoes({ searchParams }: PageProps<"/admin/s
     `/admin/solicitacoes?${new URLSearchParams({ filtro: key, q, ordem: order === "asc" ? "antigos" : "recentes", pagina: String(page), ...Object.fromEntries(Object.entries(over).map(([k, v]) => [k, String(v)])) })}`;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <h1 className="text-2xl font-bold">Solicitações de acesso</h1>
       <form className="flex flex-wrap gap-2">
         <input type="hidden" name="filtro" value={key} />
         <label htmlFor="q" className="sr-only">Pesquisar por e-mail</label>
-        <input id="q" name="q" defaultValue={q} placeholder="Pesquisar por e-mail…" className="h-9 min-w-60 flex-1 rounded-lg border border-input bg-input/30 px-3 text-sm" />
-        <select name="ordem" defaultValue={order === "asc" ? "antigos" : "recentes"} aria-label="Ordenar por data" className="h-9 rounded-lg border border-input bg-input/30 px-2 text-sm">
+        <input id="q" name="q" defaultValue={q} placeholder="Pesquisar por e-mail…" className="h-10 min-w-60 flex-1 rounded-lg border border-input bg-input/30 px-4 text-sm" />
+        <select name="ordem" defaultValue={order === "asc" ? "antigos" : "recentes"} aria-label="Ordenar por data" className="h-10 rounded-lg border border-input bg-input/30 px-2 text-sm">
           <option value="recentes">Mais recentes</option>
           <option value="antigos">Mais antigas</option>
         </select>
@@ -114,7 +114,7 @@ export default async function Solicitacoes({ searchParams }: PageProps<"/admin/s
                   <TableCell>{email ? DELIVERY_LABEL[email.status] : "—"}</TableCell>
                   <TableCell>{fmt(r.firstLoginAt)}</TableCell>
                   <TableCell>
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
                       <RequestActions id={r.id} email={r.emailNormalized} status={r.status} hasPush={r._count.pushSubscriptions > 0} />
                       <Link href={`/admin/auditoria?entidade=${r.id}`} className="text-xs text-watchlist hover:underline">Histórico</Link>
                     </div>

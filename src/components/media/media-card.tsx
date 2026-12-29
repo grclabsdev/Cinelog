@@ -26,4 +26,4 @@ export function MediaCard({
   );
 }
 
-export const POSTER_GRID = "grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 lg:grid-cols-6";
+export const POSTER_GRID = "grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6";

@@ -47,7 +47,7 @@ export function Poster({
       {s && (
         <span
           className={cn(
-            "absolute bottom-1 left-0.5 -rotate-6 rounded-[2px] whitespace-nowrap border bg-background/85 px-0.5 text-[7px] leading-[1.35] font-bold tracking-[0.05em] uppercase",
+            "absolute bottom-1 left-0.5 -rotate-6 rounded-[2px] whitespace-nowrap border bg-background/85 px-0.5 text-[8px] leading-[1.35] font-bold tracking-[0.05em] uppercase",
             s.className,
           )}
         >

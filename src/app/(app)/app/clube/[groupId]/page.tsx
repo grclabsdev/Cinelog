@@ -1,13 +1,13 @@
 import { Check } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EmptyState } from "@/components/layout/page-header";
+import { ExpandLink, ExpandTarget } from "@/components/media/expand";
 import { Poster } from "@/components/media/poster";
 import { PersonalRating } from "@/components/rating/stars";
 import * as a from "@/features/club/actions";
 import { Avatars } from "@/features/club/avatars";
-import { ActionButton, GroupMenu, SuggestButton } from "@/features/club/components";
+import { ActionButton, GroupMenu, PickWatchedButton, SuggestButton, SuggestionGrid } from "@/features/club/components";
 import { MAX_ACTIVE_SUGGESTIONS } from "@/lib/domain/club";
 import { UserError } from "@/lib/errors";
 import { cn } from "@/lib/utils";
@@ -33,28 +33,30 @@ export default async function Grupo({ params }: PageProps<"/app/clube/[groupId]"
 
   return (
     <div className="mx-auto max-w-2xl space-y-10">
-      <header className="space-y-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 space-y-1.5">
-            <h1 className="text-4xl font-extrabold sm:text-5xl">{group.name}</h1>
-            {group.description && <p className="text-sm text-muted-foreground">{group.description}</p>}
+      <ExpandTarget>
+        <header className="space-y-4">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0 space-y-2">
+              <h1 className="text-4xl font-extrabold">{group.name}</h1>
+              {group.description && <p className="text-sm text-muted-foreground">{group.description}</p>}
+            </div>
+            <GroupMenu
+              groupId={group.id}
+              isOwner={isOwner}
+              members={v.members}
+              invites={v.invites.map((i) => ({ id: i.id, label: `Criado em ${fmt(i.createdAt)} · ${i.expiresAt ? `expira em ${fmt(i.expiresAt)}` : "sem prazo"}` }))}
+              initial={{ name: group.name, description: group.description }}
+            />
           </div>
-          <GroupMenu
-            groupId={group.id}
-            isOwner={isOwner}
-            members={v.members}
-            invites={v.invites.map((i) => ({ id: i.id, label: `Criado em ${fmt(i.createdAt)} · ${i.expiresAt ? `expira em ${fmt(i.expiresAt)}` : "sem prazo"}` }))}
-            initial={{ name: group.name, description: group.description }}
-          />
-        </div>
-        <div className="flex items-center gap-3">
-          <Avatars names={v.members.map((m) => (m.me ? "Você" : m.name))} />
-          <span className="text-sm text-muted-foreground">{plural(v.members.length, "pessoa na sala", "pessoas na sala")}</span>
-        </div>
-      </header>
+          <div className="flex items-center gap-4">
+            <Avatars names={v.members.map((m) => (m.me ? "Você" : m.name))} />
+            <span className="text-sm text-muted-foreground">{plural(v.members.length, "pessoa na sala", "pessoas na sala")}</span>
+          </div>
+        </header>
+      </ExpandTarget>
 
       {pendingTie && !current && (
-        <section aria-labelledby="empate" className="space-y-3">
+        <section aria-labelledby="empate" className="space-y-4">
           <h2 id="empate" className="text-2xl font-extrabold">Deu empate!</h2>
           <TiedPosters round={pendingTie} />
           {isOwner ? (
@@ -96,16 +98,18 @@ export default async function Grupo({ params }: PageProps<"/app/clube/[groupId]"
       {lastPick?.pick && <Pick groupId={group.id} round={lastPick} canOpen={isOwner && !current && !pendingTie} />}
 
       {past.length > 0 && (
-        <section aria-labelledby="historico" className="space-y-3">
+        <section aria-labelledby="historico" className="space-y-4">
           <h2 id="historico" className="t-label">Sessões anteriores</h2>
-          <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
+          <ul className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
             {past.map((r) => (
-              <li key={r.id} className="w-24 shrink-0 snap-start space-y-1.5">
+              <li key={r.id} className="w-24 shrink-0 snap-start space-y-2">
                 {r.pick ? (
-                  <Link href={titleHref(r.pick.media)} className="block space-y-1.5 hover:text-rating">
-                    <Poster path={r.pick.media.posterPath} title={r.pick.media.title} sizes="96px" />
+                  <ExpandLink id={r.id} href={titleHref(r.pick.media)} title={r.pick.media.title} posterPath={r.pick.media.posterPath} className="block space-y-2 hover:text-rating">
+                    <ExpandTarget id={r.id}>
+                      <Poster path={r.pick.media.posterPath} title={r.pick.media.title} sizes="96px" />
+                    </ExpandTarget>
                     <span className="line-clamp-2 text-xs font-medium">{r.pick.media.title}</span>
-                  </Link>
+                  </ExpandLink>
                 ) : (
                   <>
                     <div className="flex aspect-[2/3] items-center justify-center rounded-sm border border-dashed border-subtle p-2 text-center text-xs text-muted-foreground">
@@ -113,7 +117,7 @@ export default async function Grupo({ params }: PageProps<"/app/clube/[groupId]"
                     </div>
                   </>
                 )}
-                <span className="block text-[11px] text-muted-foreground tabular-nums">{fmt(r.closedAt ?? r.openedAt)}</span>
+                <span className="block text-xs text-muted-foreground tabular-nums">{fmt(r.closedAt ?? r.openedAt)}</span>
               </li>
             ))}
           </ul>
@@ -125,11 +129,11 @@ export default async function Grupo({ params }: PageProps<"/app/clube/[groupId]"
 
 function TiedPosters({ round }: { round: RoundView }) {
   return (
-    <ul className="grid grid-cols-3 gap-3">
+    <ul className="grid grid-cols-3 gap-4">
       {round.suggestions
         .filter((s) => round.tie!.tiedSuggestionIds.includes(s.id))
         .map((s) => (
-          <li key={s.id} className="space-y-1.5">
+          <li key={s.id} className="space-y-2">
             <Poster path={s.media.posterPath} title={s.media.title} sizes="(min-width: 640px) 200px, 30vw" />
             <span className="line-clamp-2 text-xs font-medium">{s.media.title}</span>
           </li>
@@ -142,7 +146,7 @@ function CurrentRound({ groupId, round, isOwner }: { groupId: string; round: Rou
   const suggesting = round.status === "SUGGESTIONS_OPEN";
   const mine = round.suggestions.filter((s) => s.mine).length;
   return (
-    <section aria-labelledby="rodada" className="space-y-5">
+    <section aria-labelledby="rodada" className="space-y-6">
       <div className="space-y-1">
         <p className={cn("t-label", !suggesting && "text-watched")}>{suggesting ? "Sugestões abertas" : "Votação aberta"}{round.isRunoff && " · desempate"}</p>
         <h2 id="rodada" className="text-2xl font-extrabold">{suggesting ? "O que vamos ver?" : "Hora de votar"}</h2>
@@ -156,38 +160,12 @@ function CurrentRound({ groupId, round, isOwner }: { groupId: string; round: Rou
       {round.suggestions.length === 0 ? (
         <EmptyState art="sala" title="A tela ainda está em branco" text="Ninguém sugeriu nada ainda. Seja a primeira pessoa." />
       ) : (
-        <ul className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4">
-          {round.suggestions.map((s) => {
-            const voted = round.myVote === s.id;
-            return (
-              <li key={s.id} className="flex flex-col gap-1.5">
-                <Link href={titleHref(s.media)} className={cn("block rounded-sm", voted && "ring-2 ring-watched ring-offset-2 ring-offset-background")}>
-                  <Poster path={s.media.posterPath} title={s.media.title} sizes="(min-width: 640px) 160px, 30vw" />
-                </Link>
-                <span className="line-clamp-2 text-xs font-medium">{s.media.title}</span>
-                <span className="text-[11px] text-muted-foreground">por {s.mine ? "você" : s.by.split(" ")[0]}</span>
-                {suggesting && s.mine && (
-                  <ActionButton size="sm" variant="ghost" className="-ml-2 self-start" action={a.withdrawSuggestionAction.bind(null, groupId, s.id)} success="Sugestão retirada">
-                    Retirar
-                  </ActionButton>
-                )}
-                {!suggesting && (
-                  <ActionButton
-                    size="sm"
-                    variant="outline"
-                    aria-pressed={voted}
-                    disabled={voted}
-                    className={cn("w-full", voted && "border-watched bg-watched text-background disabled:opacity-100")}
-                    action={a.voteAction.bind(null, groupId, s.id)}
-                    success="Voto registrado"
-                  >
-                    {voted ? <><Check aria-hidden /> Seu voto</> : "Votar"}
-                  </ActionButton>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <SuggestionGrid
+          groupId={groupId}
+          voting={!suggesting}
+          myVote={round.myVote}
+          suggestions={round.suggestions.map((s) => ({ id: s.id, title: s.media.title, posterPath: s.media.posterPath, href: titleHref(s.media), by: s.mine ? "você" : s.by.split(" ")[0], mine: s.mine }))}
+        />
       )}
 
       <div className="flex flex-wrap items-center gap-2">
@@ -217,25 +195,19 @@ function Pick({ groupId, round, canOpen }: { groupId: string; round: RoundView; 
   const pick = round.pick!;
   return (
     <section aria-labelledby="escolhido" className="space-y-4">
-      <p id="escolhido" className="t-label text-rating">O escolhido</p>
+      <h2 id="escolhido" className="text-2xl font-extrabold">O escolhido</h2>
       <div className="flex gap-4">
-        <Link href={titleHref(pick.media)} className="w-32 shrink-0 sm:w-40">
-          <Poster path={pick.media.posterPath} title={pick.media.title} sizes="160px" />
-        </Link>
+        <ExpandTarget id={pick.id}>
+          <ExpandLink id={pick.id} href={titleHref(pick.media)} title={pick.media.title} posterPath={pick.media.posterPath} className="w-32 shrink-0 self-start sm:w-40">
+            <Poster path={pick.media.posterPath} title={pick.media.title} sizes="160px" />
+          </ExpandLink>
+        </ExpandTarget>
         <div className="min-w-0 space-y-2">
-          <Link href={titleHref(pick.media)} className="t-title block text-2xl hover:text-rating">{pick.media.title}</Link>
+          <ExpandLink id={pick.id} href={titleHref(pick.media)} title={pick.media.title} posterPath={pick.media.posterPath} className="t-title block text-2xl hover:text-rating">{pick.media.title}</ExpandLink>
           <p className="text-xs text-muted-foreground">Sugerido por {pick.by.split(" ")[0]} · escolhido em {fmt(round.closedAt)}</p>
           {pick.media.overview && <p className="line-clamp-3 text-sm text-muted-foreground">{pick.media.overview}</p>}
           <div className="pt-1">
-            {pick.iWatched ? (
-              <ActionButton size="sm" variant="outline" className="border-watched bg-watched text-background hover:bg-watched/85" action={a.pickWatchedAction.bind(null, groupId, pick.id, false)} success="Registro desfeito">
-                <Check aria-hidden /> Você já viu
-              </ActionButton>
-            ) : (
-              <ActionButton size="sm" variant="outline" action={a.pickWatchedAction.bind(null, groupId, pick.id, true)} success="Registrado">
-                Marcar que já vi
-              </ActionButton>
-            )}
+            <PickWatchedButton groupId={groupId} pickId={pick.id} watched={pick.iWatched} />
           </div>
         </div>
       </div>
@@ -258,7 +230,7 @@ function Pick({ groupId, round, canOpen }: { groupId: string; round: RoundView; 
                 {s.id === pick.id && <Check aria-label="Escolhido" className="mr-1 inline size-4 text-watched" />}
                 {s.media.title}
               </span>
-              <span className="shrink-0 text-muted-foreground tabular-nums">{plural(s.votes ?? 0, "voto", "votos")}</span>
+              <span className="shrink-0 font-semibold tabular-nums">{plural(s.votes ?? 0, "voto", "votos")}</span>
             </li>
           ))}
         </ul>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { EmptyState, PageHeader } from "@/components/layout/page-header";
+import { ExpandLink, ExpandTarget } from "@/components/media/expand";
 import { Avatars } from "@/features/club/avatars";
 import { CreateGroupButton } from "@/features/club/components";
 import { cn } from "@/lib/utils";
@@ -27,24 +27,28 @@ export default async function Clube() {
           <CreateGroupButton />
         </EmptyState>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2">
           {groups.map((g) => {
             const round = ROUND[g.rounds[0]?.status ?? ""];
             return (
               <li key={g.id}>
-                <Link
-                  href={`/app/clube/${g.id}`}
-                  className="flex h-full flex-col justify-between gap-6 rounded-md border border-subtle p-4 transition-colors hover:border-foreground/40 hover:bg-surface focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-                >
-                  <span className="t-title text-2xl">{g.name}</span>
-                  <span className="flex items-center justify-between gap-3">
-                    <Avatars names={g.members.map((m) => m.user.name)} max={4} />
-                    <span className={cn("flex items-center gap-1.5 text-xs", round ? "text-watched" : "text-muted-foreground")}>
-                      {round && <span aria-hidden className="size-1.5 rounded-full bg-watched" />}
-                      {round?.label ?? `${g._count.members} ${g._count.members === 1 ? "pessoa" : "pessoas"}`}
+                <ExpandTarget id={g.id}>
+                  <ExpandLink
+                    id={g.id}
+                    title={g.name}
+                    href={`/app/clube/${g.id}`}
+                    className="flex h-full flex-col justify-between gap-6 rounded-xl glass-tile p-4 transition-colors hover:border-foreground/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  >
+                    <span className="t-title text-2xl">{g.name}</span>
+                    <span className="flex items-center justify-between gap-4">
+                      <Avatars names={g.members.map((m) => m.user.name)} max={4} />
+                      <span className={cn("flex items-center gap-2 text-xs", round ? "text-watched" : "text-muted-foreground")}>
+                        {round && <span aria-hidden className="size-1.5 rounded-full bg-watched" />}
+                        {round?.label ?? `${g._count.members} ${g._count.members === 1 ? "pessoa" : "pessoas"}`}
+                      </span>
                     </span>
-                  </span>
-                </Link>
+                  </ExpandLink>
+                </ExpandTarget>
               </li>
             );
           })}

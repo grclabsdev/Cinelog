@@ -5,6 +5,7 @@ import { APIError } from "better-auth/api";
 import { normalizeEmail } from "@/lib/domain/access-code";
 import { adminBootstrapEmails, env } from "@/lib/env/server";
 import { prisma } from "@/server/db";
+import { devLogin, devLoginEnabled } from "./dev-login";
 
 /** Login Google ≠ autorização: só e-mails aprovados (ou admins de bootstrap) chegam a ter conta/sessão (PRD §3.3, BR-002). */
 async function assertMayHaveSession(email: string, role: string | undefined) {
@@ -29,6 +30,7 @@ function createAuth() {
     socialProviders: {
       google: { clientId: e.GOOGLE_CLIENT_ID, clientSecret: e.GOOGLE_CLIENT_SECRET, prompt: "select_account" },
     },
+    plugins: devLoginEnabled() ? [devLogin()] : [],
     user: {
       additionalFields: {
         // BR-029: papel nunca vem do cliente.

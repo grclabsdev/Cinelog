@@ -2,8 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * E2E das partes que rodam sem credenciais (páginas públicas, proteção de rotas, PWA, headers).
- * shortcut: fluxos logados (biblioteca, Clube, admin) precisam de banco + Google; cobrir com um banco Neon
- * de teste e um usuário semeado quando houver ambiente de preview.
+ * shortcut: fluxos logados (biblioteca, Clube, admin) ficam de fora; cobrir contra `pnpm dev:local`,
+ * que tem banco e contas de teste, quando valer manter esses testes.
  */
 export default defineConfig({
   testDir: "e2e",

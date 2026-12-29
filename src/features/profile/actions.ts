@@ -12,7 +12,7 @@ export async function removeDeviceAction(id: string) {
   revalidatePath("/app/perfil");
 }
 
-export async function updateNameAction(name: string): Promise<{ ok: boolean; error?: string }> {
+export async function updateNameAction(name: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const user = await requireActiveAccess();
   const parsed = z.string().trim().min(1, "Informe um nome.").max(80).safeParse(name);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
