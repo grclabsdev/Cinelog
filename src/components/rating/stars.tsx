@@ -36,6 +36,17 @@ export function PersonalRating({ halfSteps, emptyLabel = "Ainda não avaliado", 
   );
 }
 
+/** Nota geral no canto do hero: só o número; os votos ficam em Informações. */
+export function HeroRating({ average, count }: { average: number | null | undefined; count: number | null | undefined }) {
+  if (!count || average == null) return null;
+  return (
+    <p className="flex shrink-0 flex-col items-end" aria-label={`Nota geral TMDB ${fmt(average)} de 10`}>
+      <span className="t-stat text-2xl">{fmt(average)}</span>
+      <span className="text-xs text-muted-foreground">TMDB</span>
+    </p>
+  );
+}
+
 export function TmdbRating({ average, count }: { average: number | null | undefined; count: number | null | undefined }) {
   if (!count) return <span className="text-sm text-muted-foreground">Sem nota TMDB</span>;
   return (
