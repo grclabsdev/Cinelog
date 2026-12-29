@@ -42,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
           <PressPulse />
           <SwUpdatePrompt />
-          <Toaster position="top-center" richColors offset={{ top: "calc(1.5rem + var(--safe-top))" }} mobileOffset={{ top: "calc(1rem + var(--safe-top))" }} />
+          <Toaster position="top-center" richColors offset={{ top: "calc(1.5rem + var(--safe-top))" }} mobileOffset={{ top: "calc(3.75rem + var(--safe-top))" }} />
         </SerwistProvider>
       </body>
     </html>
