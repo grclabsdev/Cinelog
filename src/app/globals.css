@@ -324,6 +324,101 @@
   object-fit: cover;
 }
 
+/* Troca de seção: a página sai para um lado e a nova entra pelo outro. No desktop o percurso é curto, para não atravessar a tela. */
+::view-transition-old(.swipe-next),
+::view-transition-old(.swipe-prev),
+::view-transition-new(.swipe-next),
+::view-transition-new(.swipe-prev) {
+  --swipe: 100vw; /* tela inteira: as páginas passam lado a lado, sem se sobrepor */
+  --swipe-fade: 1;
+  animation: 380ms var(--ease-spring) both;
+}
+::view-transition-old(.swipe-next) {
+  animation-name: page-out-left;
+}
+::view-transition-new(.swipe-next) {
+  animation-name: page-in-right;
+}
+::view-transition-old(.swipe-prev) {
+  animation-name: page-out-right;
+}
+::view-transition-new(.swipe-prev) {
+  animation-name: page-in-left;
+}
+@media (width >= 48rem) {
+  ::view-transition-old(.swipe-next),
+  ::view-transition-old(.swipe-prev),
+  ::view-transition-new(.swipe-next),
+  ::view-transition-new(.swipe-prev) {
+    --swipe: 4rem;
+    --swipe-fade: 0;
+  }
+}
+@keyframes page-out-left {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: var(--swipe-fade);
+    transform: translateX(calc(var(--swipe) * -1));
+  }
+}
+@keyframes page-out-right {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: var(--swipe-fade);
+    transform: translateX(var(--swipe));
+  }
+}
+@keyframes page-in-right {
+  from {
+    opacity: var(--swipe-fade);
+    transform: translateX(var(--swipe));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes page-in-left {
+  from {
+    opacity: var(--swipe-fade);
+    transform: translateX(calc(var(--swipe) * -1));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* As barras são o ponto fixo: ficam paradas e por cima enquanto as páginas deslizam. */
+@utility vt-fixed {
+  view-transition-class: vt-fixed;
+}
+::view-transition-group(.vt-fixed) {
+  animation: none;
+  z-index: 2;
+}
+::view-transition-old(.vt-fixed) {
+  display: none;
+}
+::view-transition-new(.vt-fixed) {
+  animation: none;
+}
+/* A foto da barra perde o desfoque do vidro; ele volta aqui. */
+::view-transition-group(app-nav) {
+  border-radius: 999px;
+  backdrop-filter: blur(20px) saturate(1.6);
+}
+@media (prefers-reduced-transparency: reduce) {
+  ::view-transition-group(app-nav) {
+    backdrop-filter: none;
+  }
+}
+
 /* Seções recolhíveis abrem crescendo, em vez de saltar. Sem suporte no navegador, abrem direto. */
 details {
   interpolate-size: allow-keywords;

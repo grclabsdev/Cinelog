@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useSyncExternalStore, ViewTransition } from "react";
 import type {} from "react/experimental"; // tipos de ViewTransition
 
+const EXPAND = ["expand"]; // ver template.tsx
+
 type Preview = { title: string; posterPath?: string | null };
 
 // Só um elemento por vez leva o nome da transição: o último tocado. Nomes repetidos na tela cancelariam a animação.
@@ -37,6 +39,7 @@ export function ExpandTarget({ id, children }: { id?: string; children: React.Re
 export function ExpandLink({ id, title, posterPath, ...props }: { id: string } & Preview & Omit<React.ComponentProps<typeof Link>, "id" | "title" | "onClick">) {
   return (
     <Link
+      transitionTypes={EXPAND}
       prefetch // título ou grupo à vista na tela já chega carregado ao toque
       {...props}
       onClick={(e) => {

@@ -51,13 +51,20 @@ function withActive(View: (p: ViewProps) => React.ReactElement) {
   };
 }
 
+/** A página desliza para o lado em que a aba está na barra. Fora das abas (detalhe do título), qualquer aba é uma volta. */
+const isForward = (isActive: IsActive, href: string) => {
+  const from = ITEMS.findIndex((i) => isActive(i.href, i.exact));
+  return from >= 0 && ITEMS.findIndex((i) => i.href === href) > from;
+};
+
 /** Item da navegação. Tocar na seção em que já se está zera a página: estado, filtros da URL, rolagem e dados. */
-function NavItem({ href, active, onReset, onTap, className, children }: { href: string; active: boolean; onReset: () => void; onTap?: (href: string) => void; className: string; children: React.ReactNode }) {
+function NavItem({ href, active, forward, onReset, onTap, className, children }: { href: string; active: boolean; forward: boolean; onReset: () => void; onTap?: (href: string) => void; className: string; children: React.ReactNode }) {
   const router = useRouter();
   return (
     <Link
       href={href}
       prefetch
+      transitionTypes={[forward ? "tab-next" : "tab-prev"]}
       aria-current={active ? "page" : undefined}
       className={className}
       onClick={(e) => {
@@ -79,7 +86,7 @@ function NavItem({ href, active, onReset, onTap, className, children }: { href: 
 
 function SidebarView({ isActive, onReset, onTap }: ViewProps) {
   return (
-    <nav aria-label="Principal" className="sticky top-0 hidden h-dvh w-[calc(14rem+var(--safe-left))] shrink-0 flex-col border-r glass pt-[calc(1.5rem+var(--safe-top))] pr-4 pb-[calc(1.5rem+var(--safe-bottom))] pl-[calc(1rem+var(--safe-left))] md:flex">
+    <nav aria-label="Principal" style={{ viewTransitionName: "app-sidebar" }} className="vt-fixed sticky top-0 hidden h-dvh w-[calc(14rem+var(--safe-left))] shrink-0 flex-col border-r glass pt-[calc(1.5rem+var(--safe-top))] pr-4 pb-[calc(1.5rem+var(--safe-bottom))] pl-[calc(1rem+var(--safe-left))] md:flex">
       <Link href="/app" className="t-title mb-8 px-2 text-2xl">
         Cinelog
       </Link>
@@ -88,6 +95,7 @@ function SidebarView({ isActive, onReset, onTap }: ViewProps) {
           key={href}
           href={href}
           active={isActive(href, exact)}
+          forward={isForward(isActive, href)}
           onReset={onReset}
           onTap={onTap}
           className="flex items-center gap-4 px-2 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-rating"
@@ -125,8 +133,9 @@ function BottomNavView({ isActive, onReset, onTap }: ViewProps) {
     <nav
       aria-label="Principal"
       data-compact={compact || undefined}
+      style={{ viewTransitionName: "app-nav" }}
       // Flutua sobre o conteúdo, com folga das bordas e do indicador de início do aparelho.
-      className="fixed right-[calc(1rem+var(--safe-right))] bottom-[max(0.75rem,calc(var(--safe-bottom)-0.5rem))] left-[calc(1rem+var(--safe-left))] z-40 mx-auto grid max-w-sm grid-cols-4 group/bar origin-bottom rounded-full border glass p-1 shadow-[0_8px_32px_rgb(0_0_0/0.5)] transition-transform duration-400 ease-spring has-focus-visible:scale-100 data-compact:scale-[0.8] md:hidden"
+      className="vt-fixed fixed right-[calc(1rem+var(--safe-right))] bottom-[max(0.75rem,calc(var(--safe-bottom)-0.5rem))] left-[calc(1rem+var(--safe-left))] z-40 mx-auto grid max-w-sm grid-cols-4 group/bar origin-bottom rounded-full border glass p-1 shadow-[0_8px_32px_rgb(0_0_0/0.5)] transition-transform duration-400 ease-spring has-focus-visible:scale-100 data-compact:scale-[0.8] md:hidden"
     >
       {/* Marcador que desliza até a aba ativa: o estado não depende só de cor. */}
       <span
@@ -139,6 +148,7 @@ function BottomNavView({ isActive, onReset, onTap }: ViewProps) {
           key={href}
           href={href}
           active={isActive(href, exact)}
+          forward={isForward(isActive, href)}
           onReset={onReset}
           onTap={onTap}
           className="relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-full text-xs font-medium tracking-wide text-muted-foreground transition-colors aria-[current=page]:text-rating"
