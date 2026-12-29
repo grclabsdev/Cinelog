@@ -13,7 +13,7 @@ import { useAction } from "@/lib/use-action";
 import { createShareAction, revokeShareAction } from "./actions";
 
 type Props = {
-  resourceType: "MOVIE" | "TV" | "TOP_LIFETIME" | "TOP_YEARLY";
+  resourceType: "MOVIE" | "TV" | "TOP_YEARLY";
   resourceId: string;
   /** O que o link mostra: título e, se o dono marcar, nota/comentário. */
   preview: { title: string; items?: { title: string; ratingHalfSteps: number | null }[]; ratingHalfSteps?: number | null; review?: string | null };

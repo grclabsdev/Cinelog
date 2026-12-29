@@ -52,6 +52,6 @@ Env faltando ou inválida aparece nos logs como `Configuração inválida do Cin
 - Não cobertos por automação: fluxos logados. Dá para percorrê-los sem Google com `pnpm dev:local` (contas Admin, Ana e Beto). Roteiro manual antes de cada release grande:
   1. Solicitar acesso → aprovar no admin → entrar com Google → ativar código → configurar.
   2. Registrar filme com nota e comentário; marcar episódios; ver Próximos e média da série.
-  3. Top 10 da vida (adicionar, reordenar) e do ano; criar link com e sem nota; abrir em aba anônima; revogar.
+  3. Top 10 do ano (trocar de ano, retrospectiva); criar link com e sem nota; abrir em aba anônima; revogar.
   4. Clube com duas contas: convite, 2 sugestões cada (a 3ª é recusada), votar, trocar voto, encerrar, empate, “Já assisti” e nota liberada.
   5. Instalar o PWA (Android e iOS ≥ 16.4), ativar push, receber notificação.

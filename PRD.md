@@ -1077,6 +1077,8 @@ A opção “Não tenho interesse” deverá persistir e impedir que o mesmo tí
 
 ## 13.1. Top 10 da vida
 
+> **Retirado do app em 29/12/2026** por baixo uso. Fica só o Top 10 do ano; as listas salvas continuam no banco e na exportação de dados.
+
 Lista manual do usuário.
 
 - Até 10 títulos.

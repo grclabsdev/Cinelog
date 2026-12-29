@@ -76,7 +76,7 @@ export async function removeRecord(userId: string, kind: MediaKind, tmdbId: numb
   await prisma.$transaction([
     prisma.episodeWatch.deleteMany({ where: { userId, episode: { seriesMediaId: media.id } } }),
     prisma.userMedia.deleteMany({ where: { userId, mediaId: media.id } }),
-    // Top 10 da vida só aceita assistidos: sem registro, o título sai da lista.
+    // Listas salvas do antigo Top 10 da vida (ainda saem na exportação): sem registro, o título sai delas.
     prisma.topListItem.deleteMany({ where: { mediaId: media.id, topList: { userId } } }),
   ]);
 }

@@ -21,6 +21,7 @@ export async function GET() {
       include: { episode: { select: { seasonNumber: true, episodeNumber: true, name: true, series: title } } },
       orderBy: { watchedAt: "asc" },
     }),
+    // O Top 10 da vida saiu do app, mas quem montou o seu ainda leva a cópia.
     prisma.topList.findFirst({ where: { userId: id, type: "LIFETIME" }, include: { items: { orderBy: { position: "asc" }, include: { media: title } } } }),
     prisma.userNotInterested.findMany({ where: { userId: id }, include: { media: title } }),
     prisma.shareLink.findMany({ where: { ownerUserId: id }, select: { resourceType: true, includeRating: true, includeReview: true, expiresAt: true, revokedAt: true, createdAt: true } }),

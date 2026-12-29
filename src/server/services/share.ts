@@ -7,10 +7,10 @@ import { authorizedPersonal, hashShareToken, isShareActive, newShareToken } from
 import { prisma } from "@/server/db";
 import { seriesSummary } from "@/server/services/library";
 import { rateLimit } from "@/server/services/security";
-import { getLifetimeTop, getYearTop } from "@/server/services/top10";
+import { getYearTop } from "@/server/services/top10";
 
 export type ShareInput = {
-  resourceType: Exclude<ShareResourceType, "EPISODE">;
+  resourceType: Exclude<ShareResourceType, "EPISODE" | "TOP_LIFETIME">;
   resourceId: string;
   includeRating: boolean;
   includeReview: boolean;
@@ -20,7 +20,8 @@ export type ShareInput = {
 /** Cria o link e devolve o token uma única vez; o banco guarda só o hash (PRD §14.4). */
 export async function createShareLink(userId: string, input: ShareInput): Promise<string> {
   if (!(await rateLimit(`share:${userId}`, 30, 3600_000))) throw new UserError("Muitos links em pouco tempo. Tente mais tarde.");
-  let { resourceId, includeReview } = input;
+  const { resourceId } = input;
+  let { includeReview } = input;
   switch (input.resourceType) {
     case "MOVIE":
     case "TV": {
@@ -30,13 +31,6 @@ export async function createShareLink(userId: string, input: ShareInput): Promis
       });
       if (!entry) throw new UserError("Título fora da sua biblioteca.");
       if (input.resourceType === "TV") includeReview = false; // série não tem comentário próprio
-      break;
-    }
-    case "TOP_LIFETIME": {
-      const top = await getLifetimeTop(userId);
-      if (!top.id || top.items.length === 0) throw new UserError("Seu Top 10 da vida está vazio.");
-      resourceId = top.id;
-      includeReview = false;
       break;
     }
     case "TOP_YEARLY":
@@ -67,7 +61,7 @@ export async function revokeShareLink(userId: string, id: string) {
 export async function listShareLinks(userId: string) {
   const now = new Date();
   const links = await prisma.shareLink.findMany({
-    where: { ownerUserId: userId, revokedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+    where: { ownerUserId: userId, revokedAt: null, resourceType: { not: "TOP_LIFETIME" }, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
     orderBy: { createdAt: "desc" },
   });
   const mediaIds = links.filter((l) => l.resourceType === "MOVIE" || l.resourceType === "TV").map((l) => l.resourceId);
@@ -75,7 +69,7 @@ export async function listShareLinks(userId: string) {
   return links.map((l) => ({
     id: l.id,
     label:
-      l.resourceType === "TOP_LIFETIME" ? "Top 10 da vida" : l.resourceType === "TOP_YEARLY" ? `Top 10 de ${l.resourceId}` : (titles.get(l.resourceId) ?? "Título"),
+      l.resourceType === "TOP_YEARLY" ? `Top 10 de ${l.resourceId}` : (titles.get(l.resourceId) ?? "Título"),
     includeRating: l.includeRating,
     includeReview: l.includeReview,
     expiresAt: l.expiresAt,
@@ -112,16 +106,11 @@ export const resolveShare = cache(async (token: string) => {
     return { kind: "title" as const, media, ...authorizedPersonal(link, link.includeRating || link.includeReview ? await personalRating(ownerId, media) : null) };
   }
 
-  const items =
-    link.resourceType === "TOP_LIFETIME"
-      ? (await getLifetimeTop(ownerId)).items.map((media) => ({ media, ratingHalfSteps: null as number | null }))
-      : (await getYearTop(ownerId, Number(link.resourceId))).map((e) => ({ media: e.media, ratingHalfSteps: e.average * 2 }));
-  if (link.resourceType === "TOP_LIFETIME" && link.includeRating) {
-    for (const i of items) i.ratingHalfSteps = (await personalRating(ownerId, i.media))?.ratingHalfSteps ?? null;
-  }
+  if (link.resourceType !== "TOP_YEARLY") return null; // Top 10 da vida saiu do app: os links antigos deixam de abrir
+  const items = await getYearTop(ownerId, Number(link.resourceId));
   return {
     kind: "list" as const,
-    title: link.resourceType === "TOP_LIFETIME" ? "Top 10 da vida" : `Top 10 de ${link.resourceId}`,
-    items: items.map((i) => ({ media: i.media, ...authorizedPersonal({ includeRating: link.includeRating, includeReview: false }, { ratingHalfSteps: i.ratingHalfSteps, review: null }) })),
+    title: `Top 10 de ${link.resourceId}`,
+    items: items.map((i) => ({ media: i.media, ...authorizedPersonal({ includeRating: link.includeRating, includeReview: false }, { ratingHalfSteps: i.average * 2, review: null }) })),
   };
 });

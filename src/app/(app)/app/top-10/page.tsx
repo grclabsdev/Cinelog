@@ -5,11 +5,9 @@ import { EmptyState, PageHeader } from "@/components/layout/page-header";
 import { Ficha, FichaList } from "@/components/media/ficha";
 import { PersonalRating } from "@/components/rating/stars";
 import { ShareButton } from "@/features/share/share-dialog";
-import { LifetimeEditor } from "@/features/top10/lifetime-editor";
 import { cn } from "@/lib/utils";
 import { requireActiveAccess } from "@/server/authorization/guards";
-import { personalRating } from "@/server/services/share";
-import { availableYears, getLifetimeTop, getYearReview, getYearTop, lifetimeCandidates } from "@/server/services/top10";
+import { availableYears, getYearReview, getYearTop } from "@/server/services/top10";
 
 export const metadata: Metadata = { title: "Top 10" };
 
@@ -20,38 +18,12 @@ export default async function Top10({ searchParams }: PageProps<"/app/top-10">) 
   cacheLife("app");
   const user = await requireActiveAccess();
   const sp = await searchParams;
-  const tab = sp.aba === "ano" ? "ano" : "vida";
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <PageHeader title="Top 10" description="Sua lista da vida, em ordem manual, e o ranking de cada ano pelas suas notas." />
-      <FilterLinks
-        label="Tipo de Top 10"
-        current={tab}
-        options={[
-          { value: "vida", label: "Da vida", href: "/app/top-10" },
-          { value: "ano", label: "Do ano", href: "/app/top-10?aba=ano" },
-        ]}
-      />
-      {tab === "vida" ? <Lifetime userId={user.id} /> : <Yearly userId={user.id} rawYear={sp.ano} />}
+      <PageHeader title="Top 10" description="O melhor de cada ano, pelas suas notas." />
+      <Yearly userId={user.id} rawYear={sp.ano} />
     </div>
-  );
-}
-
-async function Lifetime({ userId }: { userId: string }) {
-  const [top, candidates] = await Promise.all([getLifetimeTop(userId), lifetimeCandidates(userId)]);
-  const ratings = await Promise.all(top.items.map((m) => personalRating(userId, m)));
-  return (
-    <section className="space-y-4">
-      {top.id && top.items.length > 0 && (
-        <ShareButton
-          resourceType="TOP_LIFETIME"
-          resourceId={top.id}
-          preview={{ title: "Top 10 da vida", items: top.items.map((m, i) => ({ title: m.title, ratingHalfSteps: ratings[i]?.ratingHalfSteps ?? null })) }}
-        />
-      )}
-      <LifetimeEditor initial={top.items} candidates={candidates} />
-    </section>
   );
 }
 
@@ -69,7 +41,7 @@ async function Yearly({ userId, rawYear }: { userId: string; rawYear: string | s
   ];
   return (
     <section className="space-y-4">
-      <FilterLinks label="Ano" current={String(year)} options={years.map((y) => ({ value: String(y), label: String(y), href: `/app/top-10?aba=ano&ano=${y}` }))} />
+      <FilterLinks label="Ano" current={String(year)} options={years.map((y) => ({ value: String(y), label: String(y), href: `/app/top-10?ano=${y}` }))} />
       <section aria-label={`Retrospectiva ${year}`}>
         <h2 className="mb-4 text-2xl font-extrabold">Retrospectiva {year}</h2>
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">

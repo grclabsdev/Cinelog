@@ -7,7 +7,7 @@ import { requireActiveAccess } from "@/server/authorization/guards";
 import { createShareLink, revokeShareLink } from "@/server/services/share";
 
 const schema = z.object({
-  resourceType: z.enum(["MOVIE", "TV", "TOP_LIFETIME", "TOP_YEARLY"]),
+  resourceType: z.enum(["MOVIE", "TV", "TOP_YEARLY"]),
   resourceId: z.string().min(1).max(40),
   includeRating: z.boolean(),
   includeReview: z.boolean(),
