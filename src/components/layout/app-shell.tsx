@@ -4,6 +4,7 @@ import { useReducer } from "react";
 import { AppBottomNav, AppSidebar } from "./app-nav";
 import { BackButton } from "./back-button";
 import { RubberBand } from "./rubber-band";
+import { SlowNavigation } from "./slow-navigation";
 import { TopBar } from "./top-bar";
 
 /** Moldura das telas logadas. Trocar a chave remonta a página inteira: buscas, filtros abertos e formulários voltam ao início. */
@@ -20,6 +21,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <TopBar />
           <BackButton home="/app" />
         </div>
+        <SlowNavigation />
         <RubberBand key={version}>{children}</RubberBand>
       </main>
       <AppBottomNav onReset={reset} />

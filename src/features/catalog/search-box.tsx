@@ -7,6 +7,7 @@ import { Poster, stampFor } from "@/components/media/poster";
 import { Input } from "@/components/ui/input";
 import { searchAction } from "@/features/library/actions";
 import type { SearchHit } from "@/features/library/actions";
+import { untilLeaving } from "@/lib/leaving";
 
 const MIN_CHARS = 2;
 
@@ -21,13 +22,14 @@ export function SearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
     const q = query.trim();
     if (q.length < MIN_CHARS) return;
     const t = setTimeout(() => {
-      start(async () => {
+      const search = async () => {
         const res = await searchAction({ query: q }).catch(() => ({ ok: false as const, error: "Sem conexão com o servidor. Tente de novo." }));
         if (res.ok) {
           setResults(res.items);
           setError(null);
         } else setError(res.error);
-      });
+      };
+      start(() => untilLeaving(search()));
     }, 350);
     return () => clearTimeout(t);
   }, [query]);
