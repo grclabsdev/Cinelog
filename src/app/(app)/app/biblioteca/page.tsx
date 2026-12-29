@@ -40,8 +40,8 @@ export default async function Biblioteca({ searchParams }: PageProps<"/app/bibli
     <div className="mx-auto max-w-2xl space-y-6">
       <PageHeader title="Biblioteca" description="Tudo o que você já registrou." stat={{ value: items.length, label: items.length === 1 ? "ficha" : "fichas" }}>
         <nav aria-label="Outras listas" className="flex w-full gap-4 text-sm font-medium">
-          <Link href="/app/lista-desejos" className="text-watchlist hover:underline">Quero ver</Link>
-          <Link href="/app/top-10" className="text-rating hover:underline">Top 10</Link>
+          <Link prefetch href="/app/lista-desejos" className="text-watchlist hover:underline">Quero ver</Link>
+          <Link prefetch href="/app/top-10" className="text-rating hover:underline">Top 10</Link>
         </nav>
       </PageHeader>
       <form role="search" className="flex gap-2">
@@ -57,7 +57,7 @@ export default async function Biblioteca({ searchParams }: PageProps<"/app/bibli
       />
       {items.length === 0 ? (
         <EmptyState art={q ? "pipoca" : "sala"} title={q ? "Nada encontrado" : "Sua biblioteca está vazia"} text={q ? "Tente outro termo." : "Busque um filme ou série e marque como assistido."}>
-          <Link href="/app/buscar" className={buttonVariants()}>Buscar títulos</Link>
+          <Link prefetch href="/app/buscar" className={buttonVariants()}>Buscar títulos</Link>
         </EmptyState>
       ) : (
         <FichaList>

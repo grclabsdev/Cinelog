@@ -75,14 +75,14 @@ export default async function Recomendacoes({ searchParams }: PageProps<"/app/re
             <span className="text-muted-foreground">Dê 4 ou mais a algo que você viu, ou escolha gêneros no Perfil, e esta lista passa a ser sua.</span>
           </p>
           <div className="flex flex-wrap gap-2">
-            <Link href="/app/biblioteca" className={buttonVariants({ size: "sm" })}>Avaliar o que já vi</Link>
-            <Link href="/app/perfil" className={buttonVariants({ size: "sm", variant: "outline" })}>Escolher gêneros</Link>
+            <Link prefetch href="/app/biblioteca" className={buttonVariants({ size: "sm" })}>Avaliar o que já vi</Link>
+            <Link prefetch href="/app/perfil" className={buttonVariants({ size: "sm", variant: "outline" })}>Escolher gêneros</Link>
           </div>
         </div>
       )}
       {result.state === "no-platforms" && (
         <EmptyState art="sala" title="Cadastre suas plataformas" text="Você pediu indicações só nas suas plataformas, mas ainda não marcou nenhuma.">
-          <Link href="/app/perfil" className={buttonVariants()}>Escolher plataformas</Link>
+          <Link prefetch href="/app/perfil" className={buttonVariants()}>Escolher plataformas</Link>
         </EmptyState>
       )}
       {(result.state === "catalog-error" || (result.state === "no-history" && !top)) && (
@@ -113,6 +113,7 @@ export default async function Recomendacoes({ searchParams }: PageProps<"/app/re
             {genres.length > 1 && (
               <FilterLinks
                 label="Gênero"
+                prefetch="auto"
                 current={current.genero || "todos"}
                 options={[{ value: "todos", label: "Todos os gêneros", href: href({ genero: "" }) }, ...genres.map((g) => ({ value: String(g), label: genreNames.get(g)!, href: href({ genero: String(g) }) }))]}
               />
@@ -120,6 +121,7 @@ export default async function Recomendacoes({ searchParams }: PageProps<"/app/re
             {decades.length > 1 && (
               <FilterLinks
                 label="Década"
+                prefetch="auto"
                 current={current.decada || "todas"}
                 options={[{ value: "todas", label: "Qualquer época", href: href({ decada: "" }) }, ...decades.map((d) => ({ value: String(d), label: `Anos ${d}`, href: href({ decada: String(d) }) }))]}
               />
@@ -128,7 +130,7 @@ export default async function Recomendacoes({ searchParams }: PageProps<"/app/re
           {shown.length === 0 ? (
             <p className="border-y border-subtle py-6 text-sm text-muted-foreground">
               Nada com esses filtros.{" "}
-              <Link href="/app/recomendacoes" className="text-foreground underline underline-offset-4">Limpar filtros</Link>
+              <Link prefetch href="/app/recomendacoes" className="text-foreground underline underline-offset-4">Limpar filtros</Link>
             </p>
           ) : (
             <FichaList>

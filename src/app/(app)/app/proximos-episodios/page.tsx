@@ -24,7 +24,7 @@ export default async function ProximosEpisodios() {
       <PageHeader title="Próximos" description="Onde você parou em cada série que está assistindo." />
       {list.length === 0 ? (
         <EmptyState art="refri" title="Nenhuma série em andamento" text="Marque um episódio como assistido e a série aparece aqui com o próximo da fila.">
-          <Link href="/app/buscar" className={buttonVariants()}>Buscar séries</Link>
+          <Link prefetch href="/app/buscar" className={buttonVariants()}>Buscar séries</Link>
         </EmptyState>
       ) : (
         <FichaList>

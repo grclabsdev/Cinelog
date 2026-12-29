@@ -45,6 +45,7 @@ export default async function Inicio() {
           </p>
         </div>
         <Link
+          prefetch
           href="/app/perfil"
           aria-label={`Perfil de ${user.name}`}
           className="flex size-12 items-center justify-center rounded-full border border-subtle text-sm font-semibold hover:border-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
@@ -54,7 +55,7 @@ export default async function Inicio() {
       </header>
 
       {!pref?.onboardingDoneAt && (
-        <Link href="/app/configurar" className="mb-6 flex min-h-12 items-center justify-between gap-4 border-y border-subtle py-4 text-sm hover:text-rating">
+        <Link prefetch href="/app/configurar" className="mb-6 flex min-h-12 items-center justify-between gap-4 border-y border-subtle py-4 text-sm hover:text-rating">
           <span>
             <span className="font-semibold">Termine a configuração.</span> Plataformas e gêneros deixam as indicações com a sua cara.
           </span>
@@ -72,7 +73,7 @@ export default async function Inicio() {
         <div className="flex items-baseline justify-between pb-4">
           <h2 id="diario" className="text-2xl font-extrabold">Seu diário</h2>
           {total > DIARY && (
-            <Link href="/app/biblioteca" className="t-label hover:text-foreground">Ver tudo</Link>
+            <Link prefetch href="/app/biblioteca" className="t-label hover:text-foreground">Ver tudo</Link>
           )}
         </div>
         {recent.length === 0 ? (
@@ -109,7 +110,7 @@ export default async function Inicio() {
             { href: "/app/top-10", label: "Top 10 do ano" },
           ].map(({ href, label }) => (
             <li key={href}>
-              <Link href={href} className="flex min-h-12 items-center justify-between border-b border-subtle text-sm font-medium hover:text-rating">
+              <Link prefetch href={href} className="flex min-h-12 items-center justify-between border-b border-subtle text-sm font-medium hover:text-rating">
                 {label}
                 <ChevronRight aria-hidden className="size-4 text-muted-foreground" />
               </Link>
@@ -129,7 +130,7 @@ async function Continuar({ userId }: { userId: string }) {
     <section aria-labelledby="continuar" className="mt-8">
       <div className="flex items-baseline justify-between pb-2">
         <h2 id="continuar" className="text-xl font-extrabold text-watched">Continuar</h2>
-        <Link href="/app/proximos-episodios" className="t-label hover:text-foreground">Todas</Link>
+        <Link prefetch href="/app/proximos-episodios" className="t-label hover:text-foreground">Todas</Link>
       </div>
       <ul className="border-y border-subtle">
         {list.map(({ media, next }) => {

@@ -37,6 +37,7 @@ export function ExpandTarget({ id, children }: { id?: string; children: React.Re
 export function ExpandLink({ id, title, posterPath, ...props }: { id: string } & Preview & Omit<React.ComponentProps<typeof Link>, "id" | "title" | "onClick">) {
   return (
     <Link
+      prefetch // título ou grupo à vista na tela já chega carregado ao toque
       {...props}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;

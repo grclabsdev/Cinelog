@@ -35,7 +35,7 @@ export default async function ListaDesejos({ searchParams }: PageProps<"/app/lis
       </div>
       {items.length === 0 ? (
         <EmptyState art="pipoca" title="Lista vazia" text="Encontre algo que você quer ver e toque em “Quero assistir”.">
-          <Link href="/app/buscar" className={buttonVariants()}>Buscar títulos</Link>
+          <Link prefetch href="/app/buscar" className={buttonVariants()}>Buscar títulos</Link>
         </EmptyState>
       ) : (
         <FichaList>

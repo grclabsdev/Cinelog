@@ -48,6 +48,7 @@ function NavItem({ href, active, onReset, className, children }: { href: string;
   return (
     <Link
       href={href}
+      prefetch
       aria-current={active ? "page" : undefined}
       className={className}
       onClick={(e) => {
