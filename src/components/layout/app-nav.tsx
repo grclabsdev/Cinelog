@@ -3,7 +3,7 @@
 import { Bookmark, Home, Library, ListVideo, Popcorn, Search, Sparkles, Trophy, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 
 // `tab`: entra na barra inferior do celular. Quatro abas; o resto entra pelo Início, pela Biblioteca e pelo avatar (Perfil).
 const ITEMS = [
@@ -20,18 +20,27 @@ const ITEMS = [
 const TABS = ITEMS.filter((i) => i.tab);
 
 type IsActive = (href: string, exact?: boolean) => boolean;
-type ViewProps = { isActive: IsActive; onReset: () => void };
+type ViewProps = { isActive: IsActive; onReset: () => void; onTap?: (href: string) => void };
 const none: IsActive = () => false;
 
-function useActive(): IsActive {
-  const path = usePathname();
-  return (href: string, exact?: boolean) => (exact ? path === href : path === href || path.startsWith(`${href}/`));
+function useActive(): { isActive: IsActive; onTap: (href: string) => void } {
+  const current = usePathname();
+  // A aba tocada acende na hora, antes de a página chegar; quando a rota muda, vale a rota.
+  const [tapped, setTapped] = useState<string | null>(null);
+  const [seen, setSeen] = useState(current);
+  if (seen !== current) {
+    setSeen(current);
+    setTapped(null);
+  }
+  const path = tapped ?? current;
+  const isActive: IsActive = (href: string, exact?: boolean) => (exact ? path === href : path === href || path.startsWith(`${href}/`));
+  return { isActive, onTap: setTapped };
 }
 
 // usePathname só existe em tempo de requisição: a navegação prerenderiza sem destaque e o destaque chega via Suspense.
 function withActive(View: (p: ViewProps) => React.ReactElement) {
   function Live({ onReset }: { onReset: () => void }) {
-    return <View isActive={useActive()} onReset={onReset} />;
+    return <View {...useActive()} onReset={onReset} />;
   }
   return function Nav({ onReset }: { onReset: () => void }) {
     return (
@@ -43,7 +52,7 @@ function withActive(View: (p: ViewProps) => React.ReactElement) {
 }
 
 /** Item da navegação. Tocar na seção em que já se está zera a página: estado, filtros da URL, rolagem e dados. */
-function NavItem({ href, active, onReset, className, children }: { href: string; active: boolean; onReset: () => void; className: string; children: React.ReactNode }) {
+function NavItem({ href, active, onReset, onTap, className, children }: { href: string; active: boolean; onReset: () => void; onTap?: (href: string) => void; className: string; children: React.ReactNode }) {
   const router = useRouter();
   return (
     <Link
@@ -52,7 +61,8 @@ function NavItem({ href, active, onReset, className, children }: { href: string;
       aria-current={active ? "page" : undefined}
       className={className}
       onClick={(e) => {
-        if (!active || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        if (!active) return onTap?.(href);
         onReset();
         window.scrollTo({ top: 0 });
         // Numa subpágina ou com filtros, o próprio link leva à raiz da seção, já com dados novos.
@@ -67,7 +77,7 @@ function NavItem({ href, active, onReset, className, children }: { href: string;
   );
 }
 
-function SidebarView({ isActive, onReset }: ViewProps) {
+function SidebarView({ isActive, onReset, onTap }: ViewProps) {
   return (
     <nav aria-label="Principal" className="sticky top-0 hidden h-dvh w-[calc(14rem+var(--safe-left))] shrink-0 flex-col border-r glass pt-[calc(1.5rem+var(--safe-top))] pr-4 pb-[calc(1.5rem+var(--safe-bottom))] pl-[calc(1rem+var(--safe-left))] md:flex">
       <Link href="/app" className="t-title mb-8 px-2 text-2xl">
@@ -79,7 +89,8 @@ function SidebarView({ isActive, onReset }: ViewProps) {
           href={href}
           active={isActive(href, exact)}
           onReset={onReset}
-          className="flex items-center gap-4 px-2 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
+          onTap={onTap}
+          className="flex items-center gap-4 px-2 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-rating"
         >
           <Icon aria-hidden className="size-4" />
           {label}
@@ -89,7 +100,7 @@ function SidebarView({ isActive, onReset }: ViewProps) {
   );
 }
 
-function BottomNavView({ isActive, onReset }: ViewProps) {
+function BottomNavView({ isActive, onReset, onTap }: ViewProps) {
   const index = TABS.findIndex((t) => isActive(t.href, t.exact));
   return (
     <nav
@@ -109,7 +120,8 @@ function BottomNavView({ isActive, onReset }: ViewProps) {
           href={href}
           active={isActive(href, exact)}
           onReset={onReset}
-          className="relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-full text-xs font-medium tracking-wide text-muted-foreground transition-colors"
+          onTap={onTap}
+          className="relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-full text-xs font-medium tracking-wide text-muted-foreground transition-colors aria-[current=page]:text-rating"
         >
           <Icon aria-hidden className="size-5" />
           {label}

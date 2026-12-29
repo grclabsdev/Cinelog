@@ -124,7 +124,7 @@ O sistema recusa de propósito quatro caras: rede social (sem feed, curtidas ou 
 Paleta de sala de cinema: um preto quente, um marfim de papel e quatro cores que só aparecem quando carregam significado.
 
 ### Primary
-- **Cédula dourada** (#F2C230): só para a nota. Aparece no preenchimento da cédula, no valor em mono, no ranking do Top 10, na seleção de texto e no cursor de digitação.
+- **Cédula dourada** (#F2C230): nota e aba ativa da navegação. Aparece no preenchimento da cédula, no valor em mono, no ranking do Top 10, na seleção de texto e no cursor de digitação.
 
 ### Secondary
 - **Visto verde** (#2BD46A): assistido. Usado no botão Assisti, no carimbo VISTO/VENDO, no rótulo Continuar e na barra de progresso.
