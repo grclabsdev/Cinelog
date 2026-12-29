@@ -3,7 +3,7 @@
 import { Bookmark, Home, Library, ListVideo, Popcorn, Search, Sparkles, Trophy, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 // `tab`: entra na barra inferior do celular. Quatro abas; o resto entra pelo Início, pela Biblioteca e pelo avatar (Perfil).
 const ITEMS = [
@@ -100,13 +100,33 @@ function SidebarView({ isActive, onReset, onTap }: ViewProps) {
   );
 }
 
+/** Encolhe ao rolar para baixo (mais espaço para o conteúdo) e volta ao rolar para cima ou chegar ao topo. */
+function useCompact() {
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      // Limitado ao fim da página: o repique elástico do iOS não conta como rolar para cima.
+      const y = Math.min(Math.max(window.scrollY, 0), document.documentElement.scrollHeight - window.innerHeight);
+      if (Math.abs(y - last) < 8 && y > 0) return;
+      setCompact(y > last && y > 48);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return compact;
+}
+
 function BottomNavView({ isActive, onReset, onTap }: ViewProps) {
+  const compact = useCompact();
   const index = TABS.findIndex((t) => isActive(t.href, t.exact));
   return (
     <nav
       aria-label="Principal"
+      data-compact={compact || undefined}
       // Flutua sobre o conteúdo, com folga das bordas e do indicador de início do aparelho.
-      className="fixed right-[calc(1rem+var(--safe-right))] bottom-[max(0.75rem,calc(var(--safe-bottom)-0.5rem))] left-[calc(1rem+var(--safe-left))] z-40 mx-auto grid max-w-sm grid-cols-4 rounded-full border glass p-1 shadow-[0_8px_32px_rgb(0_0_0/0.5)] md:hidden"
+      className="fixed right-[calc(1rem+var(--safe-right))] bottom-[max(0.75rem,calc(var(--safe-bottom)-0.5rem))] left-[calc(1rem+var(--safe-left))] z-40 mx-auto grid max-w-sm grid-cols-4 group/bar origin-bottom rounded-full border glass p-1 shadow-[0_8px_32px_rgb(0_0_0/0.5)] transition-transform duration-400 ease-spring focus-within:scale-100 data-compact:scale-[0.8] md:hidden"
     >
       {/* Marcador que desliza até a aba ativa: o estado não depende só de cor. */}
       <span
@@ -123,8 +143,8 @@ function BottomNavView({ isActive, onReset, onTap }: ViewProps) {
           onTap={onTap}
           className="relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-full text-xs font-medium tracking-wide text-muted-foreground transition-colors aria-[current=page]:text-rating"
         >
-          <Icon aria-hidden className="size-5" />
-          {label}
+          <Icon aria-hidden className="size-5 transition-transform duration-400 ease-spring group-data-compact/bar:translate-y-2.5 group-data-compact/bar:scale-125" />
+          <span className="transition-opacity duration-200 group-data-compact/bar:opacity-0">{label}</span>
         </NavItem>
       ))}
     </nav>
