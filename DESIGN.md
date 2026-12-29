@@ -216,7 +216,10 @@ A busca tem 48px de altura, ícone de lupa e texto de 16px, e o campo Ano fica e
 *A sala depois da sessão.* Ilustração vetorial centralizada (176px), título em display, texto curto e até duas ações. Não leva fios de moldura.
 
 ### Hero do detalhe
-Ocupa 72% da altura, de ponta a ponta, por baixo da barra de status. A arte some num degradê até a sala, e o pôster, o título e os metadados ficam no pé. Sem arte, o pôster desfocado preenche a cena.
+Ocupa 44% da altura (38% no episódio), de ponta a ponta, por baixo da barra de status. A arte some num degradê até a sala; no pé ficam o pôster pequeno, o título, os metadados e a nota geral à direita. Sem arte, o pôster desfocado preenche a cena.
+
+### Página da série e do episódio
+*Pouco na tela, o resto a um toque.* A série mostra a sinopse em duas linhas, a temporada num select marfim, **Informações** e **⋯**. Informações abre uma folha com um cartão por assunto; ⋯ guarda status, compartilhar e remover. Cada episódio é um cartão com imagem, número, título e um check redondo: tocar no cartão abre o episódio, tocar no check só marca, sem mexer na rolagem. A nota fica na página do episódio, na cédula compacta (casas de 36px), e salva no toque.
 
 ### Navigation
 Barra inferior com 4 abas. A aba ativa fica amarela sobre uma pílula que desliza até ela, com o ícone preenchido, então o estado não depende só de cor. Ao rolar, o topo mostra o pôster e o título da página sobre desfoque. Os filtros são abas de índice com sublinhado de 2px no item ativo e rolagem horizontal no celular.
